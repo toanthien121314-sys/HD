@@ -73,10 +73,8 @@
     </header>
 
     <main class="max-w-7xl mx-auto px-4 mt-6 space-y-6">
-      <!-- Summary KPIs -->
       <section id="pcSummaryGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></section>
 
-      <!-- Bộ lọc & Sắp xếp -->
       <section class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-300">
         <div class="flex items-center gap-2.5 flex-wrap">
           <span class="text-sm font-bold text-slate-700">Sắp xếp:</span>
@@ -93,10 +91,7 @@
           class="text-sm font-medium text-slate-900 placeholder-slate-500 rounded-xl border-2 border-slate-300 bg-slate-50 px-3.5 py-2 w-72 focus:outline-none focus:border-emerald-600" />
       </section>
 
-      <!-- Danh sách nông trại -->
       <section id="pcFarmGrid" class="grid grid-cols-2 xl:grid-cols-3 gap-5"></section>
-
-      <!-- Bảng tính độc lập cho Acc chính -->
       <section id="pcCalcSection" class="card p-5"></section>
     </main>
   </div>
@@ -105,7 +100,6 @@
   <!-- 2. GIAO DIỆN ĐIỆN THOẠI (HIỂN THỊ DƯỚI 768PX - KIỂU MOBILE APP)       -->
   <!-- ===================================================================== -->
   <div id="mobileView" class="block md:hidden min-h-screen">
-    <!-- Mobile App Top Bar -->
     <header class="sticky top-0 z-20 bg-emerald-800 text-white shadow-md">
       <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
         <div class="min-w-0">
@@ -131,7 +125,6 @@
       </div>
     </header>
 
-    <!-- Mobile Tab 1: Nông trại -->
     <div id="mTabFarms" class="px-3 pt-3 space-y-3">
       <div id="mQuickStatsBar" class="grid grid-cols-3 gap-2"></div>
 
@@ -144,17 +137,14 @@
       <div id="mFarmList" class="space-y-3"></div>
     </div>
 
-    <!-- Mobile Tab 2: Tổng quan -->
     <div id="mTabStats" class="hidden px-3 pt-3 space-y-3">
       <div id="mStatsContent" class="space-y-3"></div>
     </div>
 
-    <!-- Mobile Tab 3: Tính Acc chính -->
     <div id="mTabCalc" class="hidden px-3 pt-3 space-y-3">
       <div id="mCalcContent" class="space-y-3"></div>
     </div>
 
-    <!-- Thanh điều hướng cố định dưới đáy (Bottom Nav) -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t-2 border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.08)]">
       <div class="grid grid-cols-3 h-16">
         <button id="mNavFarms" onclick="switchMobileTab('farms')"
@@ -183,25 +173,19 @@
   <!-- 3. MODAL DÙNG CHUNG (POPUP GIỮA TRÊN PC · BOTTOM SHEET TRÊN MOBILE)   -->
   <!-- ===================================================================== -->
 
-  <!-- Modal Buff Nguyên Liệu -->
+  <!-- Modal Buff Nguyên Liệu (Cố định kích thước giống nhau tuyệt đối ở cả 2 tab) -->
   <div id="buffModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl border-t-2 sm:border border-slate-200 overflow-hidden max-h-[94vh] flex flex-col">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg shadow-2xl border-t-2 sm:border border-slate-200 overflow-hidden flex flex-col">
       <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto sm:hidden mt-3 shrink-0"></div>
+
+      <!-- Header -->
       <div class="flex items-center justify-between border-b-2 border-slate-100 px-5 sm:px-6 py-3.5 shrink-0">
         <h2 class="font-extrabold text-lg text-slate-900">🎁 Buff nguyên liệu vào kho</h2>
         <button onclick="closeBuffModal()" class="text-slate-500 hover:text-slate-900 text-2xl font-bold leading-none px-1">&times;</button>
       </div>
 
-      <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
-        <!-- Chọn kho nhận -->
-        <div>
-          <label for="buffFarmSelect" class="block text-xs font-extrabold text-slate-600 uppercase mb-1.5">Chọn kho nhận</label>
-          <select id="buffFarmSelect" onchange="updateBuffPreview()"
-            class="w-full text-sm font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-600">
-          </select>
-        </div>
-
-        <!-- Chọn loại buff (2 Tab) -->
+      <!-- Chuyển tab (Cố định vị trí đầu khung) -->
+      <div class="px-5 sm:px-6 pt-3.5 pb-2 shrink-0">
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
           <button type="button" id="buffTabBem" onclick="setBuffType('bem')"
             class="py-2 text-xs sm:text-sm font-extrabold rounded-lg transition">
@@ -212,84 +196,138 @@
             🪓 Dụng cụ (90/set)
           </button>
         </div>
-
-        <!-- Khu vực cài đặt: Đồ nâng kho (BEM) -->
-        <div id="buffBemPanel" class="space-y-3 bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-amber-950">Số set (1 set = 30 · 29 · 30)</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="stepBuffBemSets(-1)"
-                class="w-8 h-8 rounded-lg bg-white border-2 border-amber-300 font-extrabold text-slate-800 hover:bg-amber-100">−</button>
-              <input type="number" inputmode="numeric" min="1" id="buffBemSets" value="1" oninput="applyBuffBemSets()"
-                class="w-12 h-8 text-center text-sm font-extrabold text-amber-900 bg-white border-2 border-amber-400 rounded-lg" />
-              <button type="button" onclick="stepBuffBemSets(1)"
-                class="w-8 h-8 rounded-lg bg-white border-2 border-amber-300 font-extrabold text-slate-800 hover:bg-amber-100">+</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div>
-              <label class="block text-xs font-bold text-amber-900 mb-1">Bu lông</label>
-              <input type="number" inputmode="numeric" min="0" id="buffBuLong" value="30" oninput="updateBuffPreview()"
-                class="w-full h-10 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-amber-900 mb-1">Gỗ 1</label>
-              <input type="number" inputmode="numeric" min="0" id="buffGo1" value="29" oninput="updateBuffPreview()"
-                class="w-full h-10 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-amber-900 mb-1">Băng dính</label>
-              <input type="number" inputmode="numeric" min="0" id="buffBangDinh" value="30" oninput="updateBuffPreview()"
-                class="w-full h-10 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Khu vực cài đặt: Đồ dụng cụ (90/set) -->
-        <div id="buffToolPanel" class="hidden space-y-3 bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-3.5">
-          <div>
-            <div class="text-xs font-extrabold text-sky-950 mb-1.5">Chọn loại dụng cụ:</div>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" id="buffToolBtn_riu" onclick="setBuffToolKind('riu')"
-                class="py-2.5 text-sm font-extrabold rounded-xl border-2 transition">🪓 Rìu</button>
-              <button type="button" id="buffToolBtn_cua" onclick="setBuffToolKind('cua')"
-                class="py-2.5 text-sm font-extrabold rounded-xl border-2 transition">🪚 Cưa</button>
-              <button type="button" id="buffToolBtn_xeng" onclick="setBuffToolKind('xeng')"
-                class="py-2.5 text-sm font-extrabold rounded-xl border-2 transition">⛏️ Xẻng</button>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-extrabold text-sky-950">Số lượng set (1 set = 90 cái)</span>
-              <span id="buffToolTotalLabel" class="text-sm font-extrabold text-sky-700">+90 cái</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="stepBuffToolSets(-1)"
-                class="w-10 h-10 rounded-xl bg-white border-2 border-sky-300 text-lg font-extrabold text-slate-800 hover:bg-sky-100">−</button>
-              <input type="number" inputmode="numeric" min="1" id="buffToolSets" value="1" oninput="updateBuffPreview()"
-                class="flex-1 h-10 text-center text-lg font-extrabold text-sky-900 bg-white border-2 border-sky-400 rounded-xl" />
-              <button type="button" onclick="stepBuffToolSets(1)"
-                class="w-10 h-10 rounded-xl bg-white border-2 border-sky-300 text-lg font-extrabold text-slate-800 hover:bg-sky-100">+</button>
-            </div>
-            <div class="grid grid-cols-4 gap-1.5 mt-2">
-              <button type="button" onclick="setBuffToolSets(1)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">1 set</button>
-              <button type="button" onclick="setBuffToolSets(2)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">2 set</button>
-              <button type="button" onclick="setBuffToolSets(3)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">3 set</button>
-              <button type="button" onclick="setBuffToolSets(5)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">5 set</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Xem trước kết quả sau khi buff -->
-        <div id="buffPreviewBox" class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3.5 space-y-2.5"></div>
       </div>
 
-      <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 border-t-2 border-slate-100 px-5 sm:px-6 py-4 bg-slate-50 shrink-0">
-        <button type="button" onclick="closeBuffModal()" class="px-4 py-3 sm:py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
-        <button type="button" onclick="submitBuff()"
-          class="px-5 py-3 sm:py-2.5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm">
+      <!-- Thân Modal CỐ ĐỊNH CHIỀU CAO để 2 tab có kích thước bằng nhau 100% -->
+      <div class="px-5 sm:px-6 py-2 h-[min(440px,62vh)] flex flex-col overflow-hidden">
+
+        <!-- TAB 1: BUFF BEM (TỐI ĐA 89/KHO + TICK NHIỀU TRANG TRẠI) -->
+        <div id="buffBemPanel" class="flex-1 flex flex-col gap-3 min-h-0">
+          <!-- Khung nhập số lượng BEM (tối đa 89/farm) -->
+          <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-3 shrink-0 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-amber-950 uppercase">Mức buff / 1 kho</span>
+                <span id="buffBemSumBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">89 / 89</span>
+              </div>
+              <button type="button" onclick="resetBuffBemDefault()"
+                class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100">
+                Mặc định 30·29·30
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div>
+                <label class="block text-xs font-bold text-amber-900 mb-1">Bu lông</label>
+                <input type="number" inputmode="numeric" min="0" max="89" id="buffBuLong" value="30" oninput="updateBuffBemUI()"
+                  class="w-full h-10 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-amber-900 mb-1">Gỗ 1</label>
+                <input type="number" inputmode="numeric" min="0" max="89" id="buffGo1" value="29" oninput="updateBuffBemUI()"
+                  class="w-full h-10 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-amber-900 mb-1">Băng dính</label>
+                <input type="number" inputmode="numeric" min="0" max="89" id="buffBangDinh" value="30" oninput="updateBuffBemUI()"
+                  class="w-full h-10 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Khu vực tick chọn nhiều trang trại -->
+          <div class="flex-1 flex flex-col min-h-0">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2 shrink-0">
+              <span id="buffBemSelectedCount" class="text-xs font-extrabold text-slate-700 uppercase">Chọn trang trại (0)</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="selectBuffFarms('enough')"
+                  class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100">
+                  Đủ chỗ
+                </button>
+                <button type="button" onclick="selectBuffFarms('all')"
+                  class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 hover:bg-slate-200">
+                  Tất cả
+                </button>
+                <button type="button" onclick="selectBuffFarms('none')"
+                  class="text-[11px] font-bold px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">
+                  Bỏ chọn
+                </button>
+              </div>
+            </div>
+
+            <div id="buffBemFarmGrid" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2 pr-0.5 content-start"></div>
+          </div>
+
+          <!-- Dải tóm tắt cố định cuối Tab BEM -->
+          <div id="buffBemSummaryBar" class="shrink-0 px-3 py-2 rounded-xl border-2 text-xs font-extrabold flex items-center justify-between"></div>
+        </div>
+
+        <!-- TAB 2: BUFF DỤNG CỤ (1 KHO + CHỌN LOẠI + CHỌN SỐ SET 90/SET) -->
+        <div id="buffToolPanel" class="hidden flex-1 flex flex-col gap-3 min-h-0">
+          <!-- Chọn 1 kho nhận -->
+          <div class="shrink-0">
+            <label for="buffToolFarmSelect" class="block text-xs font-extrabold text-slate-600 uppercase mb-1.5">Chọn kho nhận</label>
+            <select id="buffToolFarmSelect" onchange="updateBuffToolUI()"
+              class="w-full text-sm font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-sky-600">
+            </select>
+          </div>
+
+          <!-- Chọn loại dụng cụ & số set -->
+          <div class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-3.5 shrink-0 space-y-3">
+            <div>
+              <div class="text-xs font-extrabold text-sky-950 mb-1.5">Chọn loại dụng cụ:</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" id="buffToolBtn_riu" onclick="setBuffToolKind('riu')"
+                  class="py-2.5 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 transition">
+                  <span>🪓</span><span>Rìu</span>
+                </button>
+                <button type="button" id="buffToolBtn_cua" onclick="setBuffToolKind('cua')"
+                  class="py-2.5 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 transition">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 17l13-13 4 4-13 13H3v-4z"/><path d="M13 7l4 4"/><path d="M7 17l1-1m2-2l1-1m2-2l1-1"/>
+                  </svg>
+                  <span>Cưa</span>
+                </button>
+                <button type="button" id="buffToolBtn_xeng" onclick="setBuffToolKind('xeng')"
+                  class="py-2.5 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 transition">
+                  <span>⛏️</span><span>Xẻng</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-extrabold text-sky-950">Số lượng set (1 set = 90 cái)</span>
+                <span id="buffToolTotalLabel" class="text-sm font-extrabold text-sky-700">+90 Rìu</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="stepBuffToolSets(-1)"
+                  class="w-10 h-10 rounded-xl bg-white border-2 border-sky-300 text-lg font-extrabold text-slate-800 hover:bg-sky-100">−</button>
+                <input type="number" inputmode="numeric" min="1" id="buffToolSets" value="1" oninput="updateBuffToolUI()"
+                  class="flex-1 h-10 text-center text-lg font-extrabold text-sky-900 bg-white border-2 border-sky-400 rounded-xl" />
+                <button type="button" onclick="stepBuffToolSets(1)"
+                  class="w-10 h-10 rounded-xl bg-white border-2 border-sky-300 text-lg font-extrabold text-slate-800 hover:bg-sky-100">+</button>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 mt-2">
+                <button type="button" onclick="setBuffToolSets(1)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">1 set</button>
+                <button type="button" onclick="setBuffToolSets(2)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">2 set</button>
+                <button type="button" onclick="setBuffToolSets(3)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">3 set</button>
+                <button type="button" onclick="setBuffToolSets(5)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">5 set</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Xem trước kết quả (lấp đều phần chiều cao còn lại) -->
+          <div id="buffToolPreviewBox" class="flex-1 rounded-2xl border-2 border-slate-200 bg-slate-50 p-3.5 flex flex-col justify-center gap-2.5"></div>
+        </div>
+
+      </div>
+
+      <!-- Footer cố định -->
+      <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 border-t-2 border-slate-100 px-5 sm:px-6 py-3.5 bg-slate-50 shrink-0">
+        <button type="button" onclick="closeBuffModal()" class="px-4 py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
+        <button id="buffSubmitBtn" type="button" onclick="submitBuff()"
+          class="px-5 py-2.5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition">
           ✅ Cộng vào kho
         </button>
       </div>
@@ -397,7 +435,6 @@
   <div id="toastBox" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg whitespace-nowrap"></div>
 
   <script>
-    // DÁN LINK WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO ĐÂY
     const API_URL = 'https://script.google.com/macros/s/AKfycbytPIgB5fXOAGyC7hS7cPcXYzJXPcHWniKHYQHXU3j4eDDac3B6YxxkoqcyvktbdKzSUg/exec';
 
     let appData = null;
@@ -407,14 +444,15 @@
 
     // Trạng thái modal Buff nguyên liệu
     const buffState = {
-      type: 'bem',       // 'bem' hoặc 'tool'
-      toolKind: 'riu',   // 'riu' | 'cua' | 'xeng'
-      lastRow: null
+      type: 'bem',               // 'bem' | 'tool'
+      selectedRows: new Set(),   // Nhiều kho cho tab BEM
+      toolKind: 'riu',           // 'riu' | 'cua' | 'xeng'
+      lastToolRow: null
     };
     const TOOL_META = {
-      riu: { label: 'Rìu', icon: '🪓' },
-      cua: { label: 'Cưa', icon: '🪚' },
-      xeng: { label: 'Xẻng', icon: '⛏️' }
+      riu: { label: 'Rìu', badge: '🪓 Rìu' },
+      cua: { label: 'Cưa', badge: 'Cưa' },
+      xeng: { label: 'Xẻng', badge: '⛏️ Xẻng' }
     };
 
     const SORT_OPTIONS = [
@@ -436,7 +474,7 @@
       void box.offsetWidth;
       box.classList.add('toast-anim');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 2200);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
     }
 
     function setStatusText(msg) {
@@ -566,11 +604,6 @@
     }
 
     async function fetchData() {
-      if (API_URL.includes('DÁN_LINK')) {
-        setStatusText('⚠️ Chưa dán API_URL vào file index.html.');
-        return;
-      }
-
       setStatusText('⏳ Đang tải dữ liệu từ Sheet...');
       try {
         const res = await fetch(`${API_URL}?t=${Date.now()}`, {
@@ -633,9 +666,7 @@
         return `
           <button type="button" onclick="setSort('${o.val}')"
             class="px-3 py-1.5 text-xs font-extrabold rounded-full whitespace-nowrap transition ${
-              active
-                ? 'bg-emerald-700 text-white shadow-sm'
-                : 'bg-white text-slate-700 border border-slate-300'
+              active ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-300'
             }">
             ${o.label}
           </button>
@@ -703,7 +734,6 @@
       renderMobileFarms(list);
     }
 
-    // 1. RENDER PC SUMMARY
     function renderPCSummary() {
       const s = appData.summary;
       const used = s.totalCapacity - s.totalRemaining;
@@ -782,7 +812,6 @@
       `;
     }
 
-    // 2. RENDER PC FARMS
     function renderPCFarms(list) {
       document.getElementById('pcFarmGrid').innerHTML = list.map(f => {
         const hasCap = f.sucChua !== null && f.sucChua > 0;
@@ -879,7 +908,6 @@
       }).join('');
     }
 
-    // 3. RENDER MOBILE QUICK BAR + TAB TỔNG QUAN
     function renderMobileQuickBarAndStats() {
       const s = appData.summary;
       const used = s.totalCapacity - s.totalRemaining;
@@ -1045,7 +1073,6 @@
       `;
     }
 
-    // 4. RENDER MOBILE FARM LIST
     function renderMobileFarms(list) {
       if (!list.length) {
         document.getElementById('mFarmList').innerHTML = `
@@ -1142,39 +1169,39 @@
     }
 
     // =====================================================================
-    // TÍNH NĂNG BUFF NGUYÊN LIỆU VÀO KHO CHỌN
+    // TÍNH NĂNG BUFF NGUYÊN LIỆU (CỐ ĐỊNH KÍCH THƯỚC 2 TAB)
     // =====================================================================
-    function openBuffModal(preselectRow) {
+    function openBuffModal() {
       if (!appData || !appData.farms.length) {
         showToast('⏳ Đang tải danh sách nông trại...');
         return;
       }
 
       const farmsSorted = [...appData.farms].sort((a, b) => Number(a.id) - Number(b.id));
-      const sel = document.getElementById('buffFarmSelect');
-      sel.innerHTML = farmsSorted.map(f => {
+
+      // Điền danh sách kho cho Tab Dụng cụ
+      const toolSel = document.getElementById('buffToolFarmSelect');
+      toolSel.innerHTML = farmsSorted.map(f => {
         const capText = f.sucChua ? `Trống: ${f.conLai} / ${f.sucChua}` : 'Không tính kho';
         return `<option value="${f.row}">Farm #${f.id} — ${capText}</option>`;
       }).join('');
 
-      if (preselectRow) {
-        sel.value = preselectRow;
-      } else if (buffState.lastRow && farmsSorted.some(f => f.row === buffState.lastRow)) {
-        sel.value = buffState.lastRow;
+      if (buffState.lastToolRow && farmsSorted.some(f => f.row === buffState.lastToolRow)) {
+        toolSel.value = buffState.lastToolRow;
       } else {
         const firstWithCap = farmsSorted.find(f => f.sucChua);
-        if (firstWithCap) sel.value = firstWithCap.row;
+        if (firstWithCap) toolSel.value = firstWithCap.row;
       }
 
-      // Đặt lại mặc định mỗi lần mở: BEM 30-29-30 (1 set), Dụng cụ 1 set (90)
-      document.getElementById('buffBemSets').value = 1;
+      // Đặt mặc định: BEM 30-29-30, bỏ chọn cũ để người dùng tick mới rõ ràng
+      buffState.selectedRows.clear();
       document.getElementById('buffBuLong').value = 30;
       document.getElementById('buffGo1').value = 29;
       document.getElementById('buffBangDinh').value = 30;
       document.getElementById('buffToolSets').value = 1;
 
-      setBuffType(buffState.type);
       setBuffToolKind(buffState.toolKind);
+      setBuffType(buffState.type);
       document.getElementById('buffModal').classList.remove('hidden');
     }
 
@@ -1194,28 +1221,141 @@
         btnTool.className = 'py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
         panelBem.classList.remove('hidden');
         panelTool.classList.add('hidden');
+        updateBuffBemUI();
       } else {
         btnTool.className = 'py-2 text-xs sm:text-sm font-extrabold rounded-lg bg-white text-sky-900 shadow-sm border border-sky-300 transition';
         btnBem.className = 'py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
         panelTool.classList.remove('hidden');
         panelBem.classList.add('hidden');
+        updateBuffToolUI();
       }
-      updateBuffPreview();
     }
 
-    function stepBuffBemSets(delta) {
-      const inp = document.getElementById('buffBemSets');
-      const next = Math.max(1, (Number(inp.value) || 1) + delta);
-      inp.value = next;
-      applyBuffBemSets();
+    function resetBuffBemDefault() {
+      document.getElementById('buffBuLong').value = 30;
+      document.getElementById('buffGo1').value = 29;
+      document.getElementById('buffBangDinh').value = 30;
+      updateBuffBemUI();
     }
 
-    function applyBuffBemSets() {
-      const sets = Math.max(1, Number(document.getElementById('buffBemSets').value) || 1);
-      document.getElementById('buffBuLong').value = 30 * sets;
-      document.getElementById('buffGo1').value = 29 * sets;
-      document.getElementById('buffBangDinh').value = 30 * sets;
-      updateBuffPreview();
+    function toggleBuffBemFarm(row) {
+      if (buffState.selectedRows.has(row)) {
+        buffState.selectedRows.delete(row);
+      } else {
+        buffState.selectedRows.add(row);
+      }
+      updateBuffBemUI();
+    }
+
+    function selectBuffFarms(mode) {
+      if (!appData) return;
+      const addTotal = getBuffBemInputs().total;
+      buffState.selectedRows.clear();
+
+      if (mode === 'all') {
+        appData.farms.forEach(f => buffState.selectedRows.add(f.row));
+      } else if (mode === 'enough') {
+        appData.farms.forEach(f => {
+          if (f.sucChua && (f.conLai ?? 0) >= addTotal) {
+            buffState.selectedRows.add(f.row);
+          }
+        });
+      }
+      updateBuffBemUI();
+    }
+
+    function getBuffBemInputs() {
+      const bl = Math.max(0, Number(document.getElementById('buffBuLong').value) || 0);
+      const g1 = Math.max(0, Number(document.getElementById('buffGo1').value) || 0);
+      const bd = Math.max(0, Number(document.getElementById('buffBangDinh').value) || 0);
+      return { bl, g1, bd, total: bl + g1 + bd };
+    }
+
+    function updateBuffBemUI() {
+      if (!appData) return;
+      const { bl, g1, bd, total } = getBuffBemInputs();
+      const isOverLimit = total > 89;
+      const isZero = total === 0;
+
+      // Badge giới hạn 89/kho
+      const badge = document.getElementById('buffBemSumBadge');
+      if (isOverLimit) {
+        badge.textContent = `${total} / 89 ⚠️ Vượt mức!`;
+        badge.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+      } else if (isZero) {
+        badge.textContent = `0 / 89`;
+        badge.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+      } else {
+        badge.textContent = `${total} / 89`;
+        badge.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      }
+
+      // Render lưới tick chọn nhiều trang trại
+      const farmsSorted = [...appData.farms].sort((a, b) => Number(a.id) - Number(b.id));
+      document.getElementById('buffBemSelectedCount').textContent =
+        `Chọn trang trại (${buffState.selectedRows.size}/${farmsSorted.length})`;
+
+      document.getElementById('buffBemFarmGrid').innerHTML = farmsSorted.map(f => {
+        const checked = buffState.selectedRows.has(f.row);
+        const hasCap = f.sucChua !== null && f.sucChua > 0;
+        const afterRem = hasCap ? (f.conLai ?? 0) - total : null;
+        const willOverflow = hasCap && afterRem < 0;
+
+        let subLine = '';
+        if (!hasCap) {
+          subLine = `<span class="text-[11px] font-semibold text-slate-500">Không tính kho</span>`;
+        } else if (checked) {
+          subLine = willOverflow
+            ? `<span class="text-[11px] font-extrabold text-rose-600">${f.conLai} ➔ Vượt ${Math.abs(afterRem)}!</span>`
+            : `<span class="text-[11px] font-extrabold text-emerald-700">Trống: ${f.conLai} ➔ ${afterRem}</span>`;
+        } else {
+          subLine = `<span class="text-[11px] font-semibold ${willOverflow ? 'text-rose-500' : 'text-slate-600'}">Trống: ${f.conLai}/${f.sucChua}</span>`;
+        }
+
+        return `
+          <button type="button" onclick="toggleBuffBemFarm(${f.row})"
+            class="text-left p-2.5 rounded-xl border-2 transition flex items-start gap-2 ${
+              checked
+                ? (willOverflow ? 'bg-rose-50 border-rose-400' : 'bg-emerald-50 border-emerald-500 shadow-sm')
+                : 'bg-white border-slate-200 hover:border-slate-300'
+            }">
+            <span class="mt-0.5 w-4 h-4 rounded flex items-center justify-center text-[11px] font-extrabold shrink-0 border ${
+              checked
+                ? 'bg-emerald-600 border-emerald-600 text-white'
+                : 'bg-slate-50 border-slate-300 text-transparent'
+            }">✓</span>
+            <div class="min-w-0 flex-1 leading-tight">
+              <div class="text-xs font-extrabold text-slate-900">Farm #${f.id}</div>
+              <div class="mt-0.5 truncate">${subLine}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Thanh tóm tắt dưới cùng
+      const count = buffState.selectedRows.size;
+      const sumBar = document.getElementById('buffBemSummaryBar');
+      const submitBtn = document.getElementById('buffSubmitBtn');
+
+      if (isOverLimit) {
+        sumBar.className = 'shrink-0 px-3 py-2 rounded-xl border-2 bg-rose-50 border-rose-300 text-rose-800 text-xs font-extrabold flex items-center justify-between';
+        sumBar.innerHTML = `<span>⚠️ 1 kho tối đa 89 món/ngày</span><span>Đang nhập: ${total}</span>`;
+      } else if (count === 0) {
+        sumBar.className = 'shrink-0 px-3 py-2 rounded-xl border-2 bg-slate-100 border-slate-200 text-slate-600 text-xs font-extrabold flex items-center justify-between';
+        sumBar.innerHTML = `<span>Chưa chọn trang trại nào</span><span>+${bl} / +${g1} / +${bd} mỗi kho</span>`;
+      } else {
+        sumBar.className = 'shrink-0 px-3 py-2 rounded-xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 text-xs font-extrabold flex items-center justify-between';
+        sumBar.innerHTML = `<span>✅ Đã chọn ${count} trang trại</span><span>Tổng buff: +${(total * count).toLocaleString('vi-VN')} BEM</span>`;
+      }
+
+      if (buffState.type === 'bem') {
+        const disabled = count === 0 || isOverLimit || isZero;
+        submitBtn.disabled = disabled;
+        submitBtn.textContent = count > 0 ? `✅ Cộng vào ${count} kho` : '✅ Chọn kho để cộng';
+        submitBtn.className = disabled
+          ? 'px-5 py-2.5 text-sm font-extrabold rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed transition'
+          : 'px-5 py-2.5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition';
+      }
     }
 
     function setBuffToolKind(kind) {
@@ -1223,84 +1363,41 @@
       ['riu', 'cua', 'xeng'].forEach(k => {
         const btn = document.getElementById(`buffToolBtn_${k}`);
         if (k === kind) {
-          btn.className = 'py-2.5 text-sm font-extrabold rounded-xl border-2 bg-sky-600 text-white border-sky-700 shadow-sm transition';
+          btn.className = 'py-2.5 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 bg-sky-600 text-white border-sky-700 shadow-sm transition';
         } else {
-          btn.className = 'py-2.5 text-sm font-bold rounded-xl border-2 bg-white text-slate-700 border-sky-200 hover:bg-sky-100 transition';
+          btn.className = 'py-2.5 text-sm font-bold rounded-xl border-2 flex items-center justify-center gap-1.5 bg-white text-slate-700 border-sky-200 hover:bg-sky-100 transition';
         }
       });
-      updateBuffPreview();
+      if (buffState.type === 'tool') updateBuffToolUI();
     }
 
     function stepBuffToolSets(delta) {
       const inp = document.getElementById('buffToolSets');
       inp.value = Math.max(1, (Number(inp.value) || 1) + delta);
-      updateBuffPreview();
+      updateBuffToolUI();
     }
 
     function setBuffToolSets(n) {
       document.getElementById('buffToolSets').value = n;
-      updateBuffPreview();
+      updateBuffToolUI();
     }
 
-    function updateBuffPreview() {
+    function updateBuffToolUI() {
       if (!appData) return;
-      const row = Number(document.getElementById('buffFarmSelect').value);
+      const row = Number(document.getElementById('buffToolFarmSelect').value);
       const target = appData.farms.find(x => x.row === row);
       if (!target) return;
 
-      const box = document.getElementById('buffPreviewBox');
-      let totalAdd = 0;
-      let detailHtml = '';
+      const sets = Math.max(1, Number(document.getElementById('buffToolSets').value) || 1);
+      const addQty = sets * 90;
+      const meta = TOOL_META[buffState.toolKind];
+      const currQty = target[buffState.toolKind] || 0;
 
-      if (buffState.type === 'bem') {
-        const addBL = Math.max(0, Number(document.getElementById('buffBuLong').value) || 0);
-        const addG1 = Math.max(0, Number(document.getElementById('buffGo1').value) || 0);
-        const addBD = Math.max(0, Number(document.getElementById('buffBangDinh').value) || 0);
-        totalAdd = addBL + addG1 + addBD;
+      document.getElementById('buffToolTotalLabel').textContent = `+${addQty} ${meta.label}`;
 
-        detailHtml = `
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-white border border-amber-200 rounded-xl p-2">
-              <div class="text-[11px] font-bold text-slate-500">Bu lông</div>
-              <div class="text-xs font-extrabold text-amber-700">+${addBL}</div>
-              <div class="text-sm font-extrabold text-slate-900 mt-0.5">${target.buLong} ➔ ${target.buLong + addBL}</div>
-            </div>
-            <div class="bg-white border border-amber-200 rounded-xl p-2">
-              <div class="text-[11px] font-bold text-slate-500">Gỗ 1</div>
-              <div class="text-xs font-extrabold text-amber-700">+${addG1}</div>
-              <div class="text-sm font-extrabold text-slate-900 mt-0.5">${target.go1} ➔ ${target.go1 + addG1}</div>
-            </div>
-            <div class="bg-white border border-amber-200 rounded-xl p-2">
-              <div class="text-[11px] font-bold text-slate-500">Băng dính</div>
-              <div class="text-xs font-extrabold text-amber-700">+${addBD}</div>
-              <div class="text-sm font-extrabold text-slate-900 mt-0.5">${target.bangDinh} ➔ ${target.bangDinh + addBD}</div>
-            </div>
-          </div>
-        `;
-      } else {
-        const sets = Math.max(1, Number(document.getElementById('buffToolSets').value) || 1);
-        const addQty = sets * 90;
-        totalAdd = addQty;
-
-        const meta = TOOL_META[buffState.toolKind];
-        const currQty = target[buffState.toolKind] || 0;
-        document.getElementById('buffToolTotalLabel').textContent = `+${addQty} ${meta.label}`;
-
-        detailHtml = `
-          <div class="bg-white border-2 border-sky-200 rounded-xl p-3 flex items-center justify-between">
-            <div class="text-sm font-extrabold text-slate-800">${meta.icon} ${meta.label} (${sets} set)</div>
-            <div class="text-right">
-              <span class="text-xs font-extrabold text-sky-700 mr-1.5">+${addQty}</span>
-              <span class="text-base font-extrabold text-slate-950">${currQty} ➔ ${currQty + addQty}</span>
-            </div>
-          </div>
-        `;
-      }
-
-      // Tính chỗ trống sau khi buff
       let capHtml = '';
       if (target.sucChua !== null && target.sucChua > 0) {
-        const afterRem = (target.conLai ?? 0) - totalAdd;
+        const afterRem = (target.conLai ?? 0) - addQty;
         const tone = afterRem < 0
           ? 'bg-rose-100 border-rose-300 text-rose-800'
           : afterRem < 50
@@ -1309,7 +1406,7 @@
         const warnText = afterRem < 0 ? `⚠️ Vượt ${Math.abs(afterRem)} ô!` : `Còn trống: ${afterRem}`;
         capHtml = `
           <div class="px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-between ${tone}">
-            <span>Farm #${target.id} (Tổng cộng: +${totalAdd})</span>
+            <span>Farm #${target.id} (Tổng cộng: +${addQty})</span>
             <span>${target.conLai} ➔ ${warnText}</span>
           </div>
         `;
@@ -1317,59 +1414,101 @@
         capHtml = `
           <div class="px-3 py-2 rounded-xl border bg-slate-100 border-slate-300 text-slate-700 text-xs font-extrabold flex items-center justify-between">
             <span>Farm #${target.id} (Không tính sức chứa)</span>
-            <span>Tổng cộng: +${totalAdd}</span>
+            <span>Tổng cộng: +${addQty}</span>
           </div>
         `;
       }
 
-      box.innerHTML = capHtml + detailHtml;
+      document.getElementById('buffToolPreviewBox').innerHTML = `
+        ${capHtml}
+        <div class="bg-white border-2 border-sky-200 rounded-xl p-3 flex items-center justify-between">
+          <div class="text-sm font-extrabold text-slate-800">${meta.label} (${sets} set × 90)</div>
+          <div class="text-right">
+            <span class="text-xs font-extrabold text-sky-700 mr-1.5">+${addQty}</span>
+            <span class="text-base font-extrabold text-slate-950">${currQty} ➔ ${currQty + addQty}</span>
+          </div>
+        </div>
+      `;
+
+      if (buffState.type === 'tool') {
+        const submitBtn = document.getElementById('buffSubmitBtn');
+        submitBtn.disabled = false;
+        submitBtn.textContent = `✅ Cộng vào Farm #${target.id}`;
+        submitBtn.className = 'px-5 py-2.5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition';
+      }
     }
 
     function submitBuff() {
-      const row = Number(document.getElementById('buffFarmSelect').value);
+      if (!appData) return;
+
+      // 1. Xử lý Buff BEM cho nhiều trang trại đã tick
+      if (buffState.type === 'bem') {
+        const { bl, g1, bd, total } = getBuffBemInputs();
+        if (total <= 0 || total > 89) {
+          showToast('⚠️ Mỗi trang trại chỉ được buff từ 1 đến 89 món BEM!');
+          return;
+        }
+        const rows = [...buffState.selectedRows];
+        if (rows.length === 0) {
+          showToast('⚠️ Hãy tick chọn ít nhất 1 trang trại!');
+          return;
+        }
+
+        const snapshotBefore = JSON.parse(JSON.stringify(appData));
+        const payloads = [];
+        const names = [];
+
+        rows.forEach(r => {
+          const target = appData.farms.find(x => x.row === r);
+          if (!target) return;
+          target.buLong += bl;
+          target.go1 += g1;
+          target.bangDinh += bd;
+          names.push(`#${target.id}`);
+          payloads.push({
+            action: 'updateFarm',
+            row: target.row,
+            sucChua: target.sucChua ?? '',
+            buLong: target.buLong,
+            go1: target.go1,
+            bangDinh: target.bangDinh,
+            riu: target.riu,
+            cua: target.cua,
+            xeng: target.xeng
+          });
+        });
+
+        recalcLocalData();
+        renderFarmDashboard();
+        closeBuffModal();
+        showToast(`🎁 Đã buff BEM (+${bl}/${g1}/${bd}) vào ${names.length} kho (${names.join(', ')})`);
+
+        // Đẩy tuần tự từng kho vào hàng đợi đồng bộ ngầm
+        payloads.forEach(p => enqueueSync(p, snapshotBefore));
+        return;
+      }
+
+      // 2. Xử lý Buff Dụng cụ (90/set) cho 1 kho
+      const row = Number(document.getElementById('buffToolFarmSelect').value);
       const target = appData.farms.find(x => x.row === row);
       if (!target) return;
 
-      let addBL = 0, addG1 = 0, addBD = 0;
-      let addRiu = 0, addCua = 0, addXeng = 0;
-      let toastMsg = '';
+      const sets = Math.max(1, Number(document.getElementById('buffToolSets').value) || 1);
+      const qty = sets * 90;
+      const meta = TOOL_META[buffState.toolKind];
 
-      if (buffState.type === 'bem') {
-        addBL = Math.max(0, Number(document.getElementById('buffBuLong').value) || 0);
-        addG1 = Math.max(0, Number(document.getElementById('buffGo1').value) || 0);
-        addBD = Math.max(0, Number(document.getElementById('buffBangDinh').value) || 0);
-        if (addBL + addG1 + addBD <= 0) {
-          showToast('⚠️ Số lượng buff phải lớn hơn 0');
-          return;
-        }
-        toastMsg = `🎁 Đã buff BEM (+${addBL}/${addG1}/${addBD}) vào Farm #${target.id}`;
-      } else {
-        const sets = Math.max(1, Number(document.getElementById('buffToolSets').value) || 1);
-        const qty = sets * 90;
-        if (buffState.toolKind === 'riu') addRiu = qty;
-        else if (buffState.toolKind === 'cua') addCua = qty;
-        else if (buffState.toolKind === 'xeng') addXeng = qty;
-        const meta = TOOL_META[buffState.toolKind];
-        toastMsg = `🎁 Đã buff +${qty} ${meta.label} (${sets} set) vào Farm #${target.id}`;
-      }
-
-      buffState.lastRow = target.row;
+      buffState.lastToolRow = target.row;
       const snapshotBefore = JSON.parse(JSON.stringify(appData));
 
-      // Cập nhật tức thì (0ms)
-      target.buLong += addBL;
-      target.go1 += addG1;
-      target.bangDinh += addBD;
-      target.riu += addRiu;
-      target.cua += addCua;
-      target.xeng += addXeng;
+      if (buffState.toolKind === 'riu') target.riu += qty;
+      else if (buffState.toolKind === 'cua') target.cua += qty;
+      else if (buffState.toolKind === 'xeng') target.xeng += qty;
 
       recalcLocalData();
       renderFarmDashboard();
       closeBuffModal();
-      showToast(toastMsg);
+      showToast(`🎁 Đã buff +${qty} ${meta.label} (${sets} set) vào Farm #${target.id}`);
 
-      // Đồng bộ ngầm lên Google Sheet bằng action updateFarm sẵn có
       enqueueSync({
         action: 'updateFarm',
         row: target.row,
