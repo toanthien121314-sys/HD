@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Hay Day Farm Manager</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -11,6 +11,7 @@
       color: #0f172a;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
     }
     .card {
       background: #ffffff;
@@ -19,120 +20,215 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
       overflow: hidden;
     }
+    /* Ẩn thanh cuộn cho dải nút lọc ngang trên điện thoại */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Hiệu ứng Toast thông báo nhỏ */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim { animation: fadeSlideUp 0.2s ease-out forwards; }
   </style>
 </head>
-<body class="pb-14">
+<body class="pb-24 md:pb-14">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-20 bg-white border-b-2 border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-extrabold text-emerald-800 flex items-center gap-2">
-          🌾 Quản lý Nông Trại Hay Day
-        </h1>
-        <p id="lastUpdated" class="text-sm font-medium text-slate-600 mt-0.5">Đang tải dữ liệu...</p>
+  <!-- ===================================================================== -->
+  <!-- 1. GIAO DIỆN PC (HIỂN THỊ TỪ 768PX TRỞ LÊN - GIỮ NGUYÊN BẢN CHUẨN)    -->
+  <!-- ===================================================================== -->
+  <div id="pcView" class="hidden md:block">
+    <header class="sticky top-0 z-20 bg-white border-b-2 border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-extrabold text-emerald-800 flex items-center gap-2">
+            🌾 Quản lý Nông Trại Hay Day
+          </h1>
+          <p id="pcLastUpdated" class="text-sm font-medium text-slate-600 mt-0.5">Đang tải dữ liệu...</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button id="pcToggleTagBtn" onclick="toggleTags()"
+            class="px-3.5 py-2 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">
+            👁️ Hiện Tag
+          </button>
+          <button onclick="fetchData()"
+            class="px-4 py-2 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm">
+            🔄 Làm mới
+          </button>
+        </div>
       </div>
-      <div class="flex items-center gap-2.5">
-        <button id="toggleTagBtn" onclick="toggleTags()"
-          class="px-3.5 py-2 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">
-          👁️ Hiện Tag
-        </button>
-        <button onclick="fetchData()"
-          class="px-4 py-2 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm">
-          🔄 Làm mới
-        </button>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 mt-6 space-y-6">
+      <!-- Summary KPIs -->
+      <section id="pcSummaryGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+      <!-- Bộ lọc & Sắp xếp -->
+      <section class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-300">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="text-sm font-bold text-slate-700">Sắp xếp:</span>
+          <select id="pcSortSelect" onchange="setSort(this.value)"
+            class="text-sm font-semibold text-slate-900 rounded-xl border-2 border-slate-300 bg-slate-50 px-3.5 py-2 focus:outline-none focus:border-emerald-600">
+            <option value="id">Theo số Farm (1 → 10)</option>
+            <option value="conLaiDesc">Chỗ trống nhiều nhất</option>
+            <option value="conLaiAsc">Sắp đầy kho nhất</option>
+            <option value="bemDesc">BEM nhiều nhất</option>
+            <option value="toolsDesc">Dụng cụ nhiều nhất</option>
+          </select>
+        </div>
+        <input id="pcSearchInput" oninput="setSearch(this.value)" type="text" placeholder="Tìm theo số farm hoặc tag..."
+          class="text-sm font-medium text-slate-900 placeholder-slate-500 rounded-xl border-2 border-slate-300 bg-slate-50 px-3.5 py-2 w-72 focus:outline-none focus:border-emerald-600" />
+      </section>
+
+      <!-- Danh sách nông trại -->
+      <section id="pcFarmGrid" class="grid grid-cols-2 xl:grid-cols-3 gap-5"></section>
+
+      <!-- Bảng tính độc lập cho Acc chính -->
+      <section id="pcCalcSection" class="card p-5"></section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. GIAO DIỆN ĐIỆN THOẠI (HIỂN THỊ DƯỚI 768PX - KIỂU MOBILE APP)       -->
+  <!-- ===================================================================== -->
+  <div id="mobileView" class="block md:hidden min-h-screen">
+    <!-- Mobile App Top Bar -->
+    <header class="sticky top-0 z-20 bg-emerald-800 text-white shadow-md">
+      <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold tracking-tight flex items-center gap-1.5 truncate">
+            🌾 Hay Day Manager
+          </h1>
+          <p id="mLastUpdated" class="text-[11px] font-medium text-emerald-100 truncate">Đang tải dữ liệu...</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="mToggleTagBtn" onclick="toggleTags()" title="Ẩn/Hiện Tag"
+            class="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-emerald-700/90 border border-emerald-500/60 active:bg-emerald-600">
+            👁️ Tag
+          </button>
+          <button onclick="fetchData()" title="Làm mới"
+            class="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-white text-emerald-900 shadow-sm active:bg-emerald-50">
+            🔄
+          </button>
+        </div>
       </div>
+    </header>
+
+    <!-- Mobile Tab 1: Nông trại -->
+    <div id="mTabFarms" class="px-3 pt-3 space-y-3">
+      <!-- Dải tóm tắt nhanh -->
+      <div id="mQuickStatsBar" class="grid grid-cols-3 gap-2"></div>
+
+      <!-- Tìm kiếm + Dải nút lọc vuốt ngang -->
+      <div class="space-y-2">
+        <input id="mSearchInput" oninput="setSearch(this.value)" type="text" placeholder="🔍 Tìm số farm hoặc tag..."
+          class="w-full text-sm font-semibold text-slate-900 placeholder-slate-500 bg-white border-2 border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-emerald-600" />
+        <div id="mSortPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <!-- Danh sách thẻ nông trại thu gọn -->
+      <div id="mFarmList" class="space-y-3"></div>
     </div>
-  </header>
 
-  <main class="max-w-7xl mx-auto px-4 mt-6 space-y-6">
+    <!-- Mobile Tab 2: Tổng quan -->
+    <div id="mTabStats" class="hidden px-3 pt-3 space-y-3">
+      <div id="mStatsContent" class="space-y-3"></div>
+    </div>
 
-    <!-- Summary KPIs -->
-    <section id="summaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+    <!-- Mobile Tab 3: Tính Acc chính -->
+    <div id="mTabCalc" class="hidden px-3 pt-3 space-y-3">
+      <div id="mCalcContent" class="space-y-3"></div>
+    </div>
 
-    <!-- Bộ lọc & Sắp xếp -->
-    <section class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-300">
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <span class="text-sm font-bold text-slate-700">Sắp xếp:</span>
-        <select id="sortSelect" onchange="renderFarms()"
-          class="text-sm font-semibold text-slate-900 rounded-xl border-2 border-slate-300 bg-slate-50 px-3.5 py-2 focus:outline-none focus:border-emerald-600">
-          <option value="id">Theo số Farm (1 → 10)</option>
-          <option value="conLaiDesc">Chỗ trống nhiều nhất</option>
-          <option value="conLaiAsc">Sắp đầy kho nhất</option>
-          <option value="bemDesc">BEM nhiều nhất</option>
-          <option value="toolsDesc">Dụng cụ nhiều nhất</option>
-        </select>
+    <!-- Thanh điều hướng cố định dưới đáy (Bottom Nav) -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t-2 border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.08)]">
+      <div class="grid grid-cols-3 h-16">
+        <button id="mNavFarms" onclick="switchMobileTab('farms')"
+          class="flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-extrabold relative">
+          <span class="text-xl leading-none">🌾</span>
+          <span class="text-[11px]">Nông trại</span>
+          <span id="mReadyBadge" class="hidden absolute top-1.5 right-6 min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow">0</span>
+        </button>
+
+        <button id="mNavStats" onclick="switchMobileTab('stats')"
+          class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold">
+          <span class="text-xl leading-none">📊</span>
+          <span class="text-[11px]">Tổng quan</span>
+        </button>
+
+        <button id="mNavCalc" onclick="switchMobileTab('calc')"
+          class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold">
+          <span class="text-xl leading-none">🧮</span>
+          <span class="text-[11px]">Acc chính</span>
+        </button>
       </div>
-      <input id="searchInput" oninput="renderFarms()" type="text" placeholder="Tìm theo số farm hoặc tag..."
-        class="text-sm font-medium text-slate-900 placeholder-slate-500 rounded-xl border-2 border-slate-300 bg-slate-50 px-3.5 py-2 w-full sm:w-72 focus:outline-none focus:border-emerald-600" />
-    </section>
+    </nav>
+  </div>
 
-    <!-- Danh sách nông trại -->
-    <section id="farmGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></section>
-
-    <!-- Bảng tính độc lập cho Acc chính -->
-    <section id="calcSection" class="card p-5"></section>
-
-  </main>
+  <!-- ===================================================================== -->
+  <!-- 3. MODAL DÙNG CHUNG (POPUP GIỮA TRÊN PC · BOTTOM SHEET TRÊN MOBILE)   -->
+  <!-- ===================================================================== -->
 
   <!-- Modal Sửa Nhanh -->
-  <div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+  <div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t-2 sm:border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto sm:hidden -mt-1 mb-1"></div>
       <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3">
         <h2 id="modalTitle" class="font-extrabold text-lg text-slate-900">Cập nhật Farm</h2>
-        <button onclick="closeModal()" class="text-slate-500 hover:text-slate-900 text-2xl font-bold leading-none">&times;</button>
+        <button onclick="closeModal()" class="text-slate-500 hover:text-slate-900 text-2xl font-bold leading-none px-1">&times;</button>
       </div>
       <form id="editForm" onsubmit="saveFarm(event)" class="space-y-4">
         <input type="hidden" id="editRow" />
         <div>
           <label class="block text-sm font-bold text-slate-800 mb-1">Sức chứa kho (trống nếu không tính)</label>
-          <input type="number" id="editSucChua" class="w-full text-base font-bold text-slate-900 border-2 border-slate-300 rounded-xl px-3 py-2 focus:border-emerald-600 focus:outline-none" />
+          <input type="number" inputmode="numeric" id="editSucChua" class="w-full text-base font-bold text-slate-900 border-2 border-slate-300 rounded-xl px-3 py-2.5 focus:border-emerald-600 focus:outline-none" />
         </div>
         <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label class="block text-sm font-bold text-amber-900 mb-1">Bu lông</label>
-            <input type="number" id="editBuLong" class="w-full text-base font-bold text-slate-900 border-2 border-amber-300 rounded-xl px-2.5 py-2" />
+            <label class="block text-xs sm:text-sm font-bold text-amber-900 mb-1">Bu lông</label>
+            <input type="number" inputmode="numeric" id="editBuLong" class="w-full text-base font-bold text-center text-slate-900 border-2 border-amber-300 rounded-xl px-2 py-2.5" />
           </div>
           <div>
-            <label class="block text-sm font-bold text-amber-900 mb-1">Gỗ 1</label>
-            <input type="number" id="editGo1" class="w-full text-base font-bold text-slate-900 border-2 border-amber-300 rounded-xl px-2.5 py-2" />
+            <label class="block text-xs sm:text-sm font-bold text-amber-900 mb-1">Gỗ 1</label>
+            <input type="number" inputmode="numeric" id="editGo1" class="w-full text-base font-bold text-center text-slate-900 border-2 border-amber-300 rounded-xl px-2 py-2.5" />
           </div>
           <div>
-            <label class="block text-sm font-bold text-amber-900 mb-1">Băng dính</label>
-            <input type="number" id="editBangDinh" class="w-full text-base font-bold text-slate-900 border-2 border-amber-300 rounded-xl px-2.5 py-2" />
+            <label class="block text-xs sm:text-sm font-bold text-amber-900 mb-1">Băng dính</label>
+            <input type="number" inputmode="numeric" id="editBangDinh" class="w-full text-base font-bold text-center text-slate-900 border-2 border-amber-300 rounded-xl px-2 py-2.5" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label class="block text-sm font-bold text-sky-900 mb-1">Rìu</label>
-            <input type="number" id="editRiu" class="w-full text-base font-bold text-slate-900 border-2 border-sky-300 rounded-xl px-2.5 py-2" />
+            <label class="block text-xs sm:text-sm font-bold text-sky-900 mb-1">Rìu</label>
+            <input type="number" inputmode="numeric" id="editRiu" class="w-full text-base font-bold text-center text-slate-900 border-2 border-sky-300 rounded-xl px-2 py-2.5" />
           </div>
           <div>
-            <label class="block text-sm font-bold text-sky-900 mb-1">Cưa</label>
-            <input type="number" id="editCua" class="w-full text-base font-bold text-slate-900 border-2 border-sky-300 rounded-xl px-2.5 py-2" />
+            <label class="block text-xs sm:text-sm font-bold text-sky-900 mb-1">Cưa</label>
+            <input type="number" inputmode="numeric" id="editCua" class="w-full text-base font-bold text-center text-slate-900 border-2 border-sky-300 rounded-xl px-2 py-2.5" />
           </div>
           <div>
-            <label class="block text-sm font-bold text-sky-900 mb-1">Xẻng</label>
-            <input type="number" id="editXeng" class="w-full text-base font-bold text-slate-900 border-2 border-sky-300 rounded-xl px-2.5 py-2" />
+            <label class="block text-xs sm:text-sm font-bold text-sky-900 mb-1">Xẻng</label>
+            <input type="number" inputmode="numeric" id="editXeng" class="w-full text-base font-bold text-center text-slate-900 border-2 border-sky-300 rounded-xl px-2 py-2.5" />
           </div>
         </div>
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closeModal()" class="px-4 py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 text-slate-700 hover:bg-slate-100">Hủy</button>
-          <button type="submit" class="px-5 py-2.5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800">Lưu ngay</button>
+        <div class="grid grid-cols-2 sm:flex sm:justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-3 sm:py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 text-slate-700 hover:bg-slate-100">Hủy</button>
+          <button type="submit" class="px-5 py-3 sm:py-2.5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800">Lưu ngay</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Modal Nâng Kho -->
-  <div id="upgradeModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+  <div id="upgradeModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl border-t-2 sm:border border-slate-200 overflow-hidden">
+      <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto sm:hidden mt-3"></div>
       <div class="flex items-center justify-between border-b-2 border-slate-100 px-6 py-4">
         <h2 id="upgradeTitle" class="font-extrabold text-lg text-emerald-900">⬆️ Nâng kho</h2>
-        <button onclick="closeUpgradeModal()" class="text-slate-500 hover:text-slate-900 text-2xl font-bold leading-none">&times;</button>
+        <button onclick="closeUpgradeModal()" class="text-slate-500 hover:text-slate-900 text-2xl font-bold leading-none px-1">&times;</button>
       </div>
 
-      <div class="p-6 space-y-5">
+      <div class="p-5 sm:p-6 space-y-5">
         <input type="hidden" id="upgTargetRow" />
         <input type="hidden" id="upgNewCap" />
         <input type="hidden" id="upgCost" />
@@ -160,15 +256,18 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-2.5 border-t-2 border-slate-100 px-6 py-4 bg-slate-50">
-        <button type="button" onclick="closeUpgradeModal()" class="px-4 py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
+      <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 border-t-2 border-slate-100 px-5 sm:px-6 py-4 bg-slate-50">
+        <button type="button" onclick="closeUpgradeModal()" class="px-4 py-3 sm:py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
         <button type="button" onclick="submitUpgrade()"
-          class="px-5 py-2.5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm">
-          ✅ Xác nhận Nâng kho
+          class="px-5 py-3 sm:py-2.5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm">
+          ✅ Xác nhận Nâng
         </button>
       </div>
     </div>
   </div>
+
+  <!-- Toast Thông báo nhanh -->
+  <div id="toastBox" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-lg whitespace-nowrap"></div>
 
   <script>
     // DÁN LINK WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO ĐÂY
@@ -176,28 +275,53 @@
 
     let appData = null;
     let showFullTags = false;
+    let currentMobileTab = 'farms';
+    const uiState = { sortBy: 'id', keyword: '' };
 
-    // Hàng đợi đồng bộ ngầm (đảm bảo sửa liên tục nhiều farm vẫn lưu đủ, đúng thứ tự)
+    const SORT_OPTIONS = [
+      { val: 'id', label: '1 → 10' },
+      { val: 'conLaiDesc', label: 'Trống nhiều' },
+      { val: 'conLaiAsc', label: 'Sắp đầy' },
+      { val: 'bemDesc', label: 'BEM nhiều' },
+      { val: 'toolsDesc', label: 'Dụng cụ' }
+    ];
+
     const syncQueue = [];
     let isSyncing = false;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden', 'toast-anim');
+      void box.offsetWidth;
+      box.classList.add('toast-anim');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2000);
+    }
+
+    function setStatusText(msg) {
+      const pc = document.getElementById('pcLastUpdated');
+      const m = document.getElementById('mLastUpdated');
+      if (pc) pc.textContent = msg;
+      if (m) m.textContent = msg;
+    }
 
     function calcUpgradeInfo(cap) {
       if (!cap || cap < 50) return { nextCap: (cap || 50) + 25, step: 25, cost: 1 };
       if (cap < 1000) {
-        return {
-          nextCap: cap + 25,
-          step: 25,
-          cost: Math.max(1, Math.round((cap - 25) / 25))
-        };
+        return { nextCap: cap + 25, step: 25, cost: Math.max(1, Math.round((cap - 25) / 25)) };
       }
-      return {
-        nextCap: cap + 50,
-        step: 50,
-        cost: Math.max(39, Math.round(39 + (cap - 1000) / 50))
-      };
+      return { nextCap: cap + 50, step: 50, cost: Math.max(39, Math.round(39 + (cap - 1000) / 50)) };
     }
 
-    // Tự tính lại toàn bộ số liệu tổng ngay trên trình duyệt (0ms)
+    function isFarmUpgradable(f) {
+      if (!f.sucChua || f.sucChua <= 0) return false;
+      const cost = calcUpgradeInfo(f.sucChua).cost;
+      return f.buLong >= cost && f.go1 >= cost && f.bangDinh >= cost;
+    }
+
+    // --- TÍNH TOÁN CỤC BỘ (0ms) ---
     function recalcLocalData() {
       if (!appData) return;
 
@@ -242,30 +366,24 @@
       });
 
       const totalBem = totalBuLong + totalGo1 + totalBangDinh;
-      const fmtPct = (v) => totalBem > 0
-        ? ((v / totalBem) * 100).toFixed(1).replace('.', ',') + '%'
-        : '0%';
+      const fmtPct = (v) => totalBem > 0 ? ((v / totalBem) * 100).toFixed(1).replace('.', ',') + '%' : '0%';
+      const numPct = (v) => totalBem > 0 ? Math.round((v / totalBem) * 100) : 0;
 
       appData.summary = {
         pctBuLong: fmtPct(totalBuLong),
         pctGo1: fmtPct(totalGo1),
         pctBangDinh: fmtPct(totalBangDinh),
-        totalRiu,
-        totalCua,
-        totalXeng,
+        pctNumBuLong: numPct(totalBuLong),
+        pctNumGo1: numPct(totalGo1),
+        pctNumBangDinh: numPct(totalBangDinh),
+        totalRiu, totalCua, totalXeng,
         totalTools: totalRiu + totalCua + totalXeng,
-        totalBuLong,
-        totalGo1,
-        totalBangDinh,
-        totalBem,
-        totalCapacity,
-        totalBarn,
-        totalToolsStorage,
-        totalRemaining
+        totalBuLong, totalGo1, totalBangDinh, totalBem,
+        totalCapacity, totalBarn, totalToolsStorage, totalRemaining
       };
     }
 
-    // Đẩy yêu cầu vào hàng đợi chạy ngầm
+    // --- HÀNG ĐỢI ĐỒNG BỘ NGẦM ---
     function enqueueSync(payload, snapshotBefore) {
       syncQueue.push({ payload, snapshotBefore });
       processSyncQueue();
@@ -274,11 +392,10 @@
     async function processSyncQueue() {
       if (isSyncing || syncQueue.length === 0) return;
       isSyncing = true;
-      const statusEl = document.getElementById('lastUpdated');
 
       while (syncQueue.length > 0) {
         const job = syncQueue.shift();
-        statusEl.textContent = `⏳ Đang đồng bộ lên Google Sheet... (còn ${syncQueue.length + 1} lệnh)`;
+        setStatusText(`⏳ Đang đồng bộ Sheet... (${syncQueue.length + 1})`);
         try {
           const res = await fetch(API_URL, {
             method: 'POST',
@@ -299,24 +416,23 @@
           appData = job.snapshotBefore;
           renderFarmDashboard();
           syncQueue.length = 0;
-          statusEl.textContent = '❌ Đồng bộ thất bại, đã hoàn tác.';
+          setStatusText('❌ Đồng bộ thất bại, đã hoàn tác.');
           isSyncing = false;
           return;
         }
       }
 
-      statusEl.textContent = '✅ Đã đồng bộ Sheet lúc: ' + new Date().toLocaleTimeString('vi-VN');
+      setStatusText('✅ Đã đồng bộ lúc: ' + new Date().toLocaleTimeString('vi-VN'));
       isSyncing = false;
     }
 
     async function fetchData() {
-      const statusEl = document.getElementById('lastUpdated');
       if (API_URL.includes('DÁN_LINK')) {
-        statusEl.textContent = '⚠️ Chưa dán API_URL vào file index.html.';
+        setStatusText('⚠️ Chưa dán API_URL vào file index.html.');
         return;
       }
 
-      statusEl.textContent = '⏳ Đang tải dữ liệu từ Google Sheet...';
+      setStatusText('⏳ Đang tải dữ liệu từ Sheet...');
       try {
         const res = await fetch(`${API_URL}?t=${Date.now()}`, {
           method: 'GET',
@@ -328,25 +444,133 @@
         appData = json.data;
         recalcLocalData();
         renderFarmDashboard();
-        statusEl.textContent = '✅ Đã cập nhật lúc: ' + new Date().toLocaleTimeString('vi-VN');
+        setStatusText('✅ Cập nhật lúc: ' + new Date().toLocaleTimeString('vi-VN'));
       } catch (err) {
-        statusEl.textContent = '❌ Lỗi tải dữ liệu: ' + err.message;
+        setStatusText('❌ Lỗi tải dữ liệu: ' + err.message);
       }
     }
 
-    // Chỉ render phần nông trại (không đụng vào bảng tính Acc chính để tránh mất focus khi đang nhập)
-    function renderFarmDashboard() {
-      if (!appData) return;
-      renderSummary();
-      renderFarms();
+    // --- ĐIỀU KHIỂN LỌC, SẮP XẾP & TAB MOBILE ---
+    function setSort(val) {
+      uiState.sortBy = val;
+      const pcSel = document.getElementById('pcSortSelect');
+      if (pcSel && pcSel.value !== val) pcSel.value = val;
+      renderMobileSortPills();
+      renderBothFarmLists();
     }
 
-    function renderSummary() {
+    function setSearch(val) {
+      uiState.keyword = val;
+      const pcIn = document.getElementById('pcSearchInput');
+      const mIn = document.getElementById('mSearchInput');
+      if (pcIn && pcIn.value !== val) pcIn.value = val;
+      if (mIn && mIn.value !== val) mIn.value = val;
+      renderBothFarmLists();
+    }
+
+    function switchMobileTab(tab) {
+      currentMobileTab = tab;
+      ['farms', 'stats', 'calc'].forEach(t => {
+        const tabEl = document.getElementById('mTab' + t.charAt(0).toUpperCase() + t.slice(1));
+        const navEl = document.getElementById('mNav' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (t === tab) {
+          tabEl.classList.remove('hidden');
+          navEl.classList.remove('text-slate-500', 'font-bold');
+          navEl.classList.add('text-emerald-700', 'font-extrabold');
+        } else {
+          tabEl.classList.add('hidden');
+          navEl.classList.remove('text-emerald-700', 'font-extrabold');
+          navEl.classList.add('text-slate-500', 'font-bold');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderMobileSortPills() {
+      const container = document.getElementById('mSortPills');
+      if (!container) return;
+      container.innerHTML = SORT_OPTIONS.map(o => {
+        const active = uiState.sortBy === o.val;
+        return `
+          <button type="button" onclick="setSort('${o.val}')"
+            class="px-3 py-1.5 text-xs font-extrabold rounded-full whitespace-nowrap transition ${
+              active
+                ? 'bg-emerald-700 text-white shadow-sm'
+                : 'bg-white text-slate-700 border border-slate-300'
+            }">
+            ${o.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getFilteredSortedFarms() {
+      if (!appData) return [];
+      const kw = uiState.keyword.trim().toLowerCase();
+      let list = [...appData.farms].filter(f =>
+        String(f.id).toLowerCase().includes(kw) ||
+        String(f.tag).toLowerCase().includes(kw)
+      );
+
+      if (uiState.sortBy === 'conLaiDesc') list.sort((a, b) => (b.conLai ?? -1) - (a.conLai ?? -1));
+      else if (uiState.sortBy === 'conLaiAsc') list.sort((a, b) => (a.conLai ?? 99999) - (b.conLai ?? 99999));
+      else if (uiState.sortBy === 'bemDesc') list.sort((a, b) => b.tongBem - a.tongBem);
+      else if (uiState.sortBy === 'toolsDesc') list.sort((a, b) => b.tongDungCu - a.tongDungCu);
+      else list.sort((a, b) => Number(a.id) - Number(b.id));
+
+      return list;
+    }
+
+    function getExtremeBem(s, mode) {
+      const arr = [
+        { name: 'Bu lông', val: s.totalBuLong },
+        { name: 'Gỗ 1', val: s.totalGo1 },
+        { name: 'Băng dính', val: s.totalBangDinh }
+      ].sort((a, b) => mode === 'min' ? a.val - b.val : b.val - a.val);
+      return `${arr[0].name} (${arr[0].val})`;
+    }
+
+    function maskTag(tag) {
+      if (!tag) return 'Chưa có tag';
+      if (showFullTags) return tag;
+      return tag.length > 5 ? tag.slice(0, 4) + '••••' + tag.slice(-1) : tag;
+    }
+
+    function toggleTags() {
+      showFullTags = !showFullTags;
+      document.getElementById('pcToggleTagBtn').textContent = showFullTags ? '🙈 Ẩn Tag' : '👁️ Hiện Tag';
+      document.getElementById('mToggleTagBtn').textContent = showFullTags ? '🙈 Ẩn' : '👁️ Tag';
+      renderBothFarmLists();
+    }
+
+    function copyTag(tag) {
+      if (!tag) return;
+      navigator.clipboard.writeText(tag);
+      showToast('📋 Đã copy Tag: ' + (showFullTags ? tag : maskTag(tag)));
+    }
+
+    // --- RENDER DASHBOARD CẢ 2 THIẾT BỊ ---
+    function renderFarmDashboard() {
+      if (!appData) return;
+      renderPCSummary();
+      renderMobileQuickBarAndStats();
+      renderBothFarmLists();
+    }
+
+    function renderBothFarmLists() {
+      if (!appData) return;
+      const list = getFilteredSortedFarms();
+      renderPCFarms(list);
+      renderMobileFarms(list);
+    }
+
+    // 1. RENDER PC SUMMARY
+    function renderPCSummary() {
       const s = appData.summary;
       const used = s.totalCapacity - s.totalRemaining;
       const usedPct = s.totalCapacity > 0 ? Math.round((used / s.totalCapacity) * 100) : 0;
 
-      document.getElementById('summaryGrid').innerHTML = `
+      document.getElementById('pcSummaryGrid').innerHTML = `
         <div class="card p-4">
           <div class="text-xs font-extrabold text-slate-600 uppercase tracking-wide">Tổng Sức Chứa</div>
           <div class="mt-1.5 flex items-baseline justify-between gap-2">
@@ -419,60 +643,15 @@
       `;
     }
 
-    function getExtremeBem(s, mode) {
-      const arr = [
-        { name: 'Bu lông', val: s.totalBuLong },
-        { name: 'Gỗ 1', val: s.totalGo1 },
-        { name: 'Băng dính', val: s.totalBangDinh }
-      ].sort((a, b) => mode === 'min' ? a.val - b.val : b.val - a.val);
-      return `${arr[0].name} (${arr[0].val})`;
-    }
-
-    function maskTag(tag) {
-      if (!tag) return 'Chưa có tag';
-      if (showFullTags) return tag;
-      return tag.length > 5 ? tag.slice(0, 4) + '••••' + tag.slice(-1) : tag;
-    }
-
-    function toggleTags() {
-      showFullTags = !showFullTags;
-      document.getElementById('toggleTagBtn').textContent = showFullTags ? '🙈 Ẩn Tag' : '👁️ Hiện Tag';
-      renderFarms();
-    }
-
-    function copyTag(tag) {
-      if (!tag) return;
-      navigator.clipboard.writeText(tag);
-      alert('Đã copy Tag: ' + (showFullTags ? tag : maskTag(tag)));
-    }
-
-    function renderFarms() {
-      if (!appData) return;
-      const sortBy = document.getElementById('sortSelect').value;
-      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
-
-      let list = [...appData.farms].filter(f =>
-        String(f.id).toLowerCase().includes(keyword) ||
-        String(f.tag).toLowerCase().includes(keyword)
-      );
-
-      if (sortBy === 'conLaiDesc') list.sort((a, b) => (b.conLai ?? -1) - (a.conLai ?? -1));
-      else if (sortBy === 'conLaiAsc') list.sort((a, b) => (a.conLai ?? 99999) - (b.conLai ?? 99999));
-      else if (sortBy === 'bemDesc') list.sort((a, b) => b.tongBem - a.tongBem);
-      else if (sortBy === 'toolsDesc') list.sort((a, b) => b.tongDungCu - a.tongDungCu);
-      else list.sort((a, b) => Number(a.id) - Number(b.id));
-
-      document.getElementById('farmGrid').innerHTML = list.map(f => {
+    // 2. RENDER PC FARMS
+    function renderPCFarms(list) {
+      document.getElementById('pcFarmGrid').innerHTML = list.map(f => {
         const hasCap = f.sucChua !== null && f.sucChua > 0;
         const used = hasCap ? (f.sucChua - (f.conLai ?? 0)) : 0;
         const pct = hasCap ? Math.round((used / f.sucChua) * 100) : 0;
         const barColor = pct >= 85 ? 'bg-rose-600' : pct >= 65 ? 'bg-amber-500' : 'bg-emerald-600';
         const upg = hasCap ? calcUpgradeInfo(f.sucChua) : null;
-
-        const canUpgrade = hasCap &&
-          f.buLong >= upg.cost &&
-          f.go1 >= upg.cost &&
-          f.bangDinh >= upg.cost;
+        const canUpgrade = isFarmUpgradable(f);
 
         const upgradeBtnHtml = canUpgrade
           ? `<button onclick="openUpgradeModal(${f.row})" title="Đủ nguyên liệu! Bấm để nâng lên ${upg.nextCap}"
@@ -561,8 +740,285 @@
       }).join('');
     }
 
-    // --- BẢNG TÍNH ĐỘC LẬP CHO ACC CHÍNH (LƯU TỰ ĐỘNG TRONG TRÌNH DUYỆT) ---
+    // 3. RENDER MOBILE QUICK BAR + TAB TỔNG QUAN
+    function renderMobileQuickBarAndStats() {
+      const s = appData.summary;
+      const used = s.totalCapacity - s.totalRemaining;
+      const usedPct = s.totalCapacity > 0 ? Math.round((used / s.totalCapacity) * 100) : 0;
+
+      const upgradableFarms = appData.farms.filter(isFarmUpgradable);
+      const almostFullFarms = appData.farms
+        .filter(f => f.sucChua && f.conLai !== null && f.conLai < 100)
+        .sort((a, b) => a.conLai - b.conLai);
+
+      // Badge báo số kho nâng được trên Bottom Nav
+      const badge = document.getElementById('mReadyBadge');
+      if (upgradableFarms.length > 0) {
+        badge.textContent = upgradableFarms.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      // Dải 3 chỉ số nhanh đầu Tab Nông trại
+      document.getElementById('mQuickStatsBar').innerHTML = `
+        <div class="bg-white border border-slate-300 rounded-xl p-2 text-center shadow-sm">
+          <div class="text-[10px] font-extrabold text-slate-500 uppercase">Trống / Tổng</div>
+          <div class="text-sm font-extrabold text-emerald-700 mt-0.5">${s.totalRemaining.toLocaleString('vi-VN')}<span class="text-[11px] text-slate-400">/${s.totalCapacity.toLocaleString('vi-VN')}</span></div>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-2 text-center shadow-sm">
+          <div class="text-[10px] font-extrabold text-amber-800 uppercase">Tổng BEM</div>
+          <div class="text-sm font-extrabold text-amber-900 mt-0.5">${s.totalBem.toLocaleString('vi-VN')}</div>
+        </div>
+        <div class="bg-sky-50 border border-sky-300 rounded-xl p-2 text-center shadow-sm">
+          <div class="text-[10px] font-extrabold text-sky-800 uppercase">Dụng cụ</div>
+          <div class="text-sm font-extrabold text-sky-900 mt-0.5">${s.totalTools.toLocaleString('vi-VN')}</div>
+        </div>
+      `;
+
+      // Nội dung đầy đủ cho Tab Tổng quan (Mobile)
+      document.getElementById('mStatsContent').innerHTML = `
+        <!-- Hero Sức chứa -->
+        <div class="card p-4 bg-gradient-to-br from-emerald-800 to-emerald-950 text-white border-0">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-200">Tổng sức chứa (${appData.farms.length} farm)</span>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-white/15">Dùng ${usedPct}%</span>
+          </div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-3xl font-extrabold">${s.totalCapacity.toLocaleString('vi-VN')}</span>
+            <span class="text-sm font-extrabold text-emerald-300">Còn trống: ${s.totalRemaining.toLocaleString('vi-VN')}</span>
+          </div>
+          <div class="w-full bg-white/20 h-2.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-amber-400 h-2.5 rounded-full" style="width:${Math.min(usedPct, 100)}%"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-white/15 text-xs">
+            <div>Vật liệu Barn: <b class="text-white">${s.totalBarn.toLocaleString('vi-VN')}</b></div>
+            <div class="text-right">Dụng cụ kho: <b class="text-white">${s.totalToolsStorage.toLocaleString('vi-VN')}</b></div>
+          </div>
+        </div>
+
+        <!-- Kho đủ điều kiện nâng ngay -->
+        <div class="card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-extrabold text-slate-900">⬆️ Kho sẵn sàng nâng cấp</h3>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${upgradableFarms.length ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-500'}">
+              ${upgradableFarms.length} kho
+            </span>
+          </div>
+          ${upgradableFarms.length ? `
+            <div class="space-y-2">
+              ${upgradableFarms.map(f => {
+                const upg = calcUpgradeInfo(f.sucChua);
+                return `
+                  <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                    <div>
+                      <span class="text-sm font-extrabold text-slate-900">Farm #${f.id}</span>
+                      <span class="text-xs font-semibold text-slate-600 ml-1.5">${f.sucChua} ➔ ${upg.nextCap}</span>
+                    </div>
+                    <button onclick="openUpgradeModal(${f.row})"
+                      class="px-3 py-1.5 text-xs font-extrabold rounded-lg bg-amber-400 text-slate-950 border border-amber-500">
+                      ⬆️ Nâng (${upg.cost})
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `<p class="text-xs font-medium text-slate-500">Chưa có farm nào đủ BEM tại chỗ để nâng.</p>`}
+        </div>
+
+        <!-- Biểu đồ tỷ lệ BEM -->
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-amber-950">📦 Chi tiết vật liệu BEM</h3>
+            <span class="text-lg font-extrabold text-amber-700">${s.totalBem.toLocaleString('vi-VN')}</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <div class="flex justify-between font-bold mb-1">
+                <span>Bu lông</span>
+                <span><b>${s.totalBuLong}</b> (${s.pctBuLong})</span>
+              </div>
+              <div class="w-full bg-amber-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-amber-500 h-2 rounded-full" style="width:${s.pctNumBuLong}%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between font-bold mb-1">
+                <span>Gỗ 1</span>
+                <span><b>${s.totalGo1}</b> (${s.pctGo1})</span>
+              </div>
+              <div class="w-full bg-amber-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-orange-500 h-2 rounded-full" style="width:${s.pctNumGo1}%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between font-bold mb-1">
+                <span>Băng dính</span>
+                <span><b>${s.totalBangDinh}</b> (${s.pctBangDinh})</span>
+              </div>
+              <div class="w-full bg-amber-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-yellow-500 h-2 rounded-full" style="width:${s.pctNumBangDinh}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-xs">
+            <div class="bg-rose-50 rounded-lg p-2">
+              <div class="text-slate-500 font-semibold">Thiếu nhất</div>
+              <div class="font-extrabold text-rose-700 mt-0.5">${getExtremeBem(s, 'min')}</div>
+            </div>
+            <div class="bg-emerald-50 rounded-lg p-2">
+              <div class="text-slate-500 font-semibold">Dư nhất</div>
+              <div class="font-extrabold text-emerald-700 mt-0.5">${getExtremeBem(s, 'max')}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tổng Dụng cụ -->
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm font-extrabold text-sky-950">🪓 Tổng dụng cụ</h3>
+            <span class="text-lg font-extrabold text-sky-700">${s.totalTools.toLocaleString('vi-VN')}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2">
+              <div class="text-xs font-bold text-slate-600">Rìu</div>
+              <div class="text-lg font-extrabold text-slate-900">${s.totalRiu}</div>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2">
+              <div class="text-xs font-bold text-slate-600">Cưa</div>
+              <div class="text-lg font-extrabold text-slate-900">${s.totalCua}</div>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2">
+              <div class="text-xs font-bold text-slate-600">Xẻng</div>
+              <div class="text-lg font-extrabold text-slate-900">${s.totalXeng}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cảnh báo kho sắp đầy -->
+        ${almostFullFarms.length ? `
+          <div class="card p-3.5 border-rose-300">
+            <h3 class="text-sm font-extrabold text-rose-700 mb-2">⚠️ Kho sắp đầy (&lt; 100 chỗ trống)</h3>
+            <div class="flex flex-wrap gap-2">
+              ${almostFullFarms.map(f => `
+                <button onclick="openModal(${f.row})"
+                  class="px-3 py-1.5 text-xs font-extrabold rounded-xl bg-rose-50 border border-rose-200 text-rose-800">
+                  Farm #${f.id}: trống ${f.conLai}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // 4. RENDER MOBILE FARM LIST (THIẾT KẾ GỌN CHO MÀN HÌNH DỌC)
+    function renderMobileFarms(list) {
+      if (!list.length) {
+        document.getElementById('mFarmList').innerHTML = `
+          <div class="card p-6 text-center text-sm font-bold text-slate-500">Không tìm thấy nông trại phù hợp.</div>
+        `;
+        return;
+      }
+
+      document.getElementById('mFarmList').innerHTML = list.map(f => {
+        const hasCap = f.sucChua !== null && f.sucChua > 0;
+        const used = hasCap ? (f.sucChua - (f.conLai ?? 0)) : 0;
+        const pct = hasCap ? Math.round((used / f.sucChua) * 100) : 0;
+        const barColor = pct >= 85 ? 'bg-rose-600' : pct >= 65 ? 'bg-amber-500' : 'bg-emerald-600';
+        const leftAccent = !hasCap ? 'border-l-slate-300' : pct >= 85 ? 'border-l-rose-600' : pct >= 65 ? 'border-l-amber-500' : 'border-l-emerald-600';
+        const upg = hasCap ? calcUpgradeInfo(f.sucChua) : null;
+        const canUpgrade = isFarmUpgradable(f);
+
+        return `
+          <div class="card border-l-[5px] ${leftAccent} p-3 space-y-2.5">
+            <!-- Dòng 1: Tên Farm, Tag & 2 Nút thao tác -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-2 py-0.5 text-xs font-extrabold rounded-md bg-emerald-700 text-white shrink-0">#${f.id}</span>
+                <button onclick="copyTag('${f.tag}')"
+                  class="text-xs font-mono font-bold text-slate-700 active:text-emerald-700 truncate">
+                  ${maskTag(f.tag)} 📋
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${canUpgrade
+                  ? `<button onclick="openUpgradeModal(${f.row})"
+                      class="px-2.5 py-1.5 text-xs font-extrabold rounded-lg bg-amber-400 text-slate-950 border border-amber-500 shadow-sm active:bg-amber-300">
+                      ⬆️ Nâng (${upg.cost})
+                    </button>`
+                  : `<button disabled
+                      class="px-2 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-400 border border-slate-200">
+                      ⬆️ ${hasCap ? upg.cost : '—'}
+                    </button>`
+                }
+                <button onclick="openModal(${f.row})"
+                  class="px-2.5 py-1.5 text-xs font-extrabold rounded-lg border border-slate-300 bg-slate-50 text-slate-800 active:bg-slate-200">
+                  ✏️ Sửa
+                </button>
+              </div>
+            </div>
+
+            <!-- Dòng 2: Sức chứa + Thanh tiến trình -->
+            <div class="flex items-center gap-2.5">
+              <div class="text-xs font-bold text-slate-700 shrink-0">
+                ${hasCap ? `<b class="text-slate-950">${f.sucChua}</b>` : '<span class="text-slate-400">Không tính kho</span>'}
+              </div>
+              <div class="flex-1 bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div class="${barColor} h-2 rounded-full" style="width:${hasCap ? Math.min(pct, 100) : 0}%"></div>
+              </div>
+              ${hasCap ? `
+                <div class="text-xs font-extrabold shrink-0 ${f.conLai < 100 ? 'text-rose-700' : 'text-emerald-700'}">
+                  Trống ${f.conLai}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Dòng 3: Dải BEM gọn -->
+            <div class="bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-2">
+              <div class="flex items-center justify-between text-[11px] font-extrabold text-amber-900 mb-1.5">
+                <span>BEM</span>
+                <span>Tổng: ${f.tongBem}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center">
+                <div class="bg-white rounded-lg py-1 border ${hasCap && f.buLong >= upg.cost ? 'border-emerald-500 ring-1 ring-emerald-200' : 'border-amber-200'}">
+                  <div class="text-[10px] font-bold text-slate-500">Bu lông</div>
+                  <div class="text-sm font-extrabold text-slate-950">${f.buLong}</div>
+                </div>
+                <div class="bg-white rounded-lg py-1 border ${hasCap && f.go1 >= upg.cost ? 'border-emerald-500 ring-1 ring-emerald-200' : 'border-amber-200'}">
+                  <div class="text-[10px] font-bold text-slate-500">Gỗ 1</div>
+                  <div class="text-sm font-extrabold text-slate-950">${f.go1}</div>
+                </div>
+                <div class="bg-white rounded-lg py-1 border ${hasCap && f.bangDinh >= upg.cost ? 'border-emerald-500 ring-1 ring-emerald-200' : 'border-amber-200'}">
+                  <div class="text-[10px] font-bold text-slate-500">Băng dính</div>
+                  <div class="text-sm font-extrabold text-slate-950">${f.bangDinh}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dòng 4: Dải Dụng cụ 1 hàng siêu gọn -->
+            <div class="bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1.5 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2.5 font-bold text-slate-800">
+                <span>Rìu: <b class="text-slate-950">${f.riu}</b></span>
+                <span class="text-sky-300">|</span>
+                <span>Cưa: <b class="text-slate-950">${f.cua}</b></span>
+                <span class="text-sky-300">|</span>
+                <span>Xẻng: <b class="text-slate-950">${f.xeng}</b></span>
+              </div>
+              <span class="text-[11px] font-extrabold text-sky-900">Σ ${f.tongDungCu}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =====================================================================
+    // BẢNG TÍNH ĐỘC LẬP CHO ACC CHÍNH (ĐỒNG BỘ GIỮA PC & MOBILE)
+    // =====================================================================
     const CALC_STORAGE_KEY = 'hayday_main_acc_calc_v1';
+    const BEM_NAMES = ['Bu lông', 'Gỗ 1', 'Băng dính'];
 
     let calcState = (() => {
       try {
@@ -579,13 +1035,12 @@
     })();
 
     function saveCalcState() {
-      try {
-        localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(calcState));
-      } catch (e) {}
+      try { localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(calcState)); } catch (e) {}
     }
 
-    function renderCalc89() {
-      document.getElementById('calcSection').innerHTML = `
+    function renderBothCalcs() {
+      // 1. Render PC Calc (Giữ nguyên 3 khung cân bằng & bảng ngang)
+      document.getElementById('pcCalcSection').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h3 class="text-base font-extrabold text-slate-900">📊 Bảng tính mua BEM (Acc chính)</h3>
           <div class="flex flex-wrap items-center gap-2">
@@ -604,33 +1059,29 @@
           </div>
         </div>
 
-<!-- Thông số giới hạn & Đã mua (3 khung cân bằng tuyệt đối) -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div class="grid grid-cols-3 gap-3 mb-4">
           <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 flex flex-col justify-between text-center">
-            <label for="calcLimit" class="text-xs font-extrabold text-slate-600 uppercase">Giới hạn / ngày</label>
-            <input type="number" min="0" id="calcLimit" value="${calcState.limit}" oninput="updateCalc89()"
+            <label for="pcCalcLimit" class="text-xs font-extrabold text-slate-600 uppercase">Giới hạn / ngày</label>
+            <input type="number" min="0" id="pcCalcLimit" value="${calcState.limit}" oninput="syncAndUpdateCalc('pc')"
               class="w-full mt-2 h-10 text-center text-xl font-extrabold text-slate-900 bg-white border-2 border-slate-300 rounded-lg focus:outline-none focus:border-slate-500" />
           </div>
-
           <div class="bg-rose-50/70 border-2 border-rose-200 rounded-xl p-3 flex flex-col justify-between text-center">
-            <label for="calcBoughtToday" class="text-xs font-extrabold text-rose-700 uppercase">Đã mua hôm nay</label>
-            <input type="number" min="0" id="calcBoughtToday" value="${calcState.boughtToday}" oninput="updateCalc89()"
+            <label for="pcCalcBoughtToday" class="text-xs font-extrabold text-rose-700 uppercase">Đã mua hôm nay</label>
+            <input type="number" min="0" id="pcCalcBoughtToday" value="${calcState.boughtToday}" oninput="syncAndUpdateCalc('pc')"
               class="w-full mt-2 h-10 text-center text-xl font-extrabold text-rose-700 bg-white border-2 border-rose-300 rounded-lg focus:outline-none focus:border-rose-500" />
           </div>
-
           <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3 flex flex-col justify-between text-center">
             <div class="text-xs font-extrabold text-emerald-800 uppercase">Còn được mua</div>
-            <div id="calcRemainingLimit"
+            <div id="pcCalcRemainingLimit"
               class="w-full mt-2 h-10 flex items-center justify-center text-xl font-extrabold text-emerald-700 bg-white border-2 border-emerald-300 rounded-lg">89</div>
           </div>
         </div>
 
-        <!-- Bảng 3 loại BEM -->
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-center border-collapse">
             <thead>
               <tr class="bg-slate-200 text-slate-900 font-extrabold">
-                <th class="p-2.5 text-left rounded-tl-lg w-40">Mục</th>
+                <th class="p-2.5 text-left rounded-tl-lg w-44">Mục</th>
                 <th class="p-2.5">Bu lông</th>
                 <th class="p-2.5">Gỗ 1</th>
                 <th class="p-2.5 rounded-tr-lg">Băng dính</th>
@@ -641,147 +1092,245 @@
                 <td class="p-2.5 text-left font-bold">Cần (Mục tiêu)</td>
                 ${[0,1,2].map(i => `
                   <td class="p-2">
-                    <input type="number" min="0" id="calcCan_${i}" value="${calcState.can[i]}" oninput="updateCalc89()"
+                    <input type="number" min="0" id="pcCalcCan_${i}" value="${calcState.can[i]}" oninput="syncAndUpdateCalc('pc')"
                       class="w-20 text-center font-extrabold text-slate-900 border-2 border-slate-300 rounded-lg py-1" />
-                  </td>
-                `).join('')}
+                  </td>`).join('')}
               </tr>
               <tr>
                 <td class="p-2.5 text-left font-bold">Hiện có (Acc chính)</td>
                 ${[0,1,2].map(i => `
                   <td class="p-2">
-                    <input type="number" min="0" id="calcHienCo_${i}" value="${calcState.hienCo[i]}" oninput="updateCalc89()"
+                    <input type="number" min="0" id="pcCalcHienCo_${i}" value="${calcState.hienCo[i]}" oninput="syncAndUpdateCalc('pc')"
                       class="w-20 text-center font-extrabold text-slate-900 border-2 border-slate-300 rounded-lg py-1" />
-                  </td>
-                `).join('')}
+                  </td>`).join('')}
               </tr>
               <tr class="bg-amber-50">
                 <td class="p-2.5 text-left font-extrabold text-amber-950">Số lượng mua</td>
                 ${[0,1,2].map(i => `
                   <td class="p-2">
-                    <input type="number" min="0" id="calcMua_${i}" value="${calcState.mua[i]}" oninput="updateCalc89()"
+                    <input type="number" min="0" id="pcCalcMua_${i}" value="${calcState.mua[i]}" oninput="syncAndUpdateCalc('pc')"
                       class="w-20 text-center font-extrabold text-amber-900 bg-white border-2 border-amber-400 rounded-lg py-1" />
-                  </td>
-                `).join('')}
+                  </td>`).join('')}
               </tr>
               <tr class="bg-emerald-50/70">
                 <td class="p-2.5 text-left font-extrabold text-emerald-950">Sau khi mua</td>
-                <td id="calcSau_0" class="p-2.5 font-extrabold text-base text-emerald-800">0</td>
-                <td id="calcSau_1" class="p-2.5 font-extrabold text-base text-emerald-800">0</td>
-                <td id="calcSau_2" class="p-2.5 font-extrabold text-base text-emerald-800">0</td>
+                <td id="pcCalcSau_0" class="p-2.5 font-extrabold text-base text-emerald-800">0</td>
+                <td id="pcCalcSau_1" class="p-2.5 font-extrabold text-base text-emerald-800">0</td>
+                <td id="pcCalcSau_2" class="p-2.5 font-extrabold text-base text-emerald-800">0</td>
               </tr>
               <tr>
                 <td class="p-2.5 text-left font-bold text-slate-600">Còn thiếu / Dư</td>
-                <td id="calcDiff_0" class="p-2.5 text-xs font-extrabold">0</td>
-                <td id="calcDiff_1" class="p-2.5 text-xs font-extrabold">0</td>
-                <td id="calcDiff_2" class="p-2.5 text-xs font-extrabold">0</td>
+                <td id="pcCalcDiff_0" class="p-2.5 text-xs font-extrabold">0</td>
+                <td id="pcCalcDiff_1" class="p-2.5 text-xs font-extrabold">0</td>
+                <td id="pcCalcDiff_2" class="p-2.5 text-xs font-extrabold">0</td>
               </tr>
             </tbody>
           </table>
         </div>
-
-        <div id="calcTotalBar" class="mt-3 p-3 rounded-xl border-2 text-sm font-extrabold flex flex-wrap items-center justify-between gap-2"></div>
+        <div id="pcCalcTotalBar" class="mt-3 p-3 rounded-xl border-2 text-sm font-extrabold flex flex-wrap items-center justify-between gap-2"></div>
       `;
 
-      updateCalc89();
+      // 2. Render Mobile Calc (Thiết kế thẻ dọc không tràn ngang)
+      document.getElementById('mCalcContent').innerHTML = `
+        <div class="card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">🧮 Tính mua BEM (Acc chính)</h3>
+          </div>
+
+          <!-- 3 khung cân bằng tuyệt đối -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-2 flex flex-col justify-between text-center">
+              <label for="mCalcLimit" class="text-[10px] font-extrabold text-slate-600 uppercase">Giới hạn</label>
+              <input type="number" inputmode="numeric" min="0" id="mCalcLimit" value="${calcState.limit}" oninput="syncAndUpdateCalc('m')"
+                class="w-full mt-1.5 h-9 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-slate-300 rounded-lg" />
+            </div>
+            <div class="bg-rose-50/70 border-2 border-rose-200 rounded-xl p-2 flex flex-col justify-between text-center">
+              <label for="mCalcBoughtToday" class="text-[10px] font-extrabold text-rose-700 uppercase">Đã mua</label>
+              <input type="number" inputmode="numeric" min="0" id="mCalcBoughtToday" value="${calcState.boughtToday}" oninput="syncAndUpdateCalc('m')"
+                class="w-full mt-1.5 h-9 text-center text-base font-extrabold text-rose-700 bg-white border-2 border-rose-300 rounded-lg" />
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-2 flex flex-col justify-between text-center">
+              <div class="text-[10px] font-extrabold text-emerald-800 uppercase">Còn mua</div>
+              <div id="mCalcRemainingLimit"
+                class="w-full mt-1.5 h-9 flex items-center justify-center text-base font-extrabold text-emerald-700 bg-white border-2 border-emerald-300 rounded-lg">89</div>
+            </div>
+          </div>
+
+          <!-- 3 nút hành động nhanh -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="autoSplitCalc89()"
+              class="py-2 text-xs font-extrabold rounded-xl bg-amber-400 text-slate-950 border border-amber-500 active:bg-amber-300">
+              ⚡ Tự chia
+            </button>
+            <button type="button" onclick="resetCalcBuy()"
+              class="py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700 active:bg-slate-100">
+              Xóa mua
+            </button>
+            <button type="button" onclick="resetNewDayCalc()"
+              class="py-2 text-xs font-bold rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 active:bg-emerald-100">
+              🔄 Ngày mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh tổng kết hạn mức -->
+        <div id="mCalcTotalBar" class="p-3 rounded-2xl border-2 text-xs font-extrabold flex items-center justify-between gap-2"></div>
+
+        <!-- 3 thẻ dọc cho từng loại BEM -->
+        ${[0,1,2].map(i => `
+          <div class="card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <span class="text-sm font-extrabold text-slate-900">${BEM_NAMES[i]}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-600">Sau mua: <b id="mCalcSau_${i}" class="text-sm text-emerald-700">0</b></span>
+                <span id="mCalcDiff_${i}" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Cần</label>
+                <input type="number" inputmode="numeric" min="0" id="mCalcCan_${i}" value="${calcState.can[i]}" oninput="syncAndUpdateCalc('m')"
+                  class="w-full h-10 text-center text-base font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Hiện có</label>
+                <input type="number" inputmode="numeric" min="0" id="mCalcHienCo_${i}" value="${calcState.hienCo[i]}" oninput="syncAndUpdateCalc('m')"
+                  class="w-full h-10 text-center text-base font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold text-amber-800 mb-1">Mua thêm</label>
+                <input type="number" inputmode="numeric" min="0" id="mCalcMua_${i}" value="${calcState.mua[i]}" oninput="syncAndUpdateCalc('m')"
+                  class="w-full h-10 text-center text-base font-extrabold text-amber-900 bg-amber-50 border-2 border-amber-400 rounded-xl" />
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+
+      syncAndUpdateCalc('init');
+    }
+
+    function syncAndUpdateCalc(source) {
+      // Đọc từ nguồn đang nhập vào calcState
+      if (source === 'pc' || source === 'm') {
+        const p = source;
+        calcState.limit = Math.max(0, Number(document.getElementById(`${p}CalcLimit`).value) || 0);
+        calcState.boughtToday = Math.max(0, Number(document.getElementById(`${p}CalcBoughtToday`).value) || 0);
+        for (let i = 0; i < 3; i++) {
+          calcState.can[i] = Math.max(0, Number(document.getElementById(`${p}CalcCan_${i}`).value) || 0);
+          calcState.hienCo[i] = Math.max(0, Number(document.getElementById(`${p}CalcHienCo_${i}`).value) || 0);
+          calcState.mua[i] = Math.max(0, Number(document.getElementById(`${p}CalcMua_${i}`).value) || 0);
+        }
+      }
+
+      // Đồng bộ ngược lại vào view còn lại (hoặc cả 2 nếu là init/auto)
+      const targets = source === 'pc' ? ['m'] : source === 'm' ? ['pc'] : ['pc', 'm'];
+      targets.forEach(p => {
+        document.getElementById(`${p}CalcLimit`).value = calcState.limit;
+        document.getElementById(`${p}CalcBoughtToday`).value = calcState.boughtToday;
+        for (let i = 0; i < 3; i++) {
+          document.getElementById(`${p}CalcCan_${i}`).value = calcState.can[i];
+          document.getElementById(`${p}CalcHienCo_${i}`).value = calcState.hienCo[i];
+          document.getElementById(`${p}CalcMua_${i}`).value = calcState.mua[i];
+        }
+      });
+
+      // Tính toán & cập nhật kết quả hiển thị trên cả PC và Mobile
+      const maxCanBuy = Math.max(0, calcState.limit - calcState.boughtToday);
+      let tongMua = 0;
+
+      const pcRem = document.getElementById('pcCalcRemainingLimit');
+      const mRem = document.getElementById('mCalcRemainingLimit');
+      pcRem.textContent = maxCanBuy;
+      mRem.textContent = maxCanBuy;
+
+      const remColor = maxCanBuy === 0 ? 'text-rose-600 border-rose-300' : 'text-emerald-700 border-emerald-300';
+      pcRem.className = `w-full mt-2 h-10 flex items-center justify-center text-xl font-extrabold bg-white border-2 rounded-lg ${remColor}`;
+      mRem.className = `w-full mt-1.5 h-9 flex items-center justify-center text-base font-extrabold bg-white border-2 rounded-lg ${remColor}`;
+
+      for (let i = 0; i < 3; i++) {
+        const sau = calcState.hienCo[i] + calcState.mua[i];
+        const diff = sau - calcState.can[i];
+        tongMua += calcState.mua[i];
+
+        document.getElementById(`pcCalcSau_${i}`).textContent = sau;
+        document.getElementById(`mCalcSau_${i}`).textContent = sau;
+
+        const pcDiff = document.getElementById(`pcCalcDiff_${i}`);
+        const mDiff = document.getElementById(`mCalcDiff_${i}`);
+
+        if (diff >= 0) {
+          const text = diff === 0 ? 'Vừa đủ ✅' : `Dư +${diff} ✅`;
+          pcDiff.textContent = text;
+          pcDiff.className = 'p-2.5 text-xs font-extrabold text-emerald-700';
+          mDiff.textContent = text;
+          mDiff.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          const text = `Thiếu ${Math.abs(diff)} ⚠️`;
+          pcDiff.textContent = text;
+          pcDiff.className = 'p-2.5 text-xs font-extrabold text-rose-600';
+          mDiff.textContent = text;
+          mDiff.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+        }
+      }
+
+      saveCalcState();
+
+      const remainAfter = maxCanBuy - tongMua;
+      const isOver = tongMua > maxCanBuy;
+      const barHtml = isOver
+        ? `<span>⚠️ Đang tính mua: ${tongMua} / ${maxCanBuy}</span><span>Vượt ${Math.abs(remainAfter)} món!</span>`
+        : `<span>✅ Đang tính mua: ${tongMua} / ${maxCanBuy}</span><span>Còn dư: ${remainAfter} món</span>`;
+
+      const barTone = isOver
+        ? 'bg-rose-50 border-rose-300 text-rose-800'
+        : 'bg-emerald-50 border-emerald-300 text-emerald-900';
+
+      const pcBar = document.getElementById('pcCalcTotalBar');
+      pcBar.className = `mt-3 p-3 rounded-xl border-2 text-sm font-extrabold flex flex-wrap items-center justify-between gap-2 ${barTone}`;
+      pcBar.innerHTML = barHtml;
+
+      const mBar = document.getElementById('mCalcTotalBar');
+      mBar.className = `p-3 rounded-2xl border-2 text-xs font-extrabold flex items-center justify-between gap-2 ${barTone}`;
+      mBar.innerHTML = barHtml;
     }
 
     function autoSplitCalc89() {
-      const limit = Math.max(0, Number(document.getElementById('calcLimit').value) || 0);
-      const boughtToday = Math.max(0, Number(document.getElementById('calcBoughtToday').value) || 0);
-      let conLai = Math.max(0, limit - boughtToday);
-
-      const can = [0,1,2].map(i => Math.max(0, Number(document.getElementById(`calcCan_${i}`).value) || 0));
-      const hienCo = [0,1,2].map(i => Math.max(0, Number(document.getElementById(`calcHienCo_${i}`).value) || 0));
-
-      const thieu = [0,1,2].map(i => Math.max(0, can[i] - hienCo[i]));
+      let conLai = Math.max(0, calcState.limit - calcState.boughtToday);
+      const thieu = [0,1,2].map(i => Math.max(0, calcState.can[i] - calcState.hienCo[i]));
       const mua = [0, 0, 0];
 
       while (conLai > 0) {
-        let maxIdx = -1;
-        let maxVal = 0;
+        let maxIdx = -1, maxVal = 0;
         for (let i = 0; i < 3; i++) {
           const needNow = thieu[i] - mua[i];
-          if (needNow > maxVal) {
-            maxVal = needNow;
-            maxIdx = i;
-          }
+          if (needNow > maxVal) { maxVal = needNow; maxIdx = i; }
         }
         if (maxIdx === -1) break;
         mua[maxIdx]++;
         conLai--;
       }
 
-      [0,1,2].forEach(i => { document.getElementById(`calcMua_${i}`).value = mua[i]; });
-      updateCalc89();
+      calcState.mua = mua;
+      syncAndUpdateCalc('init');
+      showToast('⚡ Đã tự động chia tối ưu!');
     }
 
     function resetCalcBuy() {
-      [0,1,2].forEach(i => { document.getElementById(`calcMua_${i}`).value = 0; });
-      updateCalc89();
+      calcState.mua = [0, 0, 0];
+      syncAndUpdateCalc('init');
     }
 
     function resetNewDayCalc() {
-      document.getElementById('calcBoughtToday').value = 0;
-      [0,1,2].forEach(i => { document.getElementById(`calcMua_${i}`).value = 0; });
-      updateCalc89();
+      calcState.boughtToday = 0;
+      calcState.mua = [0, 0, 0];
+      syncAndUpdateCalc('init');
+      showToast('🔄 Đã đặt lại hạn mức ngày mới');
     }
 
-    function updateCalc89() {
-      const limit = Math.max(0, Number(document.getElementById('calcLimit')?.value) || 0);
-      const boughtToday = Math.max(0, Number(document.getElementById('calcBoughtToday')?.value) || 0);
-      const maxCanBuy = Math.max(0, limit - boughtToday);
-
-      calcState.limit = limit;
-      calcState.boughtToday = boughtToday;
-
-const remEl = document.getElementById('calcRemainingLimit');
-      if (remEl) {
-        remEl.textContent = maxCanBuy;
-        remEl.className = maxCanBuy === 0
-          ? 'w-full mt-2 h-10 flex items-center justify-center text-xl font-extrabold text-rose-600 bg-white border-2 border-rose-300 rounded-lg'
-          : 'w-full mt-2 h-10 flex items-center justify-center text-xl font-extrabold text-emerald-700 bg-white border-2 border-emerald-300 rounded-lg';
-      }
-
-      let tongMua = 0;
-      for (let i = 0; i < 3; i++) {
-        const can = Math.max(0, Number(document.getElementById(`calcCan_${i}`).value) || 0);
-        const hienCo = Math.max(0, Number(document.getElementById(`calcHienCo_${i}`).value) || 0);
-        const mua = Math.max(0, Number(document.getElementById(`calcMua_${i}`).value) || 0);
-
-        calcState.can[i] = can;
-        calcState.hienCo[i] = hienCo;
-        calcState.mua[i] = mua;
-
-        const sau = hienCo + mua;
-        const diff = sau - can;
-        tongMua += mua;
-
-        document.getElementById(`calcSau_${i}`).textContent = sau;
-        const diffEl = document.getElementById(`calcDiff_${i}`);
-        if (diff >= 0) {
-          diffEl.textContent = diff === 0 ? 'Vừa đủ ✅' : `Dư +${diff} ✅`;
-          diffEl.className = 'p-2.5 text-xs font-extrabold text-emerald-700';
-        } else {
-          diffEl.textContent = `Thiếu ${Math.abs(diff)} ⚠️`;
-          diffEl.className = 'p-2.5 text-xs font-extrabold text-rose-600';
-        }
-      }
-
-      saveCalcState();
-
-      const bar = document.getElementById('calcTotalBar');
-      const remainAfter = maxCanBuy - tongMua;
-      if (tongMua > maxCanBuy) {
-        bar.className = 'mt-3 p-3 rounded-xl border-2 bg-rose-50 border-rose-300 text-rose-800 text-sm font-extrabold flex flex-wrap items-center justify-between gap-2';
-        bar.innerHTML = `<span>⚠️ Đang tính mua: ${tongMua} / ${maxCanBuy} món còn lại</span><span>Vượt hạn mức ${Math.abs(remainAfter)} món!</span>`;
-      } else {
-        bar.className = 'mt-3 p-3 rounded-xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 text-sm font-extrabold flex flex-wrap items-center justify-between gap-2';
-        bar.innerHTML = `<span>✅ Đang tính mua: ${tongMua} / ${maxCanBuy} món còn lại</span><span>Còn dư hạn mức: ${remainAfter} món</span>`;
-      }
-    }
-
-    // --- MODAL SỬA (CẬP NHẬT TỨC THÌ) ---
+    // =====================================================================
+    // MODAL SỬA & NÂNG KHO (CẬP NHẬT TỨC THÌ + ĐỒNG BỘ NGẦM)
+    // =====================================================================
     function openModal(row) {
       const f = appData.farms.find(x => x.row === row);
       if (!f) return;
@@ -827,6 +1376,7 @@ const remEl = document.getElementById('calcRemainingLimit');
       recalcLocalData();
       renderFarmDashboard();
       closeModal();
+      showToast(`✅ Đã lưu Farm #${target ? target.id : ''}`);
 
       enqueueSync({
         action: 'updateFarm',
@@ -841,14 +1391,11 @@ const remEl = document.getElementById('calcRemainingLimit');
       }, snapshotBefore);
     }
 
-    // --- MODAL NÂNG KHO (CẬP NHẬT TỨC THÌ) ---
     function openUpgradeModal(row) {
       const target = appData.farms.find(x => x.row === row);
-      if (!target || !target.sucChua) return;
+      if (!target || !isFarmUpgradable(target)) return;
 
       const info = calcUpgradeInfo(target.sucChua);
-      if (target.buLong < info.cost || target.go1 < info.cost || target.bangDinh < info.cost) return;
-
       document.getElementById('upgradeTitle').textContent = `⬆️ Nâng kho Farm #${target.id}`;
       document.getElementById('upgTargetRow').value = target.row;
       document.getElementById('upgNewCap').value = info.nextCap;
@@ -899,6 +1446,7 @@ const remEl = document.getElementById('calcRemainingLimit');
       recalcLocalData();
       renderFarmDashboard();
       closeUpgradeModal();
+      showToast(`⬆️ Đã nâng Farm #${target ? target.id : ''} lên ${newCapacity}!`);
 
       enqueueSync({
         action: 'upgradeBarn',
@@ -913,8 +1461,9 @@ const remEl = document.getElementById('calcRemainingLimit');
       }, snapshotBefore);
     }
 
-    // Khởi tạo ngay bảng tính Acc chính & đồng thời tải dữ liệu nông trại
-    renderCalc89();
+    // Khởi chạy ứng dụng
+    renderMobileSortPills();
+    renderBothCalcs();
     fetchData();
   </script>
 </body>
