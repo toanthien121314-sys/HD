@@ -1,21 +1,24 @@
 {
-  "name": "Bee boy",
-  "short_name": "Bee boy",
-  "description": "Ứng dụng quản lý công việc Bee boy",
+  "name": "Hay Day Farm Manager",
+  "short_name": "Hay Day",
+  "description": "Ứng dụng quản lý kho và nông trại Hay Day",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#e9eef3",
+  "theme_color": "#065f46",
   "icons": [
     {
       "src": "./logo219.png",
       "sizes": "219x219",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "./logo512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
