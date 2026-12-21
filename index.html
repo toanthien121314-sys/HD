@@ -1337,7 +1337,7 @@
       return { target, steps };
     }
 
-    function getRecommendedTradeFarms(fromKey, toKey, giveQty, recvQty) {
+function getRecommendedTradeFarms(fromKey, toKey, giveQty, recvQty) {
       if (!appData || !appData.farms.length) return { singleList: [], bestPair: null };
 
       const farms = [...appData.farms];
@@ -1361,16 +1361,28 @@
           unlocksUpgrade = !wasOk && nowOk;
         }
 
-        let score = 0;
-        if (hasEnough) score += 10000;
-        if (fits) score += 2000;
-        if (unlocksUpgrade) score += 1500;
-        score += Math.min(have, 500) * 5;
-        if (hasCap && netDelta < 0 && (f.conLai ?? 999) < 120) score += 400;
-        if (hasCap && netDelta > 0) score += Math.min(f.conLai ?? 0, 400);
+        // 3: Đủ hàng & đủ chỗ | 2: Đủ hàng nhưng tràn chỗ | 1: Chưa đủ hàng
+        const tier = hasEnough ? (fits ? 3 : 2) : 1;
 
-        return { farm: f, have, hasEnough, hasCap, afterRem, fits, unlocksUpgrade, score };
-      }).sort((a, b) => b.score - a.score);
+        return { farm: f, have, hasEnough, hasCap, afterRem, fits, unlocksUpgrade, tier };
+      }).sort((a, b) => {
+        // 1. Ưu tiên tuyệt đối theo tầng
+        if (b.tier !== a.tier) return b.tier - a.tier;
+
+        // 2. Nếu cùng đủ hàng & đủ chỗ: ưu tiên kho đổi xong nâng được ngay
+        if (a.tier === 3 && b.unlocksUpgrade !== a.unlocksUpgrade) {
+          return (b.unlocksUpgrade ? 1 : 0) - (a.unlocksUpgrade ? 1 : 0);
+        }
+
+        // 3. Ưu tiên kho đang có nhiều món đưa ra nhất (85 > 73 > 56 > 17)
+        if (b.have !== a.have) return b.have - a.have;
+
+        // 4. Chỉ khi số lượng bằng nhau mới xét đến chỗ trống
+        if (b.fits !== a.fits) return (b.fits ? 1 : 0) - (a.fits ? 1 : 0);
+        const remA = a.hasCap ? (a.farm.conLai ?? 0) : 99999;
+        const remB = b.hasCap ? (b.farm.conLai ?? 0) : 99999;
+        return netDelta < 0 ? remA - remB : remB - remA;
+      });
 
       const giveBest = [...farms].sort((a, b) => (b[fromKey] || 0) - (a[fromKey] || 0))[0];
       const recvBest = [...farms]
@@ -1388,10 +1400,13 @@
                           (toKey === 'bangDinh' ? simTo : f.bangDinh) >= cost;
             unlocks = !wasOk && nowOk;
           }
-          let sc = (fits ? 2000 : 0) + (unlocks ? 1500 : 0) + (hasCap ? (f.conLai ?? 0) : 100);
-          return { farm: f, fits, unlocks, score: sc };
+          return { farm: f, fits, unlocks, rem: hasCap ? (f.conLai ?? 0) : 100 };
         })
-        .sort((a, b) => b.score - a.score)[0];
+        .sort((a, b) => {
+          if (b.fits !== a.fits) return (b.fits ? 1 : 0) - (a.fits ? 1 : 0);
+          if (b.unlocks !== a.unlocks) return (b.unlocks ? 1 : 0) - (a.unlocks ? 1 : 0);
+          return b.rem - a.rem;
+        })[0];
 
       return {
         singleList,
