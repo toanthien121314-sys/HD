@@ -124,66 +124,49 @@
     </div>
   </div>
 
-  <!-- Modal Nâng Kho -->
+  <!-- Modal Nâng Kho (Trực quan, trừ thẳng vào farm) -->
   <div id="upgradeModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="flex items-center justify-between border-b-2 border-slate-100 px-6 py-4">
         <h2 id="upgradeTitle" class="font-extrabold text-lg text-emerald-900">⬆️ Nâng kho</h2>
         <button onclick="closeUpgradeModal()" class="text-slate-500 hover:text-slate-900 text-2xl font-bold leading-none">&times;</button>
       </div>
 
-      <div class="p-6 overflow-y-auto space-y-4">
+      <div class="p-6 space-y-5">
         <input type="hidden" id="upgTargetRow" />
+        <input type="hidden" id="upgNewCap" />
+        <input type="hidden" id="upgCost" />
 
-        <!-- Thông số nâng -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3.5">
+        <!-- Hiển thị Sức chứa cũ -> mới -->
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 flex items-center justify-around text-center">
           <div>
-            <label class="block text-xs font-bold text-emerald-900 uppercase">Sức chứa hiện tại</label>
-            <div id="upgCurrentCap" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+            <div class="text-xs font-bold text-slate-500 uppercase">Hiện tại</div>
+            <div id="upgCurrentCapText" class="text-2xl font-extrabold text-slate-800 mt-0.5">0</div>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-2xl font-extrabold text-emerald-600">➔</span>
+            <span id="upgStepBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">+25</span>
           </div>
           <div>
-            <label class="block text-xs font-bold text-emerald-900 uppercase mb-1">Sức chứa mới</label>
-            <input type="number" id="upgNewCap" class="w-full text-lg font-extrabold text-emerald-800 bg-white border-2 border-emerald-400 rounded-lg px-2.5 py-1" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-amber-900 uppercase mb-1">Cần mỗi loại (BEM)</label>
-            <div class="flex gap-1.5">
-              <input type="number" id="upgCost" oninput="recalcAutoPlan()" class="w-full text-lg font-extrabold text-amber-800 bg-white border-2 border-amber-400 rounded-lg px-2.5 py-1" />
-              <button type="button" onclick="recalcAutoPlan()" title="Tự động chia lại nguồn trừ"
-                class="px-2.5 py-1 text-xs font-bold bg-amber-600 text-white rounded-lg hover:bg-amber-700">Auto</button>
-            </div>
+            <div class="text-xs font-bold text-emerald-700 uppercase">Sau nâng</div>
+            <div id="upgNewCapText" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</div>
           </div>
         </div>
 
-        <!-- Trạng thái khớp tổng trừ -->
-        <div id="upgStatusBar" class="grid grid-cols-3 gap-2.5 text-center text-sm font-bold"></div>
-
-        <!-- Bảng chọn farm trừ nguyên liệu -->
+        <!-- Hiển thị 3 loại nguyên liệu sẽ trừ -->
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-extrabold text-slate-800">Nguồn trừ nguyên liệu (ưu tiên Farm được nâng):</span>
+          <div class="text-sm font-extrabold text-slate-700 mb-2.5 text-center">
+            Nguyên liệu trừ trực tiếp tại kho này:
           </div>
-          <div class="overflow-x-auto border-2 border-slate-200 rounded-xl">
-            <table class="w-full text-sm text-center border-collapse">
-              <thead class="bg-slate-100 text-slate-800 font-bold">
-                <tr>
-                  <th class="p-2.5 text-left">Farm</th>
-                  <th class="p-2.5">Trừ Bu lông</th>
-                  <th class="p-2.5">Trừ Gỗ 1</th>
-                  <th class="p-2.5">Trừ Băng dính</th>
-                </tr>
-              </thead>
-              <tbody id="upgTableBody" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
+          <div id="upgPreviewCards" class="grid grid-cols-3 gap-2.5 text-center"></div>
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-2.5 border-t-2 border-slate-100 px-6 py-4 bg-slate-50 rounded-b-2xl">
+      <div class="flex items-center justify-end gap-2.5 border-t-2 border-slate-100 px-6 py-4 bg-slate-50">
         <button type="button" onclick="closeUpgradeModal()" class="px-4 py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
         <button id="confirmUpgradeBtn" type="button" onclick="submitUpgrade()"
           class="px-5 py-2.5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm">
-          ✅ Xác nhận Nâng kho & Trừ BEM
+          ✅ Xác nhận Nâng kho
         </button>
       </div>
     </div>
@@ -197,15 +180,17 @@
     let showFullTags = false;
 
     function calcUpgradeInfo(cap) {
-      if (!cap || cap < 50) return { nextCap: (cap || 50) + 25, cost: 1 };
+      if (!cap || cap < 50) return { nextCap: (cap || 50) + 25, step: 25, cost: 1 };
       if (cap < 1000) {
         return {
           nextCap: cap + 25,
+          step: 25,
           cost: Math.max(1, Math.round((cap - 25) / 25))
         };
       }
       return {
         nextCap: cap + 50,
+        step: 50,
         cost: Math.max(39, Math.round(39 + (cap - 1000) / 50))
       };
     }
@@ -240,7 +225,6 @@
     function renderSummary() {
       const s = appData.summary;
 
-      // Tự tính lại nếu ô gộp trên Sheet trả về 0
       let totalCapacity = s.totalCapacity;
       let totalBarn = s.totalBarn;
       let totalToolsStorage = s.totalToolsStorage;
@@ -359,7 +343,6 @@
     function renderFarms() {
       const sortBy = document.getElementById('sortSelect').value;
       const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
-      const s = appData.summary;
 
       let list = [...appData.farms].filter(f =>
         String(f.id).toLowerCase().includes(keyword) ||
@@ -379,46 +362,25 @@
         const barColor = pct >= 85 ? 'bg-rose-600' : pct >= 65 ? 'bg-amber-500' : 'bg-emerald-600';
         const upg = hasCap ? calcUpgradeInfo(f.sucChua) : null;
 
-        // Kiểm tra điều kiện sáng nút Nâng cấp:
-        // 1. Chính farm này đủ BEM -> Nút SÁNG nổi bật
-        const canUpgradeSelf = hasCap &&
+        // Chỉ cho nâng khi chính farm này đủ cả 3 loại BEM
+        const canUpgrade = hasCap &&
           f.buLong >= upg.cost &&
           f.go1 >= upg.cost &&
           f.bangDinh >= upg.cost;
 
-        // 2. Tổng toàn bộ 10 farm đủ BEM -> Vẫn cho bấm để gom, nhưng nút KHÔNG SÁNG (xám nhạt)
-        const canUpgradePool = hasCap &&
-          s.totalBuLong >= upg.cost &&
-          s.totalGo1 >= upg.cost &&
-          s.totalBangDinh >= upg.cost;
-
         let upgradeBtnHtml = '';
-        if (!hasCap) {
+        if (canUpgrade) {
           upgradeBtnHtml = `
-            <button disabled title="Farm này không tính sức chứa kho"
-              class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed whitespace-nowrap">
-              ⬆️ Nâng
-            </button>
-          `;
-        } else if (canUpgradeSelf) {
-          upgradeBtnHtml = `
-            <button onclick="openUpgradeModal(${f.row})" title="Đủ nguyên liệu tại kho! Bấm để nâng lên ${upg.nextCap}"
+            <button onclick="openUpgradeModal(${f.row})" title="Đủ nguyên liệu! Bấm để nâng lên ${upg.nextCap}"
               class="text-xs font-extrabold px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 border border-amber-500 hover:bg-amber-300 shadow-sm ring-2 ring-amber-300/60 whitespace-nowrap transition">
-              ⬆️ Nâng (${upg.cost})
-            </button>
-          `;
-        } else if (canUpgradePool) {
-          upgradeBtnHtml = `
-            <button onclick="openUpgradeModal(${f.row})" title="Chưa đủ tại kho này — bấm để gom BEM từ các farm khác"
-              class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 border border-slate-300 hover:bg-slate-200 hover:text-slate-700 whitespace-nowrap transition">
               ⬆️ Nâng (${upg.cost})
             </button>
           `;
         } else {
           upgradeBtnHtml = `
-            <button disabled title="Tổng nguyên liệu BEM chưa đủ (${upg.cost} mỗi loại)"
+            <button disabled title="${hasCap ? `Chưa đủ ${upg.cost} mỗi loại BEM tại kho này` : 'Farm này không tính sức chứa kho'}"
               class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed whitespace-nowrap">
-              ⬆️ Nâng (${upg.cost})
+              ⬆️ Nâng${hasCap ? ` (${upg.cost})` : ''}
             </button>
           `;
         }
@@ -592,13 +554,36 @@
       if (!target || !target.sucChua) return;
 
       const info = calcUpgradeInfo(target.sucChua);
+      if (target.buLong < info.cost || target.go1 < info.cost || target.bangDinh < info.cost) {
+        return; // Không đủ nguyên liệu thì không mở
+      }
+
       document.getElementById('upgradeTitle').textContent = `⬆️ Nâng kho Farm #${target.id}`;
       document.getElementById('upgTargetRow').value = target.row;
-      document.getElementById('upgCurrentCap').textContent = target.sucChua;
       document.getElementById('upgNewCap').value = info.nextCap;
       document.getElementById('upgCost').value = info.cost;
 
-      recalcAutoPlan();
+      document.getElementById('upgCurrentCapText').textContent = target.sucChua;
+      document.getElementById('upgNewCapText').textContent = info.nextCap;
+      document.getElementById('upgStepBadge').textContent = `+${info.step}`;
+
+      const items = [
+        { name: 'Bu lông', curr: target.buLong },
+        { name: 'Gỗ 1', curr: target.go1 },
+        { name: 'Băng dính', curr: target.bangDinh }
+      ];
+
+      document.getElementById('upgPreviewCards').innerHTML = items.map(it => `
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-2.5">
+          <div class="text-xs font-bold text-slate-600">${it.name}</div>
+          <div class="text-lg font-extrabold text-slate-900 mt-0.5">${it.curr}</div>
+          <div class="text-xs font-extrabold text-rose-600">-${info.cost}</div>
+          <div class="mt-1 pt-1 border-t border-amber-200 text-xs font-extrabold text-emerald-700">
+            Còn: ${it.curr - info.cost}
+          </div>
+        </div>
+      `).join('');
+
       document.getElementById('upgradeModal').classList.remove('hidden');
     }
 
@@ -606,134 +591,14 @@
       document.getElementById('upgradeModal').classList.add('hidden');
     }
 
-    function recalcAutoPlan() {
-      const targetRow = Number(document.getElementById('upgTargetRow').value);
-      const cost = Math.max(0, Number(document.getElementById('upgCost').value) || 0);
-
-      const ordered = [...appData.farms].sort((a, b) => {
-        if (a.row === targetRow) return -1;
-        if (b.row === targetRow) return 1;
-        return Number(a.id) - Number(b.id);
-      });
-
-      const plan = {};
-      ordered.forEach(f => { plan[f.row] = { buLong: 0, go1: 0, bangDinh: 0 }; });
-
-      ['buLong', 'go1', 'bangDinh'].forEach(key => {
-        let need = cost;
-        const target = appData.farms.find(x => x.row === targetRow);
-        if (target && target[key] > 0) {
-          const take = Math.min(target[key], need);
-          plan[target.row][key] = take;
-          need -= take;
-        }
-        if (need > 0) {
-          const others = appData.farms
-            .filter(x => x.row !== targetRow && x[key] > 0)
-            .sort((a, b) => b[key] - a[key]);
-          for (const f of others) {
-            if (need <= 0) break;
-            const take = Math.min(f[key], need);
-            plan[f.row][key] = take;
-            need -= take;
-          }
-        }
-      });
-
-      document.getElementById('upgTableBody').innerHTML = ordered.map(f => {
-        const isTarget = f.row === targetRow;
-        const p = plan[f.row];
-        return `
-          <tr class="${isTarget ? 'bg-emerald-50/80' : 'bg-white'}">
-            <td class="p-2.5 text-left font-extrabold text-slate-900">
-              Farm #${f.id} ${isTarget ? '<span class="ml-1 text-xs px-1.5 py-0.5 rounded bg-emerald-700 text-white">Nâng</span>' : ''}
-            </td>
-            <td class="p-2">
-              <div class="flex items-center justify-center gap-1.5">
-                <input type="number" min="0" max="${f.buLong}" value="${p.buLong}"
-                  data-row="${f.row}" data-key="buLong" oninput="updateUpgradeStatus()"
-                  class="upg-input w-16 text-center font-extrabold text-slate-900 border-2 border-slate-300 rounded-lg py-1" />
-                <span class="text-xs font-bold text-slate-600">/${f.buLong}</span>
-              </div>
-            </td>
-            <td class="p-2">
-              <div class="flex items-center justify-center gap-1.5">
-                <input type="number" min="0" max="${f.go1}" value="${p.go1}"
-                  data-row="${f.row}" data-key="go1" oninput="updateUpgradeStatus()"
-                  class="upg-input w-16 text-center font-extrabold text-slate-900 border-2 border-slate-300 rounded-lg py-1" />
-                <span class="text-xs font-bold text-slate-600">/${f.go1}</span>
-              </div>
-            </td>
-            <td class="p-2">
-              <div class="flex items-center justify-center gap-1.5">
-                <input type="number" min="0" max="${f.bangDinh}" value="${p.bangDinh}"
-                  data-row="${f.row}" data-key="bangDinh" oninput="updateUpgradeStatus()"
-                  class="upg-input w-16 text-center font-extrabold text-slate-900 border-2 border-slate-300 rounded-lg py-1" />
-                <span class="text-xs font-bold text-slate-600">/${f.bangDinh}</span>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      updateUpgradeStatus();
-    }
-
-    function updateUpgradeStatus() {
-      const cost = Math.max(0, Number(document.getElementById('upgCost').value) || 0);
-      const totals = { buLong: 0, go1: 0, bangDinh: 0 };
-
-      document.querySelectorAll('.upg-input').forEach(inp => {
-        const val = Math.max(0, Number(inp.value) || 0);
-        totals[inp.dataset.key] += val;
-      });
-
-      const items = [
-        { label: 'Bu lông', val: totals.buLong },
-        { label: 'Gỗ 1', val: totals.go1 },
-        { label: 'Băng dính', val: totals.bangDinh }
-      ];
-
-      document.getElementById('upgStatusBar').innerHTML = items.map(it => {
-        const ok = it.val === cost;
-        const cls = ok
-          ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-          : 'bg-rose-100 text-rose-900 border-rose-300';
-        return `
-          <div class="p-2 rounded-xl border-2 ${cls}">
-            ${it.label}: ${it.val} / ${cost} ${ok ? '✅' : '⚠️'}
-          </div>
-        `;
-      }).join('');
-    }
-
     async function submitUpgrade() {
       const targetRow = Number(document.getElementById('upgTargetRow').value);
       const newCapacity = Number(document.getElementById('upgNewCap').value);
-      const cost = Math.max(0, Number(document.getElementById('upgCost').value) || 0);
-
-      const map = {};
-      const totals = { buLong: 0, go1: 0, bangDinh: 0 };
-
-      document.querySelectorAll('.upg-input').forEach(inp => {
-        const r = Number(inp.dataset.row);
-        const key = inp.dataset.key;
-        const val = Math.max(0, Number(inp.value) || 0);
-        if (!map[r]) map[r] = { row: r, buLong: 0, go1: 0, bangDinh: 0 };
-        map[r][key] = val;
-        totals[key] += val;
-      });
-
-      if (totals.buLong !== cost || totals.go1 !== cost || totals.bangDinh !== cost) {
-        const proceed = confirm(
-          `Tổng số trừ hiện tại (Bu lông: ${totals.buLong}, Gỗ 1: ${totals.go1}, Băng dính: ${totals.bangDinh}) khác với mức cần (${cost}). Bạn vẫn muốn tiếp tục nâng kho chứ?`
-        );
-        if (!proceed) return;
-      }
+      const cost = Number(document.getElementById('upgCost').value);
 
       const btn = document.getElementById('confirmUpgradeBtn');
       btn.disabled = true;
-      btn.textContent = '⏳ Đang cập nhật Sheet...';
+      btn.textContent = '⏳ Đang cập nhật...';
 
       try {
         const res = await fetch(API_URL, {
@@ -743,7 +608,12 @@
             action: 'upgradeBarn',
             targetRow: targetRow,
             newCapacity: newCapacity,
-            deductions: Object.values(map)
+            deductions: [{
+              row: targetRow,
+              buLong: cost,
+              go1: cost,
+              bangDinh: cost
+            }]
           })
         });
         const json = await res.json();
@@ -755,7 +625,7 @@
         alert('Lỗi khi nâng kho: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = '✅ Xác nhận Nâng kho & Trừ BEM';
+        btn.textContent = '✅ Xác nhận Nâng kho';
       }
     }
 
