@@ -118,13 +118,13 @@
         </div>
         <div class="flex justify-end gap-2.5 pt-2">
           <button type="button" onclick="closeModal()" class="px-4 py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 text-slate-700 hover:bg-slate-100">Hủy</button>
-          <button id="saveBtn" type="submit" class="px-5 py-2.5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800">Lưu vào Sheet</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800">Lưu ngay</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Nâng Kho (Trực quan, trừ thẳng vào farm) -->
+  <!-- Modal Nâng Kho -->
   <div id="upgradeModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="flex items-center justify-between border-b-2 border-slate-100 px-6 py-4">
@@ -137,7 +137,6 @@
         <input type="hidden" id="upgNewCap" />
         <input type="hidden" id="upgCost" />
 
-        <!-- Hiển thị Sức chứa cũ -> mới -->
         <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 flex items-center justify-around text-center">
           <div>
             <div class="text-xs font-bold text-slate-500 uppercase">Hiện tại</div>
@@ -153,7 +152,6 @@
           </div>
         </div>
 
-        <!-- Hiển thị 3 loại nguyên liệu sẽ trừ -->
         <div>
           <div class="text-sm font-extrabold text-slate-700 mb-2.5 text-center">
             Nguyên liệu trừ trực tiếp tại kho này:
@@ -164,7 +162,7 @@
 
       <div class="flex items-center justify-end gap-2.5 border-t-2 border-slate-100 px-6 py-4 bg-slate-50">
         <button type="button" onclick="closeUpgradeModal()" class="px-4 py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
-        <button id="confirmUpgradeBtn" type="button" onclick="submitUpgrade()"
+        <button type="button" onclick="submitUpgrade()"
           class="px-5 py-2.5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm">
           ✅ Xác nhận Nâng kho
         </button>
@@ -174,10 +172,14 @@
 
   <script>
     // DÁN LINK WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO ĐÂY
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyPWQQNGdftEX9hbYlkjjNHpvM5p1wB49US4Dzwq8lIWkY3YmGSQXXJIq4ckCY-eBcvfg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbytPIgB5fXOAGyC7hS7cPcXYzJXPcHWniKHYQHXU3j4eDDac3B6YxxkoqcyvktbdKzSUg/exec';
 
     let appData = null;
     let showFullTags = false;
+
+    // Hàng đợi đồng bộ ngầm (đảm bảo sửa liên tục nhiều farm vẫn lưu đủ, đúng thứ tự)
+    const syncQueue = [];
+    let isSyncing = false;
 
     function calcUpgradeInfo(cap) {
       if (!cap || cap < 50) return { nextCap: (cap || 50) + 25, step: 25, cost: 1 };
@@ -195,6 +197,119 @@
       };
     }
 
+    // Tự tính lại toàn bộ số liệu tổng ngay trên trình duyệt (0ms)
+    function recalcLocalData() {
+      if (!appData) return;
+
+      let totalRiu = 0, totalCua = 0, totalXeng = 0;
+      let totalBuLong = 0, totalGo1 = 0, totalBangDinh = 0;
+      let totalCapacity = 0, totalBarn = 0, totalToolsStorage = 0, totalRemaining = 0;
+
+      appData.farms.forEach(f => {
+        f.riu = Number(f.riu) || 0;
+        f.cua = Number(f.cua) || 0;
+        f.xeng = Number(f.xeng) || 0;
+        f.tongDungCu = f.riu + f.cua + f.xeng;
+
+        f.buLong = Number(f.buLong) || 0;
+        f.go1 = Number(f.go1) || 0;
+        f.bangDinh = Number(f.bangDinh) || 0;
+        f.tongBem = f.buLong + f.go1 + f.bangDinh;
+
+        totalRiu += f.riu;
+        totalCua += f.cua;
+        totalXeng += f.xeng;
+        totalBuLong += f.buLong;
+        totalGo1 += f.go1;
+        totalBangDinh += f.bangDinh;
+
+        if (f.sucChua !== null && f.sucChua !== '' && Number(f.sucChua) > 0) {
+          f.sucChua = Number(f.sucChua);
+          f.barn = f.tongBem;
+          f.dungCuKho = f.tongDungCu;
+          f.conLai = f.sucChua - f.barn - f.dungCuKho;
+
+          totalCapacity += f.sucChua;
+          totalBarn += f.barn;
+          totalToolsStorage += f.dungCuKho;
+          totalRemaining += f.conLai;
+        } else {
+          f.sucChua = null;
+          f.barn = null;
+          f.dungCuKho = null;
+          f.conLai = null;
+        }
+      });
+
+      const totalBem = totalBuLong + totalGo1 + totalBangDinh;
+      const fmtPct = (v) => totalBem > 0
+        ? ((v / totalBem) * 100).toFixed(1).replace('.', ',') + '%'
+        : '0%';
+
+      appData.summary = {
+        pctBuLong: fmtPct(totalBuLong),
+        pctGo1: fmtPct(totalGo1),
+        pctBangDinh: fmtPct(totalBangDinh),
+        totalRiu,
+        totalCua,
+        totalXeng,
+        totalTools: totalRiu + totalCua + totalXeng,
+        totalBuLong,
+        totalGo1,
+        totalBangDinh,
+        totalBem,
+        totalCapacity,
+        totalBarn,
+        totalToolsStorage,
+        totalRemaining
+      };
+    }
+
+    // Đẩy yêu cầu vào hàng đợi chạy ngầm
+    function enqueueSync(payload, snapshotBefore) {
+      syncQueue.push({ payload, snapshotBefore });
+      processSyncQueue();
+    }
+
+    async function processSyncQueue() {
+      if (isSyncing || syncQueue.length === 0) return;
+      isSyncing = true;
+      const statusEl = document.getElementById('lastUpdated');
+
+      while (syncQueue.length > 0) {
+        const job = syncQueue.shift();
+        statusEl.textContent = `⏳ Đang đồng bộ lên Google Sheet... (còn ${syncQueue.length + 1} lệnh)`;
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(job.payload)
+          });
+          const json = await res.json();
+          if (json.status !== 'success') throw new Error(json.message);
+
+          // Chỉ đồng bộ lại dữ liệu từ Sheet khi hàng đợi đã trống (tránh ghi đè thao tác mới hơn)
+          if (syncQueue.length === 0) {
+            appData = json.data;
+            recalcLocalData();
+            renderAll();
+          }
+        } catch (err) {
+          alert('❌ Lỗi đồng bộ lên Sheet: ' + err.message + '\nĐang khôi phục dữ liệu cũ.');
+          appData = job.snapshotBefore;
+          renderAll();
+          syncQueue.length = 0;
+          statusEl.textContent = '❌ Đồng bộ thất bại, đã hoàn tác.';
+          isSyncing = false;
+          return;
+        }
+      }
+
+      statusEl.textContent = '✅ Đã đồng bộ Sheet lúc: ' + new Date().toLocaleTimeString('vi-VN');
+      isSyncing = false;
+    }
+
     async function fetchData() {
       const statusEl = document.getElementById('lastUpdated');
       if (API_URL.includes('DÁN_LINK')) {
@@ -202,14 +317,19 @@
         return;
       }
 
-      statusEl.textContent = '⏳ Đang đồng bộ dữ liệu từ Google Sheet...';
+      statusEl.textContent = '⏳ Đang tải dữ liệu từ Google Sheet...';
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(`${API_URL}?t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store',
+          redirect: 'follow'
+        });
         const json = await res.json();
         if (json.status !== 'success') throw new Error(json.message);
         appData = json.data;
+        recalcLocalData();
         renderAll();
-        statusEl.textContent = 'Cập nhật lúc: ' + new Date().toLocaleTimeString('vi-VN');
+        statusEl.textContent = '✅ Đã cập nhật lúc: ' + new Date().toLocaleTimeString('vi-VN');
       } catch (err) {
         statusEl.textContent = '❌ Lỗi tải dữ liệu: ' + err.message;
       }
@@ -224,34 +344,21 @@
 
     function renderSummary() {
       const s = appData.summary;
-
-      let totalCapacity = s.totalCapacity;
-      let totalBarn = s.totalBarn;
-      let totalToolsStorage = s.totalToolsStorage;
-      let totalRemaining = s.totalRemaining;
-
-      if (!totalCapacity) {
-        totalCapacity = appData.farms.reduce((acc, f) => acc + (f.sucChua || 0), 0);
-        totalBarn = appData.farms.reduce((acc, f) => acc + (f.barn || 0), 0);
-        totalToolsStorage = appData.farms.reduce((acc, f) => acc + (f.dungCuKho || 0), 0);
-        totalRemaining = appData.farms.reduce((acc, f) => acc + (f.conLai || 0), 0);
-      }
-
-      const used = totalCapacity - totalRemaining;
-      const usedPct = totalCapacity > 0 ? Math.round((used / totalCapacity) * 100) : 0;
+      const used = s.totalCapacity - s.totalRemaining;
+      const usedPct = s.totalCapacity > 0 ? Math.round((used / s.totalCapacity) * 100) : 0;
 
       document.getElementById('summaryGrid').innerHTML = `
         <div class="card p-4">
           <div class="text-xs font-extrabold text-slate-600 uppercase tracking-wide">Tổng Sức Chứa</div>
           <div class="mt-1.5 flex items-baseline justify-between gap-2">
-            <span class="text-3xl font-extrabold text-slate-900">${totalCapacity.toLocaleString('vi-VN')}</span>
-            <span class="text-sm font-extrabold text-emerald-700">Trống: ${totalRemaining.toLocaleString('vi-VN')}</span>
+            <span class="text-3xl font-extrabold text-slate-900">${s.totalCapacity.toLocaleString('vi-VN')}</span>
+            <span class="text-sm font-extrabold text-emerald-700">Trống: ${s.totalRemaining.toLocaleString('vi-VN')}</span>
           </div>
           <div class="w-full bg-slate-200 h-2.5 rounded-full mt-3 overflow-hidden">
             <div class="bg-emerald-600 h-2.5 rounded-full" style="width:${Math.min(usedPct, 100)}%"></div>
           </div>
           <div class="text-xs font-semibold text-slate-700 mt-2">
-            Đang dùng ${usedPct}% (Barn: ${totalBarn.toLocaleString('vi-VN')} · Dụng cụ: ${totalToolsStorage.toLocaleString('vi-VN')})
+            Đang dùng ${usedPct}% (Barn: ${s.totalBarn.toLocaleString('vi-VN')} · Dụng cụ: ${s.totalToolsStorage.toLocaleString('vi-VN')})
           </div>
         </div>
 
@@ -362,32 +469,23 @@
         const barColor = pct >= 85 ? 'bg-rose-600' : pct >= 65 ? 'bg-amber-500' : 'bg-emerald-600';
         const upg = hasCap ? calcUpgradeInfo(f.sucChua) : null;
 
-        // Chỉ cho nâng khi chính farm này đủ cả 3 loại BEM
         const canUpgrade = hasCap &&
           f.buLong >= upg.cost &&
           f.go1 >= upg.cost &&
           f.bangDinh >= upg.cost;
 
-        let upgradeBtnHtml = '';
-        if (canUpgrade) {
-          upgradeBtnHtml = `
-            <button onclick="openUpgradeModal(${f.row})" title="Đủ nguyên liệu! Bấm để nâng lên ${upg.nextCap}"
+        const upgradeBtnHtml = canUpgrade
+          ? `<button onclick="openUpgradeModal(${f.row})" title="Đủ nguyên liệu! Bấm để nâng lên ${upg.nextCap}"
               class="text-xs font-extrabold px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 border border-amber-500 hover:bg-amber-300 shadow-sm ring-2 ring-amber-300/60 whitespace-nowrap transition">
               ⬆️ Nâng (${upg.cost})
-            </button>
-          `;
-        } else {
-          upgradeBtnHtml = `
-            <button disabled title="${hasCap ? `Chưa đủ ${upg.cost} mỗi loại BEM tại kho này` : 'Farm này không tính sức chứa kho'}"
+            </button>`
+          : `<button disabled title="${hasCap ? `Chưa đủ ${upg.cost} mỗi loại BEM tại kho này` : 'Farm này không tính sức chứa kho'}"
               class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed whitespace-nowrap">
               ⬆️ Nâng${hasCap ? ` (${upg.cost})` : ''}
-            </button>
-          `;
-        }
+            </button>`;
 
         return `
           <div class="card p-4 flex flex-col justify-between gap-3.5 hover:border-emerald-500 transition">
-            <!-- Header Card -->
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="px-2.5 py-1 text-xs font-extrabold rounded-lg bg-emerald-700 text-white shrink-0">Farm #${f.id}</span>
@@ -405,7 +503,6 @@
               </div>
             </div>
 
-            <!-- Thanh sức chứa -->
             <div class="pt-0.5">
               <div class="flex justify-between items-baseline text-sm mb-1.5 gap-2">
                 <span class="font-semibold text-slate-700">Sức chứa: <b class="text-base font-extrabold text-slate-950">${hasCap ? f.sucChua : '—'}</b></span>
@@ -418,7 +515,6 @@
               </div>
             </div>
 
-            <!-- BEM -->
             <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-3">
               <div class="flex justify-between items-center text-xs font-extrabold text-amber-950 mb-2">
                 <span>Vật liệu BEM</span>
@@ -440,7 +536,6 @@
               </div>
             </div>
 
-            <!-- Dụng cụ -->
             <div class="bg-sky-50/90 border border-sky-200 rounded-xl p-3">
               <div class="flex justify-between items-center text-xs font-extrabold text-sky-950 mb-2">
                 <span>Dụng cụ</span>
@@ -491,7 +586,7 @@
       `;
     }
 
-    // --- MODAL SỬA ---
+    // --- MODAL SỬA (CẬP NHẬT TỨC THÌ) ---
     function openModal(row) {
       const f = appData.farms.find(x => x.row === row);
       if (!f) return;
@@ -511,52 +606,56 @@
       document.getElementById('editModal').classList.add('hidden');
     }
 
-    async function saveFarm(e) {
+    function saveFarm(e) {
       e.preventDefault();
-      const btn = document.getElementById('saveBtn');
-      btn.disabled = true;
-      btn.textContent = 'Đang lưu...';
+      const row = Number(document.getElementById('editRow').value);
+      const sucChuaVal = document.getElementById('editSucChua').value;
+      const buLongVal = Number(document.getElementById('editBuLong').value) || 0;
+      const go1Val = Number(document.getElementById('editGo1').value) || 0;
+      const bangDinhVal = Number(document.getElementById('editBangDinh').value) || 0;
+      const riuVal = Number(document.getElementById('editRiu').value) || 0;
+      const cuaVal = Number(document.getElementById('editCua').value) || 0;
+      const xengVal = Number(document.getElementById('editXeng').value) || 0;
 
-      const payload = {
-        action: 'updateFarm',
-        row: Number(document.getElementById('editRow').value),
-        sucChua: document.getElementById('editSucChua').value,
-        buLong: document.getElementById('editBuLong').value,
-        go1: document.getElementById('editGo1').value,
-        bangDinh: document.getElementById('editBangDinh').value,
-        riu: document.getElementById('editRiu').value,
-        cua: document.getElementById('editCua').value,
-        xeng: document.getElementById('editXeng').value
-      };
+      // 1. Lưu bản sao dự phòng
+      const snapshotBefore = JSON.parse(JSON.stringify(appData));
 
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        if (json.status !== 'success') throw new Error(json.message);
-        appData = json.data;
-        renderAll();
-        closeModal();
-      } catch (err) {
-        alert('Lỗi khi lưu: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Lưu vào Sheet';
+      // 2. Cập nhật giao diện NGAY LẬP TỨC
+      const target = appData.farms.find(x => x.row === row);
+      if (target) {
+        target.sucChua = sucChuaVal === '' ? null : Number(sucChuaVal);
+        target.buLong = buLongVal;
+        target.go1 = go1Val;
+        target.bangDinh = bangDinhVal;
+        target.riu = riuVal;
+        target.cua = cuaVal;
+        target.xeng = xengVal;
       }
+      recalcLocalData();
+      renderAll();
+      closeModal();
+
+      // 3. Đẩy lên Google Sheet chạy ngầm
+      enqueueSync({
+        action: 'updateFarm',
+        row,
+        sucChua: sucChuaVal,
+        buLong: buLongVal,
+        go1: go1Val,
+        bangDinh: bangDinhVal,
+        riu: riuVal,
+        cua: cuaVal,
+        xeng: xengVal
+      }, snapshotBefore);
     }
 
-    // --- MODAL NÂNG KHO ---
+    // --- MODAL NÂNG KHO (CẬP NHẬT TỨC THÌ) ---
     function openUpgradeModal(row) {
       const target = appData.farms.find(x => x.row === row);
       if (!target || !target.sucChua) return;
 
       const info = calcUpgradeInfo(target.sucChua);
-      if (target.buLong < info.cost || target.go1 < info.cost || target.bangDinh < info.cost) {
-        return; // Không đủ nguyên liệu thì không mở
-      }
+      if (target.buLong < info.cost || target.go1 < info.cost || target.bangDinh < info.cost) return;
 
       document.getElementById('upgradeTitle').textContent = `⬆️ Nâng kho Farm #${target.id}`;
       document.getElementById('upgTargetRow').value = target.row;
@@ -591,42 +690,38 @@
       document.getElementById('upgradeModal').classList.add('hidden');
     }
 
-    async function submitUpgrade() {
+    function submitUpgrade() {
       const targetRow = Number(document.getElementById('upgTargetRow').value);
       const newCapacity = Number(document.getElementById('upgNewCap').value);
       const cost = Number(document.getElementById('upgCost').value);
 
-      const btn = document.getElementById('confirmUpgradeBtn');
-      btn.disabled = true;
-      btn.textContent = '⏳ Đang cập nhật...';
+      // 1. Lưu bản sao dự phòng
+      const snapshotBefore = JSON.parse(JSON.stringify(appData));
 
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'upgradeBarn',
-            targetRow: targetRow,
-            newCapacity: newCapacity,
-            deductions: [{
-              row: targetRow,
-              buLong: cost,
-              go1: cost,
-              bangDinh: cost
-            }]
-          })
-        });
-        const json = await res.json();
-        if (json.status !== 'success') throw new Error(json.message);
-        appData = json.data;
-        renderAll();
-        closeUpgradeModal();
-      } catch (err) {
-        alert('Lỗi khi nâng kho: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '✅ Xác nhận Nâng kho';
+      // 2. Cập nhật giao diện NGAY LẬP TỨC
+      const target = appData.farms.find(x => x.row === targetRow);
+      if (target) {
+        target.sucChua = newCapacity;
+        target.buLong = Math.max(0, target.buLong - cost);
+        target.go1 = Math.max(0, target.go1 - cost);
+        target.bangDinh = Math.max(0, target.bangDinh - cost);
       }
+      recalcLocalData();
+      renderAll();
+      closeUpgradeModal();
+
+      // 3. Đẩy lên Google Sheet chạy ngầm
+      enqueueSync({
+        action: 'upgradeBarn',
+        targetRow,
+        newCapacity,
+        deductions: [{
+          row: targetRow,
+          buLong: cost,
+          go1: cost,
+          bangDinh: cost
+        }]
+      }, snapshotBefore);
     }
 
     fetchData();
