@@ -70,7 +70,7 @@
     <!-- Danh sách nông trại -->
     <section id="farmGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></section>
 
-    <!-- Bảng tính mua 89 -->
+    <!-- Bảng tính độc lập cho Acc chính -->
     <section id="calcSection" class="card p-5"></section>
 
   </main>
@@ -289,16 +289,15 @@
           const json = await res.json();
           if (json.status !== 'success') throw new Error(json.message);
 
-          // Chỉ đồng bộ lại dữ liệu từ Sheet khi hàng đợi đã trống (tránh ghi đè thao tác mới hơn)
           if (syncQueue.length === 0) {
             appData = json.data;
             recalcLocalData();
-            renderAll();
+            renderFarmDashboard();
           }
         } catch (err) {
           alert('❌ Lỗi đồng bộ lên Sheet: ' + err.message + '\nĐang khôi phục dữ liệu cũ.');
           appData = job.snapshotBefore;
-          renderAll();
+          renderFarmDashboard();
           syncQueue.length = 0;
           statusEl.textContent = '❌ Đồng bộ thất bại, đã hoàn tác.';
           isSyncing = false;
@@ -328,18 +327,18 @@
         if (json.status !== 'success') throw new Error(json.message);
         appData = json.data;
         recalcLocalData();
-        renderAll();
+        renderFarmDashboard();
         statusEl.textContent = '✅ Đã cập nhật lúc: ' + new Date().toLocaleTimeString('vi-VN');
       } catch (err) {
         statusEl.textContent = '❌ Lỗi tải dữ liệu: ' + err.message;
       }
     }
 
-    function renderAll() {
+    // Chỉ render phần nông trại (không đụng vào bảng tính Acc chính để tránh mất focus khi đang nhập)
+    function renderFarmDashboard() {
       if (!appData) return;
       renderSummary();
       renderFarms();
-      renderCalc89();
     }
 
     function renderSummary() {
@@ -448,6 +447,7 @@
     }
 
     function renderFarms() {
+      if (!appData) return;
       const sortBy = document.getElementById('sortSelect').value;
       const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
 
@@ -561,29 +561,221 @@
       }).join('');
     }
 
+    // --- BẢNG TÍNH ĐỘC LẬP CHO ACC CHÍNH (LƯU TỰ ĐỘNG TRONG TRÌNH DUYỆT) ---
+    const CALC_STORAGE_KEY = 'hayday_main_acc_calc_v1';
+
+    let calcState = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CALC_STORAGE_KEY));
+        if (saved) return saved;
+      } catch (e) {}
+      return {
+        limit: 89,
+        boughtToday: 0,
+        can: [72, 72, 72],
+        hienCo: [0, 0, 0],
+        mua: [0, 0, 0]
+      };
+    })();
+
+    function saveCalcState() {
+      try {
+        localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(calcState));
+      } catch (e) {}
+    }
+
     function renderCalc89() {
-      const c = appData.calc89;
       document.getElementById('calcSection').innerHTML = `
-        <h3 class="text-base font-extrabold text-slate-900 mb-3">📊 Bảng tính giới hạn mua (${c.limit} món)</h3>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">📊 Bảng tính mua BEM (Acc chính)</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="autoSplitCalc89()"
+              class="px-3 py-1.5 text-xs font-extrabold rounded-lg bg-amber-400 text-slate-950 hover:bg-amber-300 border border-amber-500">
+              ⚡ Tự chia tối ưu
+            </button>
+            <button type="button" onclick="resetCalcBuy()"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700">
+              Xóa số mua
+            </button>
+            <button type="button" onclick="resetNewDayCalc()"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800">
+              🔄 Ngày mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Thông số giới hạn & Đã mua -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
+          <div class="flex items-center justify-between sm:block">
+            <label class="text-xs font-extrabold text-slate-600 uppercase">Giới hạn / ngày</label>
+            <input type="number" min="0" id="calcLimit" value="${calcState.limit}" oninput="updateCalc89()"
+              class="w-24 sm:w-full sm:mt-1 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-slate-300 rounded-lg py-1" />
+          </div>
+          <div class="flex items-center justify-between sm:block">
+            <label class="text-xs font-extrabold text-rose-700 uppercase">Đã mua hôm nay</label>
+            <input type="number" min="0" id="calcBoughtToday" value="${calcState.boughtToday}" oninput="updateCalc89()"
+              class="w-24 sm:w-full sm:mt-1 text-center text-base font-extrabold text-rose-700 bg-white border-2 border-rose-300 rounded-lg py-1" />
+          </div>
+          <div class="flex items-center justify-between sm:block bg-emerald-50 border-2 border-emerald-200 rounded-lg px-3 py-1.5 text-center">
+            <div class="text-xs font-extrabold text-emerald-800 uppercase">Còn được mua</div>
+            <div id="calcRemainingLimit" class="text-xl font-extrabold text-emerald-700 sm:mt-0.5">89</div>
+          </div>
+        </div>
+
+        <!-- Bảng 3 loại BEM -->
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-center border-collapse">
             <thead>
               <tr class="bg-slate-200 text-slate-900 font-extrabold">
-                <th class="p-2.5 text-left rounded-tl-lg">Mục</th>
+                <th class="p-2.5 text-left rounded-tl-lg w-40">Mục</th>
                 <th class="p-2.5">Bu lông</th>
                 <th class="p-2.5">Gỗ 1</th>
                 <th class="p-2.5 rounded-tr-lg">Băng dính</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-200 font-semibold text-slate-800">
-              <tr><td class="p-2.5 text-left font-bold">Cần</td><td>${c.can[0]}</td><td>${c.can[1]}</td><td>${c.can[2]}</td></tr>
-              <tr><td class="p-2.5 text-left font-bold">Sau khi mua</td><td>${c.sauKhiMua[0]}</td><td>${c.sauKhiMua[1]}</td><td>${c.sauKhiMua[2]}</td></tr>
-              <tr><td class="p-2.5 text-left font-bold">Hiện có</td><td>${c.hienCo[0]}</td><td>${c.hienCo[1]}</td><td>${c.hienCo[2]}</td></tr>
-              <tr class="bg-amber-100/70 font-extrabold text-slate-950"><td class="p-2.5 text-left">Số lượng mua</td><td>${c.soLuongMua[0]}</td><td>${c.soLuongMua[1]}</td><td>${c.soLuongMua[2]}</td></tr>
+              <tr>
+                <td class="p-2.5 text-left font-bold">Cần (Mục tiêu)</td>
+                ${[0,1,2].map(i => `
+                  <td class="p-2">
+                    <input type="number" min="0" id="calcCan_${i}" value="${calcState.can[i]}" oninput="updateCalc89()"
+                      class="w-20 text-center font-extrabold text-slate-900 border-2 border-slate-300 rounded-lg py-1" />
+                  </td>
+                `).join('')}
+              </tr>
+              <tr>
+                <td class="p-2.5 text-left font-bold">Hiện có (Acc chính)</td>
+                ${[0,1,2].map(i => `
+                  <td class="p-2">
+                    <input type="number" min="0" id="calcHienCo_${i}" value="${calcState.hienCo[i]}" oninput="updateCalc89()"
+                      class="w-20 text-center font-extrabold text-slate-900 border-2 border-slate-300 rounded-lg py-1" />
+                  </td>
+                `).join('')}
+              </tr>
+              <tr class="bg-amber-50">
+                <td class="p-2.5 text-left font-extrabold text-amber-950">Số lượng mua</td>
+                ${[0,1,2].map(i => `
+                  <td class="p-2">
+                    <input type="number" min="0" id="calcMua_${i}" value="${calcState.mua[i]}" oninput="updateCalc89()"
+                      class="w-20 text-center font-extrabold text-amber-900 bg-white border-2 border-amber-400 rounded-lg py-1" />
+                  </td>
+                `).join('')}
+              </tr>
+              <tr class="bg-emerald-50/70">
+                <td class="p-2.5 text-left font-extrabold text-emerald-950">Sau khi mua</td>
+                <td id="calcSau_0" class="p-2.5 font-extrabold text-base text-emerald-800">0</td>
+                <td id="calcSau_1" class="p-2.5 font-extrabold text-base text-emerald-800">0</td>
+                <td id="calcSau_2" class="p-2.5 font-extrabold text-base text-emerald-800">0</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 text-left font-bold text-slate-600">Còn thiếu / Dư</td>
+                <td id="calcDiff_0" class="p-2.5 text-xs font-extrabold">0</td>
+                <td id="calcDiff_1" class="p-2.5 text-xs font-extrabold">0</td>
+                <td id="calcDiff_2" class="p-2.5 text-xs font-extrabold">0</td>
+              </tr>
             </tbody>
           </table>
         </div>
+
+        <div id="calcTotalBar" class="mt-3 p-3 rounded-xl border-2 text-sm font-extrabold flex flex-wrap items-center justify-between gap-2"></div>
       `;
+
+      updateCalc89();
+    }
+
+    function autoSplitCalc89() {
+      const limit = Math.max(0, Number(document.getElementById('calcLimit').value) || 0);
+      const boughtToday = Math.max(0, Number(document.getElementById('calcBoughtToday').value) || 0);
+      let conLai = Math.max(0, limit - boughtToday);
+
+      const can = [0,1,2].map(i => Math.max(0, Number(document.getElementById(`calcCan_${i}`).value) || 0));
+      const hienCo = [0,1,2].map(i => Math.max(0, Number(document.getElementById(`calcHienCo_${i}`).value) || 0));
+
+      const thieu = [0,1,2].map(i => Math.max(0, can[i] - hienCo[i]));
+      const mua = [0, 0, 0];
+
+      while (conLai > 0) {
+        let maxIdx = -1;
+        let maxVal = 0;
+        for (let i = 0; i < 3; i++) {
+          const needNow = thieu[i] - mua[i];
+          if (needNow > maxVal) {
+            maxVal = needNow;
+            maxIdx = i;
+          }
+        }
+        if (maxIdx === -1) break;
+        mua[maxIdx]++;
+        conLai--;
+      }
+
+      [0,1,2].forEach(i => { document.getElementById(`calcMua_${i}`).value = mua[i]; });
+      updateCalc89();
+    }
+
+    function resetCalcBuy() {
+      [0,1,2].forEach(i => { document.getElementById(`calcMua_${i}`).value = 0; });
+      updateCalc89();
+    }
+
+    function resetNewDayCalc() {
+      document.getElementById('calcBoughtToday').value = 0;
+      [0,1,2].forEach(i => { document.getElementById(`calcMua_${i}`).value = 0; });
+      updateCalc89();
+    }
+
+    function updateCalc89() {
+      const limit = Math.max(0, Number(document.getElementById('calcLimit')?.value) || 0);
+      const boughtToday = Math.max(0, Number(document.getElementById('calcBoughtToday')?.value) || 0);
+      const maxCanBuy = Math.max(0, limit - boughtToday);
+
+      calcState.limit = limit;
+      calcState.boughtToday = boughtToday;
+
+      const remEl = document.getElementById('calcRemainingLimit');
+      if (remEl) {
+        remEl.textContent = maxCanBuy;
+        remEl.className = maxCanBuy === 0
+          ? 'text-xl font-extrabold text-rose-600 sm:mt-0.5'
+          : 'text-xl font-extrabold text-emerald-700 sm:mt-0.5';
+      }
+
+      let tongMua = 0;
+      for (let i = 0; i < 3; i++) {
+        const can = Math.max(0, Number(document.getElementById(`calcCan_${i}`).value) || 0);
+        const hienCo = Math.max(0, Number(document.getElementById(`calcHienCo_${i}`).value) || 0);
+        const mua = Math.max(0, Number(document.getElementById(`calcMua_${i}`).value) || 0);
+
+        calcState.can[i] = can;
+        calcState.hienCo[i] = hienCo;
+        calcState.mua[i] = mua;
+
+        const sau = hienCo + mua;
+        const diff = sau - can;
+        tongMua += mua;
+
+        document.getElementById(`calcSau_${i}`).textContent = sau;
+        const diffEl = document.getElementById(`calcDiff_${i}`);
+        if (diff >= 0) {
+          diffEl.textContent = diff === 0 ? 'Vừa đủ ✅' : `Dư +${diff} ✅`;
+          diffEl.className = 'p-2.5 text-xs font-extrabold text-emerald-700';
+        } else {
+          diffEl.textContent = `Thiếu ${Math.abs(diff)} ⚠️`;
+          diffEl.className = 'p-2.5 text-xs font-extrabold text-rose-600';
+        }
+      }
+
+      saveCalcState();
+
+      const bar = document.getElementById('calcTotalBar');
+      const remainAfter = maxCanBuy - tongMua;
+      if (tongMua > maxCanBuy) {
+        bar.className = 'mt-3 p-3 rounded-xl border-2 bg-rose-50 border-rose-300 text-rose-800 text-sm font-extrabold flex flex-wrap items-center justify-between gap-2';
+        bar.innerHTML = `<span>⚠️ Đang tính mua: ${tongMua} / ${maxCanBuy} món còn lại</span><span>Vượt hạn mức ${Math.abs(remainAfter)} món!</span>`;
+      } else {
+        bar.className = 'mt-3 p-3 rounded-xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 text-sm font-extrabold flex flex-wrap items-center justify-between gap-2';
+        bar.innerHTML = `<span>✅ Đang tính mua: ${tongMua} / ${maxCanBuy} món còn lại</span><span>Còn dư hạn mức: ${remainAfter} món</span>`;
+      }
     }
 
     // --- MODAL SỬA (CẬP NHẬT TỨC THÌ) ---
@@ -617,10 +809,8 @@
       const cuaVal = Number(document.getElementById('editCua').value) || 0;
       const xengVal = Number(document.getElementById('editXeng').value) || 0;
 
-      // 1. Lưu bản sao dự phòng
       const snapshotBefore = JSON.parse(JSON.stringify(appData));
 
-      // 2. Cập nhật giao diện NGAY LẬP TỨC
       const target = appData.farms.find(x => x.row === row);
       if (target) {
         target.sucChua = sucChuaVal === '' ? null : Number(sucChuaVal);
@@ -632,10 +822,9 @@
         target.xeng = xengVal;
       }
       recalcLocalData();
-      renderAll();
+      renderFarmDashboard();
       closeModal();
 
-      // 3. Đẩy lên Google Sheet chạy ngầm
       enqueueSync({
         action: 'updateFarm',
         row,
@@ -695,10 +884,8 @@
       const newCapacity = Number(document.getElementById('upgNewCap').value);
       const cost = Number(document.getElementById('upgCost').value);
 
-      // 1. Lưu bản sao dự phòng
       const snapshotBefore = JSON.parse(JSON.stringify(appData));
 
-      // 2. Cập nhật giao diện NGAY LẬP TỨC
       const target = appData.farms.find(x => x.row === targetRow);
       if (target) {
         target.sucChua = newCapacity;
@@ -707,10 +894,9 @@
         target.bangDinh = Math.max(0, target.bangDinh - cost);
       }
       recalcLocalData();
-      renderAll();
+      renderFarmDashboard();
       closeUpgradeModal();
 
-      // 3. Đẩy lên Google Sheet chạy ngầm
       enqueueSync({
         action: 'upgradeBarn',
         targetRow,
@@ -724,6 +910,8 @@
       }, snapshotBefore);
     }
 
+    // Khởi tạo ngay bảng tính Acc chính & đồng thời tải dữ liệu nông trại
+    renderCalc89();
     fetchData();
   </script>
 </body>
