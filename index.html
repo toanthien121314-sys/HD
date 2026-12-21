@@ -56,6 +56,10 @@
           <p id="pcLastUpdated" class="text-sm font-medium text-slate-600 mt-0.5">Đang tải dữ liệu...</p>
         </div>
         <div class="flex items-center gap-2.5">
+          <button onclick="openTradeModal()"
+            class="px-4 py-2 text-sm font-extrabold rounded-xl bg-indigo-600 text-white border-2 border-indigo-700 hover:bg-indigo-700 shadow-sm">
+            ⇄ Đổi BEM
+          </button>
           <button onclick="openBuffModal()"
             class="px-4 py-2 text-sm font-extrabold rounded-xl bg-amber-400 text-slate-950 border-2 border-amber-500 hover:bg-amber-300 shadow-sm">
             🎁 Buff đồ
@@ -101,24 +105,28 @@
   <!-- ===================================================================== -->
   <div id="mobileView" class="block md:hidden min-h-screen">
     <header class="sticky top-0 z-20 bg-emerald-800 text-white shadow-md">
-      <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="px-3 py-2.5 flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <h1 class="text-base font-extrabold tracking-tight flex items-center gap-1.5 truncate">
-            🌾 Hay Day Manager
+          <h1 class="text-sm font-extrabold tracking-tight flex items-center gap-1 truncate">
+            🌾 Hay Day
           </h1>
-          <p id="mLastUpdated" class="text-[11px] font-medium text-emerald-100 truncate">Đang tải dữ liệu...</p>
+          <p id="mLastUpdated" class="text-[10px] font-medium text-emerald-100 truncate">Đang tải dữ liệu...</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openTradeModal()" title="Đổi BEM cân bằng"
+            class="px-2.5 py-1.5 text-xs font-extrabold rounded-xl bg-indigo-500 text-white border border-indigo-400 shadow-sm active:bg-indigo-600">
+            ⇄ Đổi
+          </button>
           <button onclick="openBuffModal()" title="Buff nguyên liệu"
             class="px-2.5 py-1.5 text-xs font-extrabold rounded-xl bg-amber-400 text-slate-950 shadow-sm active:bg-amber-300">
             🎁 Buff
           </button>
           <button id="mToggleTagBtn" onclick="toggleTags()" title="Ẩn/Hiện Tag"
-            class="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-emerald-700/90 border border-emerald-500/60 active:bg-emerald-600">
-            👁️ Tag
+            class="px-2 py-1.5 text-xs font-bold rounded-xl bg-emerald-700/90 border border-emerald-500/60 active:bg-emerald-600">
+            👁️
           </button>
           <button onclick="fetchData()" title="Làm mới"
-            class="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-white text-emerald-900 shadow-sm active:bg-emerald-50">
+            class="px-2 py-1.5 text-xs font-bold rounded-xl bg-white text-emerald-900 shadow-sm active:bg-emerald-50">
             🔄
           </button>
         </div>
@@ -173,18 +181,128 @@
   <!-- 3. MODAL DÙNG CHUNG (POPUP GIỮA TRÊN PC · BOTTOM SHEET TRÊN MOBILE)   -->
   <!-- ===================================================================== -->
 
+  <!-- Modal Đổi BEM Cân Bằng & Đề Xuất Farm -->
+  <div id="tradeModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-xl shadow-2xl border-t-2 sm:border border-slate-200 overflow-hidden flex flex-col max-h-[94vh]">
+      <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto sm:hidden mt-3 shrink-0"></div>
+
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b-2 border-slate-100 px-5 sm:px-6 py-3.5 shrink-0">
+        <div>
+          <h2 class="font-extrabold text-lg text-indigo-950">⇄ Đổi BEM cân bằng kho</h2>
+          <p class="text-[11px] font-semibold text-slate-500">Gỗ 1 ↔ Băng dính (1:1) · Bu lông ↔ Gỗ 1 / Băng dính (89:60)</p>
+        </div>
+        <button onclick="closeTradeModal()" class="text-slate-500 hover:text-slate-900 text-2xl font-bold leading-none px-1">&times;</button>
+      </div>
+
+      <!-- Nội dung cuộn -->
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+
+        <!-- 1. Gợi ý cân bằng tự động -->
+        <div id="tradeAutoSuggestBox" class="bg-indigo-50/80 border-2 border-indigo-200 rounded-2xl p-3 space-y-2"></div>
+
+        <!-- 2. Chọn cặp đổi & số lượng -->
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-700 uppercase">Thiết lập lượt đổi</span>
+            <span id="tradeRatioBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Tỉ lệ 89 : 60</span>
+          </div>
+
+          <div class="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+            <!-- Đưa ra -->
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-extrabold text-rose-700 uppercase">Đưa ra (Trừ)</label>
+              <select id="tradeFromItem" onchange="onTradePairChange('from')"
+                class="w-full text-sm font-extrabold text-slate-900 bg-white border-2 border-rose-300 rounded-xl px-2.5 py-2 focus:outline-none focus:border-rose-500">
+                <option value="buLong">Bu lông</option>
+                <option value="go1">Gỗ 1</option>
+                <option value="bangDinh">Băng dính</option>
+              </select>
+              <input type="number" inputmode="numeric" min="0" id="tradeGiveQty" value="89" oninput="onTradeQtyInput('give')"
+                class="w-full h-10 text-center text-lg font-extrabold text-rose-700 bg-white border-2 border-rose-300 rounded-xl focus:outline-none focus:border-rose-500" />
+            </div>
+
+            <!-- Nút đảo chiều -->
+            <button type="button" onclick="swapTradeItems()" title="Đảo chiều đổi"
+              class="mb-1 w-9 h-9 rounded-full bg-white border-2 border-slate-300 text-slate-700 font-extrabold hover:bg-indigo-50 hover:border-indigo-400 hover:text-indigo-700 flex items-center justify-center transition">
+              ⇄
+            </button>
+
+            <!-- Nhận về -->
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-extrabold text-emerald-700 uppercase">Nhận về (Cộng)</label>
+              <select id="tradeToItem" onchange="onTradePairChange('to')"
+                class="w-full text-sm font-extrabold text-slate-900 bg-white border-2 border-emerald-300 rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-500">
+                <option value="go1">Gỗ 1</option>
+                <option value="bangDinh">Băng dính</option>
+                <option value="buLong">Bu lông</option>
+              </select>
+              <input type="number" inputmode="numeric" min="0" id="tradeRecvQty" value="60" oninput="onTradeQtyInput('recv')"
+                class="w-full h-10 text-center text-lg font-extrabold text-emerald-700 bg-white border-2 border-emerald-300 rounded-xl focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Nút chọn nhanh mức đổi chuẩn -->
+          <div id="tradeQuickPresets" class="flex flex-wrap items-center gap-1.5 pt-0.5"></div>
+        </div>
+
+        <!-- 3. Đề xuất Farm nên đổi + Chọn Farm thực hiện -->
+        <div class="bg-white border-2 border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-800 uppercase">💡 Đề xuất Farm thực hiện</span>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="tradeSameFarmCheck" checked onchange="onTradeSameFarmToggle()"
+                class="w-4 h-4 accent-indigo-600 rounded" />
+              Đổi cùng 1 farm
+            </label>
+          </div>
+
+          <!-- Danh sách đề xuất farm bấm chọn nhanh -->
+          <div id="tradeFarmRecs" class="space-y-1.5"></div>
+
+          <!-- Chọn thủ công Farm xuất / Farm nhận -->
+          <div id="tradeFarmSelectors" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-slate-100">
+            <div>
+              <label for="tradeGiveFarmSelect" id="tradeGiveFarmLabel" class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Farm đổi</label>
+              <select id="tradeGiveFarmSelect" onchange="onTradeFarmSelectChange()"
+                class="w-full text-xs sm:text-sm font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:border-indigo-500">
+              </select>
+            </div>
+            <div id="tradeRecvFarmWrap" class="hidden">
+              <label for="tradeRecvFarmSelect" class="block text-[11px] font-extrabold text-emerald-700 uppercase mb-1">Farm nhận đồ về</label>
+              <select id="tradeRecvFarmSelect" onchange="updateTradePreview()"
+                class="w-full text-xs sm:text-sm font-extrabold text-slate-900 bg-emerald-50/50 border-2 border-emerald-300 rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-500">
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Xem trước biến động kho & tỉ lệ % toàn hệ thống -->
+        <div id="tradePreviewBox" class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3.5 space-y-2.5"></div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 border-t-2 border-slate-100 px-5 sm:px-6 py-3.5 bg-slate-50 shrink-0">
+        <button type="button" onclick="closeTradeModal()" class="px-4 py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
+        <button id="tradeSubmitBtn" type="button" onclick="submitTrade()"
+          class="px-5 py-2.5 text-sm font-extrabold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+          ✅ Xác nhận Đổi BEM
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Buff Nguyên Liệu (Cố định kích thước giống nhau tuyệt đối ở cả 2 tab) -->
   <div id="buffModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg shadow-2xl border-t-2 sm:border border-slate-200 overflow-hidden flex flex-col">
       <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto sm:hidden mt-3 shrink-0"></div>
 
-      <!-- Header -->
       <div class="flex items-center justify-between border-b-2 border-slate-100 px-5 sm:px-6 py-3.5 shrink-0">
         <h2 class="font-extrabold text-lg text-slate-900">🎁 Buff nguyên liệu vào kho</h2>
         <button onclick="closeBuffModal()" class="text-slate-500 hover:text-slate-900 text-2xl font-bold leading-none px-1">&times;</button>
       </div>
 
-      <!-- Chuyển tab (Cố định vị trí đầu khung) -->
       <div class="px-5 sm:px-6 pt-3.5 pb-2 shrink-0">
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
           <button type="button" id="buffTabBem" onclick="setBuffType('bem')"
@@ -198,12 +316,10 @@
         </div>
       </div>
 
-      <!-- Thân Modal CỐ ĐỊNH CHIỀU CAO để 2 tab có kích thước bằng nhau 100% -->
       <div class="px-5 sm:px-6 py-2 h-[min(440px,62vh)] flex flex-col overflow-hidden">
 
-        <!-- TAB 1: BUFF BEM (TỐI ĐA 89/KHO + TICK NHIỀU TRANG TRẠI) -->
+        <!-- TAB 1: BUFF BEM -->
         <div id="buffBemPanel" class="flex-1 flex flex-col gap-3 min-h-0">
-          <!-- Khung nhập số lượng BEM (tối đa 89/farm) -->
           <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-3 shrink-0 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -235,7 +351,6 @@
             </div>
           </div>
 
-          <!-- Khu vực tick chọn nhiều trang trại -->
           <div class="flex-1 flex flex-col min-h-0">
             <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2 shrink-0">
               <span id="buffBemSelectedCount" class="text-xs font-extrabold text-slate-700 uppercase">Chọn trang trại (0)</span>
@@ -258,13 +373,11 @@
             <div id="buffBemFarmGrid" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2 pr-0.5 content-start"></div>
           </div>
 
-          <!-- Dải tóm tắt cố định cuối Tab BEM -->
           <div id="buffBemSummaryBar" class="shrink-0 px-3 py-2 rounded-xl border-2 text-xs font-extrabold flex items-center justify-between"></div>
         </div>
 
-        <!-- TAB 2: BUFF DỤNG CỤ (1 KHO + CHỌN LOẠI + CHỌN SỐ SET 90/SET) -->
+        <!-- TAB 2: BUFF DỤNG CỤ -->
         <div id="buffToolPanel" class="hidden flex-1 flex flex-col gap-3 min-h-0">
-          <!-- Chọn 1 kho nhận -->
           <div class="shrink-0">
             <label for="buffToolFarmSelect" class="block text-xs font-extrabold text-slate-600 uppercase mb-1.5">Chọn kho nhận</label>
             <select id="buffToolFarmSelect" onchange="updateBuffToolUI()"
@@ -272,7 +385,6 @@
             </select>
           </div>
 
-          <!-- Chọn loại dụng cụ & số set -->
           <div class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-3.5 shrink-0 space-y-3">
             <div>
               <div class="text-xs font-extrabold text-sky-950 mb-1.5">Chọn loại dụng cụ:</div>
@@ -317,13 +429,11 @@
             </div>
           </div>
 
-          <!-- Xem trước kết quả (lấp đều phần chiều cao còn lại) -->
           <div id="buffToolPreviewBox" class="flex-1 rounded-2xl border-2 border-slate-200 bg-slate-50 p-3.5 flex flex-col justify-center gap-2.5"></div>
         </div>
 
       </div>
 
-      <!-- Footer cố định -->
       <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 border-t-2 border-slate-100 px-5 sm:px-6 py-3.5 bg-slate-50 shrink-0">
         <button type="button" onclick="closeBuffModal()" class="px-4 py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
         <button id="buffSubmitBtn" type="button" onclick="submitBuff()"
@@ -442,17 +552,20 @@
     let currentMobileTab = 'farms';
     const uiState = { sortBy: 'id', keyword: '' };
 
+    const BEM_LABEL = { buLong: 'Bu lông', go1: 'Gỗ 1', bangDinh: 'Băng dính' };
+    const BEM_WEIGHT = { buLong: 60, go1: 89, bangDinh: 89 }; // 89 BL = 60 G1 = 60 BD
+
     // Trạng thái modal Buff nguyên liệu
     const buffState = {
-      type: 'bem',               // 'bem' | 'tool'
-      selectedRows: new Set(),   // Nhiều kho cho tab BEM
-      toolKind: 'riu',           // 'riu' | 'cua' | 'xeng'
+      type: 'bem',
+      selectedRows: new Set(),
+      toolKind: 'riu',
       lastToolRow: null
     };
     const TOOL_META = {
-      riu: { label: 'Rìu', badge: '🪓 Rìu' },
-      cua: { label: 'Cưa', badge: 'Cưa' },
-      xeng: { label: 'Xẻng', badge: '⛏️ Xẻng' }
+      riu: { label: 'Rìu' },
+      cua: { label: 'Cưa' },
+      xeng: { label: 'Xẻng' }
     };
 
     const SORT_OPTIONS = [
@@ -474,7 +587,7 @@
       void box.offsetWidth;
       box.classList.add('toast-anim');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2500);
     }
 
     function setStatusText(msg) {
@@ -709,7 +822,7 @@
     function toggleTags() {
       showFullTags = !showFullTags;
       document.getElementById('pcToggleTagBtn').textContent = showFullTags ? '🙈 Ẩn Tag' : '👁️ Hiện Tag';
-      document.getElementById('mToggleTagBtn').textContent = showFullTags ? '🙈 Ẩn' : '👁️ Tag';
+      document.getElementById('mToggleTagBtn').textContent = showFullTags ? '🙈' : '👁️';
       renderBothFarmLists();
     }
 
@@ -797,7 +910,13 @@
 
         <div class="card p-4 flex flex-col justify-between">
           <div>
-            <div class="text-xs font-extrabold text-slate-600 uppercase tracking-wide">Cân Bằng Kho BEM</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-slate-600 uppercase tracking-wide">Cân Bằng Kho BEM</div>
+              <button onclick="openTradeModal()"
+                class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+                ⇄ Đổi cân bằng
+              </button>
+            </div>
             <div class="mt-2 text-sm font-semibold text-slate-700">
               Thiếu nhất: <span class="font-extrabold text-rose-700">${getExtremeBem(s, 'min')}</span>
             </div>
@@ -991,7 +1110,10 @@
         <div class="card p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold text-amber-950">📦 Chi tiết vật liệu BEM</h3>
-            <span class="text-lg font-extrabold text-amber-700">${s.totalBem.toLocaleString('vi-VN')}</span>
+            <button onclick="openTradeModal()"
+              class="px-2.5 py-1 text-xs font-extrabold rounded-lg bg-indigo-600 text-white active:bg-indigo-700">
+              ⇄ Đổi cân bằng
+            </button>
           </div>
 
           <div class="space-y-2.5 text-xs">
@@ -1169,6 +1291,599 @@
     }
 
     // =====================================================================
+    // TÍNH NĂNG ĐỔI BEM CÂN BẰNG KHO & ĐỀ XUẤT FARM
+    // =====================================================================
+    function getTradeRatio(fromKey, toKey) {
+      if (fromKey === 'buLong' && (toKey === 'go1' || toKey === 'bangDinh')) {
+        return { giveBase: 89, recvBase: 60, label: '89 : 60' };
+      }
+      if ((fromKey === 'go1' || fromKey === 'bangDinh') && toKey === 'buLong') {
+        return { giveBase: 60, recvBase: 89, label: '60 : 89' };
+      }
+      return { giveBase: 1, recvBase: 1, label: '1 : 1' };
+    }
+
+    // Tự tính phương án đổi để cân bằng 3 loại BEM về ~33,3%
+    function calcBemBalancePlan() {
+      const s = appData.summary;
+      const curr = { buLong: s.totalBuLong, go1: s.totalGo1, bangDinh: s.totalBangDinh };
+      const totalVal = curr.buLong * 60 + curr.go1 * 89 + curr.bangDinh * 89;
+      const target = Math.round(totalVal / 238);
+
+      const surpluses = [];
+      const deficits = [];
+      ['buLong', 'go1', 'bangDinh'].forEach(k => {
+        const diffQty = curr[k] - target;
+        if (diffQty > 2) surpluses.push({ key: k, val: diffQty * BEM_WEIGHT[k] });
+        else if (diffQty < -2) deficits.push({ key: k, val: Math.abs(diffQty) * BEM_WEIGHT[k] });
+      });
+
+      surpluses.sort((a, b) => b.val - a.val);
+      deficits.sort((a, b) => b.val - a.val);
+
+      const steps = [];
+      let si = 0, di = 0;
+      while (si < surpluses.length && di < deficits.length) {
+        const sup = surpluses[si];
+        const def = deficits[di];
+        const moveVal = Math.min(sup.val, def.val);
+
+        const giveQty = Math.round(moveVal / BEM_WEIGHT[sup.key]);
+        const recvQty = Math.round(moveVal / BEM_WEIGHT[def.key]);
+
+        if (giveQty > 0 && recvQty > 0) {
+          steps.push({
+            from: sup.key,
+            to: def.key,
+            giveQty,
+            recvQty,
+            ratio: getTradeRatio(sup.key, def.key).label
+          });
+        }
+
+        sup.val -= moveVal;
+        def.val -= moveVal;
+        if (sup.val < 60) si++;
+        if (def.val < 60) di++;
+      }
+
+      return { target, steps };
+    }
+
+    // Đề xuất Farm nên dùng để đổi (xếp hạng thông minh)
+    function getRecommendedTradeFarms(fromKey, toKey, giveQty, recvQty) {
+      if (!appData || !appData.farms.length) return { singleList: [], bestPair: null };
+
+      const farms = [...appData.farms];
+      const netDelta = recvQty - giveQty;
+
+      // 1. Chấm điểm đổi trực tiếp trên cùng 1 farm
+      const singleList = farms.map(f => {
+        const have = f[fromKey] || 0;
+        const hasCap = f.sucChua !== null && f.sucChua > 0;
+        const afterRem = hasCap ? (f.conLai ?? 0) - netDelta : null;
+        const fits = !hasCap || afterRem >= 0;
+        const hasEnough = have >= giveQty && giveQty > 0;
+
+        // Kiểm tra xem đổi xong có mở khóa nâng kho không
+        let unlocksUpgrade = false;
+        if (hasCap && hasEnough) {
+          const cost = calcUpgradeInfo(f.sucChua).cost;
+          const wasOk = isFarmUpgradable(f);
+          const sim = { buLong: f.buLong, go1: f.go1, bangDinh: f.bangDinh };
+          sim[fromKey] -= giveQty;
+          sim[toKey] += recvQty;
+          const nowOk = sim.buLong >= cost && sim.go1 >= cost && sim.bangDinh >= cost;
+          unlocksUpgrade = !wasOk && nowOk;
+        }
+
+        let score = 0;
+        if (hasEnough) score += 10000;
+        if (fits) score += 2000;
+        if (unlocksUpgrade) score += 1500;
+        // Ưu tiên farm có nhiều món đang dư
+        score += Math.min(have, 500) * 5;
+        // Nếu đổi giúp giải phóng kho (89->60), ưu tiên farm đang chật
+        if (hasCap && netDelta < 0 && (f.conLai ?? 999) < 120) score += 400;
+        // Nếu đổi làm tăng kho (60->89), ưu tiên farm trống nhiều
+        if (hasCap && netDelta > 0) score += Math.min(f.conLai ?? 0, 400);
+
+        return { farm: f, have, hasEnough, hasCap, afterRem, fits, unlocksUpgrade, score };
+      }).sort((a, b) => b.score - a.score);
+
+      // 2. Tính cặp 2 farm tối ưu (Xuất từ farm dư nhất -> Nhận vào farm trống/cần nhất)
+      const giveBest = [...farms].sort((a, b) => (b[fromKey] || 0) - (a[fromKey] || 0))[0];
+      const recvBest = [...farms]
+        .filter(f => f.row !== giveBest.row)
+        .map(f => {
+          const hasCap = f.sucChua !== null && f.sucChua > 0;
+          const fits = !hasCap || (f.conLai ?? 0) >= recvQty;
+          let unlocks = false;
+          if (hasCap) {
+            const cost = calcUpgradeInfo(f.sucChua).cost;
+            const simTo = (f[toKey] || 0) + recvQty;
+            const wasOk = isFarmUpgradable(f);
+            const nowOk = (toKey === 'buLong' ? simTo : f.buLong) >= cost &&
+                          (toKey === 'go1' ? simTo : f.go1) >= cost &&
+                          (toKey === 'bangDinh' ? simTo : f.bangDinh) >= cost;
+            unlocks = !wasOk && nowOk;
+          }
+          let sc = (fits ? 2000 : 0) + (unlocks ? 1500 : 0) + (hasCap ? (f.conLai ?? 0) : 100);
+          return { farm: f, fits, unlocks, score: sc };
+        })
+        .sort((a, b) => b.score - a.score)[0];
+
+      return {
+        singleList,
+        bestPair: giveBest && recvBest ? { giveFarm: giveBest, recvFarm: recvBest.farm, fits: recvBest.fits, unlocks: recvBest.unlocks } : null
+      };
+    }
+
+    function openTradeModal() {
+      if (!appData || !appData.farms.length) {
+        showToast('⏳ Đang tải danh sách nông trại...');
+        return;
+      }
+
+      const plan = calcBemBalancePlan();
+      renderTradeAutoSuggest(plan);
+
+      // Tự động điền lượt đề xuất đầu tiên (hoặc mặc định Bu lông -> Gỗ 1)
+      if (plan.steps.length > 0) {
+        applyTradeSuggestion(plan.steps[0].from, plan.steps[0].to, plan.steps[0].giveQty, plan.steps[0].recvQty, true);
+      } else {
+        document.getElementById('tradeFromItem').value = 'buLong';
+        document.getElementById('tradeToItem').value = 'go1';
+        document.getElementById('tradeGiveQty').value = 89;
+        document.getElementById('tradeRecvQty').value = 60;
+        refreshTradeModalAll(true);
+      }
+
+      document.getElementById('tradeModal').classList.remove('hidden');
+    }
+
+    function closeTradeModal() {
+      document.getElementById('tradeModal').classList.add('hidden');
+    }
+
+    function renderTradeAutoSuggest(plan) {
+      const s = appData.summary;
+      const box = document.getElementById('tradeAutoSuggestBox');
+
+      const headerHtml = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-indigo-950 uppercase">🎯 Đề xuất đổi để cân bằng (~${plan.target} / loại)</span>
+          <span class="text-[11px] font-bold text-indigo-700">Hiện tại: BL ${s.pctBuLong} · G1 ${s.pctGo1} · BD ${s.pctBangDinh}</span>
+        </div>
+      `;
+
+      if (!plan.steps.length) {
+        box.innerHTML = headerHtml + `
+          <div class="text-xs font-extrabold text-emerald-800 bg-emerald-100/80 border border-emerald-300 rounded-xl px-3 py-2">
+            ✅ Tỉ lệ 3 loại BEM hiện tại đã khá cân bằng! Bạn vẫn có thể tự đổi thủ công bên dưới.
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = headerHtml + `
+        <div class="space-y-1.5">
+          ${plan.steps.map((st, idx) => `
+            <button type="button" onclick="applyTradeSuggestion('${st.from}','${st.to}',${st.giveQty},${st.recvQty},true)"
+              class="w-full text-left px-3 py-2 rounded-xl bg-white border-2 border-indigo-200 hover:border-indigo-500 hover:bg-indigo-50/40 flex items-center justify-between gap-2 transition">
+              <div class="text-xs font-extrabold text-slate-900">
+                <span class="inline-block px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 mr-1.5">Lượt ${idx + 1}</span>
+                Đưa <span class="text-rose-700">${st.giveQty} ${BEM_LABEL[st.from]}</span>
+                ➔ Nhận <span class="text-emerald-700">${st.recvQty} ${BEM_LABEL[st.to]}</span>
+              </div>
+              <span class="text-[11px] font-extrabold text-indigo-600 shrink-0">Chọn (${st.ratio})</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function applyTradeSuggestion(fromKey, toKey, giveQty, recvQty, autoPickFarm) {
+      document.getElementById('tradeFromItem').value = fromKey;
+      document.getElementById('tradeToItem').value = toKey;
+      document.getElementById('tradeGiveQty').value = giveQty;
+      document.getElementById('tradeRecvQty').value = recvQty;
+      refreshTradeModalAll(autoPickFarm);
+    }
+
+    function onTradePairChange(changedSide) {
+      const fromEl = document.getElementById('tradeFromItem');
+      const toEl = document.getElementById('tradeToItem');
+      if (fromEl.value === toEl.value) {
+        const others = ['buLong', 'go1', 'bangDinh'].filter(k => k !== fromEl.value);
+        if (changedSide === 'from') toEl.value = others[0];
+        else fromEl.value = others[0];
+      }
+      const ratio = getTradeRatio(fromEl.value, toEl.value);
+      // Nếu tỉ lệ 89:60 hoặc 60:89 thì tự điền luôn 1 lượt chuẩn; nếu 1:1 thì giữ số đang nhập
+      if (ratio.giveBase !== 1) {
+        document.getElementById('tradeGiveQty').value = ratio.giveBase;
+        document.getElementById('tradeRecvQty').value = ratio.recvBase;
+      } else {
+        const g = Math.max(1, Number(document.getElementById('tradeGiveQty').value) || 30);
+        document.getElementById('tradeGiveQty').value = g;
+        document.getElementById('tradeRecvQty').value = g;
+      }
+      refreshTradeModalAll(true);
+    }
+
+    function swapTradeItems() {
+      const fromEl = document.getElementById('tradeFromItem');
+      const toEl = document.getElementById('tradeToItem');
+      const tmp = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = tmp;
+
+      const gEl = document.getElementById('tradeGiveQty');
+      const rEl = document.getElementById('tradeRecvQty');
+      const tmpQty = gEl.value;
+      gEl.value = rEl.value;
+      rEl.value = tmpQty;
+
+      refreshTradeModalAll(true);
+    }
+
+    function onTradeQtyInput(side) {
+      const fromKey = document.getElementById('tradeFromItem').value;
+      const toKey = document.getElementById('tradeToItem').value;
+      const ratio = getTradeRatio(fromKey, toKey);
+
+      if (side === 'give') {
+        const g = Math.max(0, Number(document.getElementById('tradeGiveQty').value) || 0);
+        document.getElementById('tradeRecvQty').value = Math.round((g * ratio.recvBase) / ratio.giveBase);
+      } else {
+        const r = Math.max(0, Number(document.getElementById('tradeRecvQty').value) || 0);
+        document.getElementById('tradeGiveQty').value = Math.round((r * ratio.giveBase) / ratio.recvBase);
+      }
+      refreshTradeModalAll(false);
+    }
+
+    function setTradePreset(giveQty, recvQty) {
+      document.getElementById('tradeGiveQty').value = giveQty;
+      document.getElementById('tradeRecvQty').value = recvQty;
+      refreshTradeModalAll(true);
+    }
+
+    function onTradeSameFarmToggle() {
+      const isSame = document.getElementById('tradeSameFarmCheck').checked;
+      document.getElementById('tradeRecvFarmWrap').classList.toggle('hidden', isSame);
+      document.getElementById('tradeGiveFarmLabel').textContent = isSame ? 'Farm thực hiện đổi' : 'Farm đưa đồ ra (Trừ)';
+      document.getElementById('tradeFarmSelectors').className = isSame
+        ? 'grid grid-cols-1 gap-2.5 pt-1 border-t border-slate-100'
+        : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-slate-100';
+      updateTradePreview();
+    }
+
+    function onTradeFarmSelectChange() {
+      if (document.getElementById('tradeSameFarmCheck').checked) {
+        document.getElementById('tradeRecvFarmSelect').value = document.getElementById('tradeGiveFarmSelect').value;
+      }
+      updateTradePreview();
+    }
+
+    function pickRecommendedFarm(giveRow, recvRow, sameFarm) {
+      document.getElementById('tradeSameFarmCheck').checked = sameFarm;
+      onTradeSameFarmToggle();
+      document.getElementById('tradeGiveFarmSelect').value = giveRow;
+      document.getElementById('tradeRecvFarmSelect').value = recvRow;
+      updateTradePreview();
+    }
+
+    function fitTradeToFarmStock(farmRow) {
+      const f = appData.farms.find(x => x.row === farmRow);
+      if (!f) return;
+      const fromKey = document.getElementById('tradeFromItem').value;
+      const toKey = document.getElementById('tradeToItem').value;
+      const ratio = getTradeRatio(fromKey, toKey);
+      const giveQty = f[fromKey] || 0;
+      const recvQty = Math.round((giveQty * ratio.recvBase) / ratio.giveBase);
+      document.getElementById('tradeGiveQty').value = giveQty;
+      document.getElementById('tradeRecvQty').value = recvQty;
+      pickRecommendedFarm(farmRow, farmRow, true);
+      refreshTradeModalAll(false);
+    }
+
+    function refreshTradeModalAll(autoPickFarm) {
+      if (!appData) return;
+      const fromKey = document.getElementById('tradeFromItem').value;
+      const toKey = document.getElementById('tradeToItem').value;
+      const giveQty = Math.max(0, Number(document.getElementById('tradeGiveQty').value) || 0);
+      const recvQty = Math.max(0, Number(document.getElementById('tradeRecvQty').value) || 0);
+      const ratio = getTradeRatio(fromKey, toKey);
+
+      document.getElementById('tradeRatioBadge').textContent = `Tỉ lệ chuẩn ${ratio.label}`;
+
+      // Nút chọn nhanh preset theo cặp đổi
+      const presetsEl = document.getElementById('tradeQuickPresets');
+      if (ratio.label === '89 : 60') {
+        presetsEl.innerHTML = `
+          <span class="text-[11px] font-bold text-slate-500">Mức nhanh:</span>
+          <button type="button" onclick="setTradePreset(89,60)" class="px-2.5 py-1 text-[11px] font-extrabold rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-50">89 ➔ 60 (Chuẩn)</button>
+          <button type="button" onclick="setTradePreset(45,30)" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">45 ➔ 30</button>
+          <button type="button" onclick="setTradePreset(30,20)" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">30 ➔ 20</button>
+        `;
+      } else if (ratio.label === '60 : 89') {
+        presetsEl.innerHTML = `
+          <span class="text-[11px] font-bold text-slate-500">Mức nhanh:</span>
+          <button type="button" onclick="setTradePreset(60,89)" class="px-2.5 py-1 text-[11px] font-extrabold rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-50">60 ➔ 89 (Chuẩn)</button>
+          <button type="button" onclick="setTradePreset(30,45)" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">30 ➔ 45</button>
+          <button type="button" onclick="setTradePreset(20,30)" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">20 ➔ 30</button>
+        `;
+      } else {
+        presetsEl.innerHTML = `
+          <span class="text-[11px] font-bold text-slate-500">Mức nhanh:</span>
+          <button type="button" onclick="setTradePreset(30,30)" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">30 ➔ 30</button>
+          <button type="button" onclick="setTradePreset(50,50)" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">50 ➔ 50</button>
+          <button type="button" onclick="setTradePreset(89,89)" class="px-2.5 py-1 text-[11px] font-extrabold rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-50">89 ➔ 89 (Max ngày)</button>
+        `;
+      }
+
+      // Đổ danh sách farm vào 2 ô select (giữ nguyên giá trị đang chọn nếu không autoPick)
+      const giveSel = document.getElementById('tradeGiveFarmSelect');
+      const recvSel = document.getElementById('tradeRecvFarmSelect');
+      const prevGive = giveSel.value;
+      const prevRecv = recvSel.value;
+
+      const farmsSorted = [...appData.farms].sort((a, b) => Number(a.id) - Number(b.id));
+      giveSel.innerHTML = farmsSorted.map(f => {
+        const capTxt = f.sucChua ? `Trống ${f.conLai}` : 'K.tính kho';
+        return `<option value="${f.row}">Farm #${f.id} — Có ${f[fromKey]} ${BEM_LABEL[fromKey]} (${capTxt})</option>`;
+      }).join('');
+
+      recvSel.innerHTML = farmsSorted.map(f => {
+        const capTxt = f.sucChua ? `Trống ${f.conLai}` : 'K.tính kho';
+        return `<option value="${f.row}">Farm #${f.id} — Có ${f[toKey]} ${BEM_LABEL[toKey]} (${capTxt})</option>`;
+      }).join('');
+
+      // Tính đề xuất farm tối ưu
+      const recs = getRecommendedTradeFarms(fromKey, toKey, giveQty, recvQty);
+      const topSingles = recs.singleList.filter(x => x.have > 0).slice(0, 3);
+
+      // Render khối đề xuất Farm
+      let recsHtml = '';
+      if (topSingles.length === 0) {
+        recsHtml = `<div class="text-xs font-bold text-rose-600">Không có trang trại nào đang giữ ${BEM_LABEL[fromKey]}.</div>`;
+      } else {
+        recsHtml = topSingles.map((item, idx) => {
+          const f = item.farm;
+          const badgeRank = idx === 0 ? '🏆 Tốt nhất' : `Gợi ý #${idx + 1}`;
+          const statusTag = item.hasEnough
+            ? (item.fits ? '<span class="text-emerald-700">Đủ hàng & Đủ chỗ</span>' : `<span class="text-rose-600">Tràn ${Math.abs(item.afterRem)} ô</span>`)
+            : `<span class="text-amber-700">Có ${item.have} (thiếu ${giveQty - item.have})</span>`;
+          const upgTag = item.unlocksUpgrade
+            ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px]">⭐ Đủ nâng kho</span>`
+            : '';
+
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${idx === 0 ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200'}">
+              <button type="button" onclick="pickRecommendedFarm(${f.row},${f.row},true)" class="flex-1 text-left min-w-0">
+                <div class="text-xs font-extrabold text-slate-900 flex items-center flex-wrap gap-1">
+                  <span class="px-1.5 py-0.5 rounded ${idx === 0 ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700'} text-[10px]">${badgeRank}</span>
+                  <span>Farm #${f.id}</span>
+                  ${upgTag}
+                </div>
+                <div class="text-[11px] font-semibold text-slate-600 mt-0.5">
+                  Đang có <b>${item.have}</b> ${BEM_LABEL[fromKey]} · ${statusTag}
+                </div>
+              </button>
+              ${!item.hasEnough && item.have > 0 ? `
+                <button type="button" onclick="fitTradeToFarmStock(${f.row})"
+                  class="px-2 py-1 text-[10px] font-extrabold rounded-lg bg-amber-400 text-slate-950 border border-amber-500 shrink-0 hover:bg-amber-300">
+                  Khớp ${item.have}
+                </button>
+              ` : `
+                <button type="button" onclick="pickRecommendedFarm(${f.row},${f.row},true)"
+                  class="px-2.5 py-1 text-[11px] font-extrabold rounded-lg bg-white border border-emerald-400 text-emerald-800 shrink-0 hover:bg-emerald-100">
+                  Chọn
+                </button>
+              `}
+            </div>
+          `;
+        }).join('');
+
+        // Nếu farm tốt nhất bị tràn chỗ khi nhận, gợi ý thêm cặp 2 farm (Xuất A -> Nhận B)
+        if (topSingles[0] && !topSingles[0].fits && recs.bestPair) {
+          const bp = recs.bestPair;
+          recsHtml += `
+            <button type="button" onclick="pickRecommendedFarm(${bp.giveFarm.row},${bp.recvFarm.row},false)"
+              class="w-full text-left p-2 rounded-xl border-2 border-indigo-200 bg-indigo-50/60 hover:border-indigo-400 flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-indigo-950">
+                ⚡ Tách 2 kho: Xuất <span class="text-rose-700">Farm #${bp.giveFarm.id}</span> ➔ Nhận <span class="text-emerald-700">Farm #${bp.recvFarm.id}</span>
+                ${bp.unlocks ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px]">⭐ Đủ nâng kho</span>' : ''}
+              </div>
+              <span class="text-[11px] font-extrabold text-indigo-700 shrink-0">Chọn</span>
+            </button>
+          `;
+        }
+      }
+      document.getElementById('tradeFarmRecs').innerHTML = recsHtml;
+
+      // Tự chọn farm đề xuất tốt nhất nếu autoPickFarm = true
+      if (autoPickFarm && topSingles.length > 0) {
+        if (!topSingles[0].fits && recs.bestPair) {
+          document.getElementById('tradeSameFarmCheck').checked = false;
+          onTradeSameFarmToggle();
+          giveSel.value = recs.bestPair.giveFarm.row;
+          recvSel.value = recs.bestPair.recvFarm.row;
+        } else {
+          document.getElementById('tradeSameFarmCheck').checked = true;
+          onTradeSameFarmToggle();
+          giveSel.value = topSingles[0].farm.row;
+          recvSel.value = topSingles[0].farm.row;
+        }
+      } else {
+        if (prevGive && farmsSorted.some(f => String(f.row) === String(prevGive))) giveSel.value = prevGive;
+        if (prevRecv && farmsSorted.some(f => String(f.row) === String(prevRecv))) recvSel.value = prevRecv;
+        onTradeSameFarmToggle();
+      }
+
+      updateTradePreview();
+    }
+
+    function updateTradePreview() {
+      if (!appData) return;
+      const fromKey = document.getElementById('tradeFromItem').value;
+      const toKey = document.getElementById('tradeToItem').value;
+      const giveQty = Math.max(0, Number(document.getElementById('tradeGiveQty').value) || 0);
+      const recvQty = Math.max(0, Number(document.getElementById('tradeRecvQty').value) || 0);
+      const isSame = document.getElementById('tradeSameFarmCheck').checked;
+
+      const giveRow = Number(document.getElementById('tradeGiveFarmSelect').value);
+      const recvRow = isSame ? giveRow : Number(document.getElementById('tradeRecvFarmSelect').value);
+      const giveFarm = appData.farms.find(x => x.row === giveRow);
+      const recvFarm = appData.farms.find(x => x.row === recvRow);
+      if (!giveFarm || !recvFarm) return;
+
+      // Tính tỉ lệ % BEM toàn hệ thống sau khi đổi
+      const s = appData.summary;
+      const afterTotals = {
+        buLong: s.totalBuLong,
+        go1: s.totalGo1,
+        bangDinh: s.totalBangDinh
+      };
+      afterTotals[fromKey] = Math.max(0, afterTotals[fromKey] - giveQty);
+      afterTotals[toKey] += recvQty;
+      const newSum = afterTotals.buLong + afterTotals.go1 + afterTotals.bangDinh;
+      const pctStr = (v) => newSum > 0 ? ((v / newSum) * 100).toFixed(1).replace('.', ',') + '%' : '0%';
+
+      // Kiểm tra điều kiện hợp lệ
+      const notEnough = giveQty > (giveFarm[fromKey] || 0);
+      const invalidQty = giveQty <= 0 || recvQty <= 0 || fromKey === toKey;
+      const overDaily89 = recvQty > 89;
+
+      let capWarn = '';
+      if (isSame) {
+        if (giveFarm.sucChua) {
+          const afterRem = (giveFarm.conLai ?? 0) + giveQty - recvQty;
+          if (afterRem < 0) capWarn = `⚠️ Farm #${giveFarm.id} bị tràn ${Math.abs(afterRem)} ô sau khi nhận!`;
+        }
+      } else {
+        if (recvFarm.sucChua) {
+          const afterRem = (recvFarm.conLai ?? 0) - recvQty;
+          if (afterRem < 0) capWarn = `⚠️ Farm #${recvFarm.id} bị tràn ${Math.abs(afterRem)} ô sau khi nhận!`;
+        }
+      }
+
+      const farmDeltaHtml = isSame
+        ? `
+          <div class="flex items-center justify-between text-xs font-extrabold px-3 py-2 rounded-xl bg-white border border-slate-200">
+            <span class="text-slate-800">Farm #${giveFarm.id}</span>
+            <div class="text-right">
+              <span class="${notEnough ? 'text-rose-600' : 'text-rose-700'}">${BEM_LABEL[fromKey]}: ${giveFarm[fromKey]} ➔ ${giveFarm[fromKey] - giveQty}</span>
+              <span class="mx-1.5 text-slate-300">|</span>
+              <span class="text-emerald-700">${BEM_LABEL[toKey]}: ${giveFarm[toKey]} ➔ ${giveFarm[toKey] + recvQty}</span>
+            </div>
+          </div>
+        `
+        : `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-extrabold">
+            <div class="px-3 py-2 rounded-xl bg-white border border-rose-200">
+              <div class="text-slate-500">Xuất · Farm #${giveFarm.id}</div>
+              <div class="text-rose-700 mt-0.5">${BEM_LABEL[fromKey]}: ${giveFarm[fromKey]} ➔ ${giveFarm[fromKey] - giveQty}</div>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-white border border-emerald-200">
+              <div class="text-slate-500">Nhận · Farm #${recvFarm.id}</div>
+              <div class="text-emerald-700 mt-0.5">${BEM_LABEL[toKey]}: ${recvFarm[toKey]} ➔ ${recvFarm[toKey] + recvQty}</div>
+            </div>
+          </div>
+        `;
+
+      const warnHtml = [
+        notEnough ? `❌ Farm #${giveFarm.id} chỉ có ${giveFarm[fromKey]} ${BEM_LABEL[fromKey]} (không đủ ${giveQty}).` : '',
+        overDaily89 ? `⚠️ Lưu ý: Số nhận (${recvQty}) vượt giới hạn mua 89 món/ngày trên 1 kho.` : '',
+        capWarn
+      ].filter(Boolean).map(w => `<div class="text-xs font-extrabold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-1.5">${w}</div>`).join('');
+
+      document.getElementById('tradePreviewBox').innerHTML = `
+        <div class="text-[11px] font-extrabold text-slate-600 uppercase">Tỉ lệ BEM toàn hệ thống sau khi đổi</div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-white border border-amber-200 rounded-xl py-1.5 px-1">
+            <div class="text-[11px] font-bold text-slate-500">Bu lông</div>
+            <div class="text-sm font-extrabold text-slate-900">${afterTotals.buLong}</div>
+            <div class="text-[11px] font-extrabold text-indigo-700">${s.pctBuLong} ➔ ${pctStr(afterTotals.buLong)}</div>
+          </div>
+          <div class="bg-white border border-amber-200 rounded-xl py-1.5 px-1">
+            <div class="text-[11px] font-bold text-slate-500">Gỗ 1</div>
+            <div class="text-sm font-extrabold text-slate-900">${afterTotals.go1}</div>
+            <div class="text-[11px] font-extrabold text-indigo-700">${s.pctGo1} ➔ ${pctStr(afterTotals.go1)}</div>
+          </div>
+          <div class="bg-white border border-amber-200 rounded-xl py-1.5 px-1">
+            <div class="text-[11px] font-bold text-slate-500">Băng dính</div>
+            <div class="text-sm font-extrabold text-slate-900">${afterTotals.bangDinh}</div>
+            <div class="text-[11px] font-extrabold text-indigo-700">${s.pctBangDinh} ➔ ${pctStr(afterTotals.bangDinh)}</div>
+          </div>
+        </div>
+        ${farmDeltaHtml}
+        ${warnHtml}
+      `;
+
+      const submitBtn = document.getElementById('tradeSubmitBtn');
+      const disabled = notEnough || invalidQty;
+      submitBtn.disabled = disabled;
+      submitBtn.className = disabled
+        ? 'px-5 py-2.5 text-sm font-extrabold rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed transition'
+        : 'px-5 py-2.5 text-sm font-extrabold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition';
+    }
+
+    function submitTrade() {
+      if (!appData) return;
+      const fromKey = document.getElementById('tradeFromItem').value;
+      const toKey = document.getElementById('tradeToItem').value;
+      const giveQty = Math.max(0, Number(document.getElementById('tradeGiveQty').value) || 0);
+      const recvQty = Math.max(0, Number(document.getElementById('tradeRecvQty').value) || 0);
+      const isSame = document.getElementById('tradeSameFarmCheck').checked;
+
+      const giveRow = Number(document.getElementById('tradeGiveFarmSelect').value);
+      const recvRow = isSame ? giveRow : Number(document.getElementById('tradeRecvFarmSelect').value);
+      const giveFarm = appData.farms.find(x => x.row === giveRow);
+      const recvFarm = appData.farms.find(x => x.row === recvRow);
+
+      if (!giveFarm || !recvFarm || giveQty <= 0 || recvQty <= 0 || fromKey === toKey) return;
+      if (giveQty > (giveFarm[fromKey] || 0)) {
+        showToast(`❌ Farm #${giveFarm.id} không đủ ${BEM_LABEL[fromKey]} để đổi!`);
+        return;
+      }
+
+      const snapshotBefore = JSON.parse(JSON.stringify(appData));
+
+      // Cập nhật tức thì (0ms)
+      giveFarm[fromKey] -= giveQty;
+      recvFarm[toKey] += recvQty;
+
+      recalcLocalData();
+      renderFarmDashboard();
+      closeTradeModal();
+
+      const farmText = isSame
+        ? `tại Farm #${giveFarm.id}`
+        : `(xuất #${giveFarm.id} ➔ nhận #${recvFarm.id})`;
+      showToast(`⇄ Đã đổi ${giveQty} ${BEM_LABEL[fromKey]} ➔ ${recvQty} ${BEM_LABEL[toKey]} ${farmText}`);
+
+      // Đồng bộ ngầm lên Google Sheet
+      const toPayload = (f) => ({
+        action: 'updateFarm',
+        row: f.row,
+        sucChua: f.sucChua ?? '',
+        buLong: f.buLong,
+        go1: f.go1,
+        bangDinh: f.bangDinh,
+        riu: f.riu,
+        cua: f.cua,
+        xeng: f.xeng
+      });
+
+      enqueueSync(toPayload(giveFarm), snapshotBefore);
+      if (!isSame && recvFarm.row !== giveFarm.row) {
+        enqueueSync(toPayload(recvFarm), snapshotBefore);
+      }
+    }
+
+    // =====================================================================
     // TÍNH NĂNG BUFF NGUYÊN LIỆU (CỐ ĐỊNH KÍCH THƯỚC 2 TAB)
     // =====================================================================
     function openBuffModal() {
@@ -1179,7 +1894,6 @@
 
       const farmsSorted = [...appData.farms].sort((a, b) => Number(a.id) - Number(b.id));
 
-      // Điền danh sách kho cho Tab Dụng cụ
       const toolSel = document.getElementById('buffToolFarmSelect');
       toolSel.innerHTML = farmsSorted.map(f => {
         const capText = f.sucChua ? `Trống: ${f.conLai} / ${f.sucChua}` : 'Không tính kho';
@@ -1193,7 +1907,6 @@
         if (firstWithCap) toolSel.value = firstWithCap.row;
       }
 
-      // Đặt mặc định: BEM 30-29-30, bỏ chọn cũ để người dùng tick mới rõ ràng
       buffState.selectedRows.clear();
       document.getElementById('buffBuLong').value = 30;
       document.getElementById('buffGo1').value = 29;
@@ -1239,11 +1952,8 @@
     }
 
     function toggleBuffBemFarm(row) {
-      if (buffState.selectedRows.has(row)) {
-        buffState.selectedRows.delete(row);
-      } else {
-        buffState.selectedRows.add(row);
-      }
+      if (buffState.selectedRows.has(row)) buffState.selectedRows.delete(row);
+      else buffState.selectedRows.add(row);
       updateBuffBemUI();
     }
 
@@ -1256,9 +1966,7 @@
         appData.farms.forEach(f => buffState.selectedRows.add(f.row));
       } else if (mode === 'enough') {
         appData.farms.forEach(f => {
-          if (f.sucChua && (f.conLai ?? 0) >= addTotal) {
-            buffState.selectedRows.add(f.row);
-          }
+          if (f.sucChua && (f.conLai ?? 0) >= addTotal) buffState.selectedRows.add(f.row);
         });
       }
       updateBuffBemUI();
@@ -1277,7 +1985,6 @@
       const isOverLimit = total > 89;
       const isZero = total === 0;
 
-      // Badge giới hạn 89/kho
       const badge = document.getElementById('buffBemSumBadge');
       if (isOverLimit) {
         badge.textContent = `${total} / 89 ⚠️ Vượt mức!`;
@@ -1290,7 +1997,6 @@
         badge.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
       }
 
-      // Render lưới tick chọn nhiều trang trại
       const farmsSorted = [...appData.farms].sort((a, b) => Number(a.id) - Number(b.id));
       document.getElementById('buffBemSelectedCount').textContent =
         `Chọn trang trại (${buffState.selectedRows.size}/${farmsSorted.length})`;
@@ -1332,7 +2038,6 @@
         `;
       }).join('');
 
-      // Thanh tóm tắt dưới cùng
       const count = buffState.selectedRows.size;
       const sumBar = document.getElementById('buffBemSummaryBar');
       const submitBtn = document.getElementById('buffSubmitBtn');
@@ -1441,7 +2146,6 @@
     function submitBuff() {
       if (!appData) return;
 
-      // 1. Xử lý Buff BEM cho nhiều trang trại đã tick
       if (buffState.type === 'bem') {
         const { bl, g1, bd, total } = getBuffBemInputs();
         if (total <= 0 || total > 89) {
@@ -1483,12 +2187,10 @@
         closeBuffModal();
         showToast(`🎁 Đã buff BEM (+${bl}/${g1}/${bd}) vào ${names.length} kho (${names.join(', ')})`);
 
-        // Đẩy tuần tự từng kho vào hàng đợi đồng bộ ngầm
         payloads.forEach(p => enqueueSync(p, snapshotBefore));
         return;
       }
 
-      // 2. Xử lý Buff Dụng cụ (90/set) cho 1 kho
       const row = Number(document.getElementById('buffToolFarmSelect').value);
       const target = appData.farms.find(x => x.row === row);
       if (!target) return;
