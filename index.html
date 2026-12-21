@@ -122,11 +122,11 @@
             🎁 Buff
           </button>
           <button id="mToggleTagBtn" onclick="toggleTags()" title="Ẩn/Hiện Tag"
-            class="px-2 py-1.5 text-xs font-bold rounded-xl bg-emerald-700/90 border border-emerald-500/60 active:bg-emerald-600">
+            class="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-emerald-700/90 border border-emerald-500/60 active:bg-emerald-600">
             👁️
           </button>
           <button onclick="fetchData()" title="Làm mới"
-            class="px-2 py-1.5 text-xs font-bold rounded-xl bg-white text-emerald-900 shadow-sm active:bg-emerald-50">
+            class="px-2.5 py-1.5 text-xs font-bold rounded-xl bg-white text-emerald-900 shadow-sm active:bg-emerald-50">
             🔄
           </button>
         </div>
@@ -183,10 +183,9 @@
 
   <!-- Modal Đổi BEM Cân Bằng & Đề Xuất Farm -->
   <div id="tradeModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-xl shadow-2xl border-t-2 sm:border border-slate-200 overflow-hidden flex flex-col max-h-[94vh]">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-xl shadow-2xl border-t-2 sm:border border-slate-200 overflow-hidden flex flex-col max-h-[94dvh]">
       <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto sm:hidden mt-3 shrink-0"></div>
 
-      <!-- Header -->
       <div class="flex items-center justify-between border-b-2 border-slate-100 px-5 sm:px-6 py-3.5 shrink-0">
         <div>
           <h2 class="font-extrabold text-lg text-indigo-950">⇄ Đổi BEM cân bằng kho</h2>
@@ -195,13 +194,9 @@
         <button onclick="closeTradeModal()" class="text-slate-500 hover:text-slate-900 text-2xl font-bold leading-none px-1">&times;</button>
       </div>
 
-      <!-- Nội dung cuộn -->
-      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
-
-        <!-- 1. Gợi ý cân bằng tự động -->
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto overscroll-contain flex-1">
         <div id="tradeAutoSuggestBox" class="bg-indigo-50/80 border-2 border-indigo-200 rounded-2xl p-3 space-y-2"></div>
 
-        <!-- 2. Chọn cặp đổi & số lượng -->
         <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-slate-700 uppercase">Thiết lập lượt đổi</span>
@@ -209,7 +204,6 @@
           </div>
 
           <div class="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-            <!-- Đưa ra -->
             <div class="space-y-1.5">
               <label class="block text-[11px] font-extrabold text-rose-700 uppercase">Đưa ra (Trừ)</label>
               <select id="tradeFromItem" onchange="onTradePairChange('from')"
@@ -222,13 +216,11 @@
                 class="w-full h-10 text-center text-lg font-extrabold text-rose-700 bg-white border-2 border-rose-300 rounded-xl focus:outline-none focus:border-rose-500" />
             </div>
 
-            <!-- Nút đảo chiều -->
             <button type="button" onclick="swapTradeItems()" title="Đảo chiều đổi"
               class="mb-1 w-9 h-9 rounded-full bg-white border-2 border-slate-300 text-slate-700 font-extrabold hover:bg-indigo-50 hover:border-indigo-400 hover:text-indigo-700 flex items-center justify-center transition">
               ⇄
             </button>
 
-            <!-- Nhận về -->
             <div class="space-y-1.5">
               <label class="block text-[11px] font-extrabold text-emerald-700 uppercase">Nhận về (Cộng)</label>
               <select id="tradeToItem" onchange="onTradePairChange('to')"
@@ -242,11 +234,9 @@
             </div>
           </div>
 
-          <!-- Nút chọn nhanh mức đổi chuẩn -->
           <div id="tradeQuickPresets" class="flex flex-wrap items-center gap-1.5 pt-0.5"></div>
         </div>
 
-        <!-- 3. Đề xuất Farm nên đổi + Chọn Farm thực hiện -->
         <div class="bg-white border-2 border-slate-200 rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-slate-800 uppercase">💡 Đề xuất Farm thực hiện</span>
@@ -257,10 +247,8 @@
             </label>
           </div>
 
-          <!-- Danh sách đề xuất farm bấm chọn nhanh -->
           <div id="tradeFarmRecs" class="space-y-1.5"></div>
 
-          <!-- Chọn thủ công Farm xuất / Farm nhận -->
           <div id="tradeFarmSelectors" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-slate-100">
             <div>
               <label for="tradeGiveFarmSelect" id="tradeGiveFarmLabel" class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">Farm đổi</label>
@@ -277,131 +265,131 @@
           </div>
         </div>
 
-        <!-- 4. Xem trước biến động kho & tỉ lệ % toàn hệ thống -->
         <div id="tradePreviewBox" class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3.5 space-y-2.5"></div>
-
       </div>
 
-      <!-- Footer -->
       <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 border-t-2 border-slate-100 px-5 sm:px-6 py-3.5 bg-slate-50 shrink-0">
-        <button type="button" onclick="closeTradeModal()" class="px-4 py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
+        <button type="button" onclick="closeTradeModal()" class="h-11 px-4 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100 whitespace-nowrap">Hủy</button>
         <button id="tradeSubmitBtn" type="button" onclick="submitTrade()"
-          class="px-5 py-2.5 text-sm font-extrabold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
-          ✅ Xác nhận Đổi BEM
+          class="h-11 px-5 text-sm font-extrabold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm whitespace-nowrap transition">
+          ✅ Xác nhận Đổi
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Buff Nguyên Liệu (Cố định kích thước giống nhau tuyệt đối ở cả 2 tab) -->
+  <!-- Modal Buff Nguyên Liệu (Khóa cứng kích thước trên cả PC & Điện thoại, không nhảy khung) -->
   <div id="buffModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg shadow-2xl border-t-2 sm:border border-slate-200 overflow-hidden flex flex-col">
       <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto sm:hidden mt-3 shrink-0"></div>
 
-      <div class="flex items-center justify-between border-b-2 border-slate-100 px-5 sm:px-6 py-3.5 shrink-0">
-        <h2 class="font-extrabold text-lg text-slate-900">🎁 Buff nguyên liệu vào kho</h2>
+      <div class="flex items-center justify-between border-b-2 border-slate-100 px-4 sm:px-6 py-3 shrink-0">
+        <h2 class="font-extrabold text-base sm:text-lg text-slate-900 truncate">🎁 Buff nguyên liệu vào kho</h2>
         <button onclick="closeBuffModal()" class="text-slate-500 hover:text-slate-900 text-2xl font-bold leading-none px-1">&times;</button>
       </div>
 
-      <div class="px-5 sm:px-6 pt-3.5 pb-2 shrink-0">
+      <div class="px-4 sm:px-6 pt-3 pb-2 shrink-0">
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
           <button type="button" id="buffTabBem" onclick="setBuffType('bem')"
-            class="py-2 text-xs sm:text-sm font-extrabold rounded-lg transition">
+            class="h-9 text-xs sm:text-sm font-extrabold rounded-lg whitespace-nowrap transition">
             📦 Đồ nâng kho (BEM)
           </button>
           <button type="button" id="buffTabTool" onclick="setBuffType('tool')"
-            class="py-2 text-xs sm:text-sm font-extrabold rounded-lg transition">
+            class="h-9 text-xs sm:text-sm font-extrabold rounded-lg whitespace-nowrap transition">
             🪓 Dụng cụ (90/set)
           </button>
         </div>
       </div>
 
-      <div class="px-5 sm:px-6 py-2 h-[min(440px,62vh)] flex flex-col overflow-hidden">
+      <!-- Khóa cứng chiều cao nội dung bằng dvh + px cố định -->
+      <div class="px-4 sm:px-6 py-2 h-[430px] max-h-[62dvh] flex flex-col overflow-hidden">
 
-        <!-- TAB 1: BUFF BEM -->
-        <div id="buffBemPanel" class="flex-1 flex flex-col gap-3 min-h-0">
-          <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-3 shrink-0 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold text-amber-950 uppercase">Mức buff / 1 kho</span>
-                <span id="buffBemSumBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">89 / 89</span>
+        <!-- TAB 1: BUFF BEM (CẬP NHẬT IN-PLACE, KHÔNG GIẬT CUỘN, KHÔNG RỚT DÒNG) -->
+        <div id="buffBemPanel" class="flex-1 flex flex-col gap-2.5 min-h-0">
+          <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-2.5 sm:p-3 shrink-0 space-y-2">
+            <div class="flex items-center justify-between gap-1.5 h-7">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[11px] sm:text-xs font-extrabold text-amber-950 uppercase whitespace-nowrap">Mức/kho</span>
+                <span id="buffBemSumBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 whitespace-nowrap">89/89</span>
               </div>
               <button type="button" onclick="resetBuffBemDefault()"
-                class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100">
-                Mặc định 30·29·30
+                class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 whitespace-nowrap shrink-0">
+                30·29·30
               </button>
             </div>
 
             <div class="grid grid-cols-3 gap-2 text-center">
               <div>
-                <label class="block text-xs font-bold text-amber-900 mb-1">Bu lông</label>
+                <label class="block text-[11px] font-bold text-amber-900 mb-0.5">Bu lông</label>
                 <input type="number" inputmode="numeric" min="0" max="89" id="buffBuLong" value="30" oninput="updateBuffBemUI()"
-                  class="w-full h-10 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500" />
+                  class="w-full h-9 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-amber-900 mb-1">Gỗ 1</label>
+                <label class="block text-[11px] font-bold text-amber-900 mb-0.5">Gỗ 1</label>
                 <input type="number" inputmode="numeric" min="0" max="89" id="buffGo1" value="29" oninput="updateBuffBemUI()"
-                  class="w-full h-10 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500" />
+                  class="w-full h-9 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-amber-900 mb-1">Băng dính</label>
+                <label class="block text-[11px] font-bold text-amber-900 mb-0.5">Băng dính</label>
                 <input type="number" inputmode="numeric" min="0" max="89" id="buffBangDinh" value="30" oninput="updateBuffBemUI()"
-                  class="w-full h-10 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500" />
+                  class="w-full h-9 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500" />
               </div>
             </div>
           </div>
 
+          <!-- Danh sách tick chọn nhiều trang trại -->
           <div class="flex-1 flex flex-col min-h-0">
-            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2 shrink-0">
-              <span id="buffBemSelectedCount" class="text-xs font-extrabold text-slate-700 uppercase">Chọn trang trại (0)</span>
-              <div class="flex items-center gap-1.5">
+            <div class="flex items-center justify-between gap-1.5 h-7 mb-1.5 shrink-0">
+              <span id="buffBemSelectedCount" class="text-[11px] sm:text-xs font-extrabold text-slate-700 uppercase whitespace-nowrap">Đã chọn: 0/10</span>
+              <div class="flex items-center gap-1 shrink-0">
                 <button type="button" onclick="selectBuffFarms('enough')"
-                  class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100">
+                  class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 active:bg-emerald-100 whitespace-nowrap">
                   Đủ chỗ
                 </button>
                 <button type="button" onclick="selectBuffFarms('all')"
-                  class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 hover:bg-slate-200">
+                  class="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 active:bg-slate-200 whitespace-nowrap">
                   Tất cả
                 </button>
                 <button type="button" onclick="selectBuffFarms('none')"
-                  class="text-[11px] font-bold px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">
-                  Bỏ chọn
+                  class="text-[11px] font-bold px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 active:bg-slate-100 whitespace-nowrap">
+                  Bỏ
                 </button>
               </div>
             </div>
 
-            <div id="buffBemFarmGrid" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2 pr-0.5 content-start"></div>
+            <div id="buffBemFarmGrid" class="flex-1 overflow-y-auto overscroll-contain grid grid-cols-2 gap-2 pr-0.5 content-start"></div>
           </div>
 
-          <div id="buffBemSummaryBar" class="shrink-0 px-3 py-2 rounded-xl border-2 text-xs font-extrabold flex items-center justify-between"></div>
+          <!-- Dải tóm tắt cố định chiều cao h-10, không bao giờ rớt 2 dòng -->
+          <div id="buffBemSummaryBar" class="shrink-0 h-10 px-3 rounded-xl border-2 text-xs font-extrabold flex items-center justify-between gap-2 whitespace-nowrap overflow-hidden"></div>
         </div>
 
         <!-- TAB 2: BUFF DỤNG CỤ -->
-        <div id="buffToolPanel" class="hidden flex-1 flex flex-col gap-3 min-h-0">
+        <div id="buffToolPanel" class="hidden flex-1 flex flex-col gap-2.5 min-h-0">
           <div class="shrink-0">
-            <label for="buffToolFarmSelect" class="block text-xs font-extrabold text-slate-600 uppercase mb-1.5">Chọn kho nhận</label>
+            <label for="buffToolFarmSelect" class="block text-[11px] sm:text-xs font-extrabold text-slate-600 uppercase mb-1">Chọn kho nhận</label>
             <select id="buffToolFarmSelect" onchange="updateBuffToolUI()"
-              class="w-full text-sm font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-sky-600">
+              class="w-full h-10 text-xs sm:text-sm font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-300 rounded-xl px-3 focus:outline-none focus:border-sky-600">
             </select>
           </div>
 
-          <div class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-3.5 shrink-0 space-y-3">
+          <div class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-3 shrink-0 space-y-2.5">
             <div>
               <div class="text-xs font-extrabold text-sky-950 mb-1.5">Chọn loại dụng cụ:</div>
               <div class="grid grid-cols-3 gap-2">
                 <button type="button" id="buffToolBtn_riu" onclick="setBuffToolKind('riu')"
-                  class="py-2.5 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 transition">
+                  class="h-10 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 transition">
                   <span>🪓</span><span>Rìu</span>
                 </button>
                 <button type="button" id="buffToolBtn_cua" onclick="setBuffToolKind('cua')"
-                  class="py-2.5 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 transition">
+                  class="h-10 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 transition">
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 17l13-13 4 4-13 13H3v-4z"/><path d="M13 7l4 4"/><path d="M7 17l1-1m2-2l1-1m2-2l1-1"/>
                   </svg>
                   <span>Cưa</span>
                 </button>
                 <button type="button" id="buffToolBtn_xeng" onclick="setBuffToolKind('xeng')"
-                  class="py-2.5 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 transition">
+                  class="h-10 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 transition">
                   <span>⛏️</span><span>Xẻng</span>
                 </button>
               </div>
@@ -409,7 +397,7 @@
 
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-extrabold text-sky-950">Số lượng set (1 set = 90 cái)</span>
+                <span class="text-xs font-extrabold text-sky-950">Số set (1 set = 90)</span>
                 <span id="buffToolTotalLabel" class="text-sm font-extrabold text-sky-700">+90 Rìu</span>
               </div>
               <div class="flex items-center gap-2">
@@ -421,24 +409,25 @@
                   class="w-10 h-10 rounded-xl bg-white border-2 border-sky-300 text-lg font-extrabold text-slate-800 hover:bg-sky-100">+</button>
               </div>
               <div class="grid grid-cols-4 gap-1.5 mt-2">
-                <button type="button" onclick="setBuffToolSets(1)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">1 set</button>
-                <button type="button" onclick="setBuffToolSets(2)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">2 set</button>
-                <button type="button" onclick="setBuffToolSets(3)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">3 set</button>
-                <button type="button" onclick="setBuffToolSets(5)" class="py-1.5 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">5 set</button>
+                <button type="button" onclick="setBuffToolSets(1)" class="h-8 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">1 set</button>
+                <button type="button" onclick="setBuffToolSets(2)" class="h-8 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">2 set</button>
+                <button type="button" onclick="setBuffToolSets(3)" class="h-8 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">3 set</button>
+                <button type="button" onclick="setBuffToolSets(5)" class="h-8 text-xs font-extrabold rounded-lg bg-white border border-sky-300 text-sky-900 hover:bg-sky-100">5 set</button>
               </div>
             </div>
           </div>
 
-          <div id="buffToolPreviewBox" class="flex-1 rounded-2xl border-2 border-slate-200 bg-slate-50 p-3.5 flex flex-col justify-center gap-2.5"></div>
+          <div id="buffToolPreviewBox" class="flex-1 rounded-2xl border-2 border-slate-200 bg-slate-50 p-3 flex flex-col justify-center gap-2 overflow-hidden"></div>
         </div>
 
       </div>
 
-      <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 border-t-2 border-slate-100 px-5 sm:px-6 py-3.5 bg-slate-50 shrink-0">
-        <button type="button" onclick="closeBuffModal()" class="px-4 py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
+      <!-- Footer cố định chiều cao h-11 cho cả 2 nút -->
+      <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 border-t-2 border-slate-100 px-4 sm:px-6 py-3 bg-slate-50 shrink-0">
+        <button type="button" onclick="closeBuffModal()" class="h-11 px-4 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100 whitespace-nowrap">Hủy</button>
         <button id="buffSubmitBtn" type="button" onclick="submitBuff()"
-          class="px-5 py-2.5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition">
-          ✅ Cộng vào kho
+          class="h-11 px-5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm whitespace-nowrap transition">
+          ✅ Cộng (0 kho)
         </button>
       </div>
     </div>
@@ -446,7 +435,7 @@
 
   <!-- Modal Sửa Nhanh -->
   <div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t-2 sm:border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t-2 sm:border border-slate-200 space-y-4 max-h-[92dvh] overflow-y-auto">
       <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto sm:hidden -mt-1 mb-1"></div>
       <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3">
         <h2 id="modalTitle" class="font-extrabold text-lg text-slate-900">Cập nhật Farm</h2>
@@ -487,8 +476,8 @@
           </div>
         </div>
         <div class="grid grid-cols-2 sm:flex sm:justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closeModal()" class="px-4 py-3 sm:py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 text-slate-700 hover:bg-slate-100">Hủy</button>
-          <button type="submit" class="px-5 py-3 sm:py-2.5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800">Lưu ngay</button>
+          <button type="button" onclick="closeModal()" class="h-11 px-4 text-sm font-bold rounded-xl border-2 border-slate-300 text-slate-700 hover:bg-slate-100">Hủy</button>
+          <button type="submit" class="h-11 px-5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800">Lưu ngay</button>
         </div>
       </form>
     </div>
@@ -532,9 +521,9 @@
       </div>
 
       <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 border-t-2 border-slate-100 px-5 sm:px-6 py-4 bg-slate-50">
-        <button type="button" onclick="closeUpgradeModal()" class="px-4 py-3 sm:py-2.5 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
+        <button type="button" onclick="closeUpgradeModal()" class="h-11 px-4 text-sm font-bold rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100">Hủy</button>
         <button type="button" onclick="submitUpgrade()"
-          class="px-5 py-3 sm:py-2.5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm">
+          class="h-11 px-5 text-sm font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm">
           ✅ Xác nhận Nâng
         </button>
       </div>
@@ -553,9 +542,8 @@
     const uiState = { sortBy: 'id', keyword: '' };
 
     const BEM_LABEL = { buLong: 'Bu lông', go1: 'Gỗ 1', bangDinh: 'Băng dính' };
-    const BEM_WEIGHT = { buLong: 60, go1: 89, bangDinh: 89 }; // 89 BL = 60 G1 = 60 BD
+    const BEM_WEIGHT = { buLong: 60, go1: 89, bangDinh: 89 };
 
-    // Trạng thái modal Buff nguyên liệu
     const buffState = {
       type: 'bem',
       selectedRows: new Set(),
@@ -1303,7 +1291,6 @@
       return { giveBase: 1, recvBase: 1, label: '1 : 1' };
     }
 
-    // Tự tính phương án đổi để cân bằng 3 loại BEM về ~33,3%
     function calcBemBalancePlan() {
       const s = appData.summary;
       const curr = { buLong: s.totalBuLong, go1: s.totalGo1, bangDinh: s.totalBangDinh };
@@ -1350,14 +1337,12 @@
       return { target, steps };
     }
 
-    // Đề xuất Farm nên dùng để đổi (xếp hạng thông minh)
     function getRecommendedTradeFarms(fromKey, toKey, giveQty, recvQty) {
       if (!appData || !appData.farms.length) return { singleList: [], bestPair: null };
 
       const farms = [...appData.farms];
       const netDelta = recvQty - giveQty;
 
-      // 1. Chấm điểm đổi trực tiếp trên cùng 1 farm
       const singleList = farms.map(f => {
         const have = f[fromKey] || 0;
         const hasCap = f.sucChua !== null && f.sucChua > 0;
@@ -1365,7 +1350,6 @@
         const fits = !hasCap || afterRem >= 0;
         const hasEnough = have >= giveQty && giveQty > 0;
 
-        // Kiểm tra xem đổi xong có mở khóa nâng kho không
         let unlocksUpgrade = false;
         if (hasCap && hasEnough) {
           const cost = calcUpgradeInfo(f.sucChua).cost;
@@ -1381,17 +1365,13 @@
         if (hasEnough) score += 10000;
         if (fits) score += 2000;
         if (unlocksUpgrade) score += 1500;
-        // Ưu tiên farm có nhiều món đang dư
         score += Math.min(have, 500) * 5;
-        // Nếu đổi giúp giải phóng kho (89->60), ưu tiên farm đang chật
         if (hasCap && netDelta < 0 && (f.conLai ?? 999) < 120) score += 400;
-        // Nếu đổi làm tăng kho (60->89), ưu tiên farm trống nhiều
         if (hasCap && netDelta > 0) score += Math.min(f.conLai ?? 0, 400);
 
         return { farm: f, have, hasEnough, hasCap, afterRem, fits, unlocksUpgrade, score };
       }).sort((a, b) => b.score - a.score);
 
-      // 2. Tính cặp 2 farm tối ưu (Xuất từ farm dư nhất -> Nhận vào farm trống/cần nhất)
       const giveBest = [...farms].sort((a, b) => (b[fromKey] || 0) - (a[fromKey] || 0))[0];
       const recvBest = [...farms]
         .filter(f => f.row !== giveBest.row)
@@ -1428,7 +1408,6 @@
       const plan = calcBemBalancePlan();
       renderTradeAutoSuggest(plan);
 
-      // Tự động điền lượt đề xuất đầu tiên (hoặc mặc định Bu lông -> Gỗ 1)
       if (plan.steps.length > 0) {
         applyTradeSuggestion(plan.steps[0].from, plan.steps[0].to, plan.steps[0].giveQty, plan.steps[0].recvQty, true);
       } else {
@@ -1500,7 +1479,6 @@
         else fromEl.value = others[0];
       }
       const ratio = getTradeRatio(fromEl.value, toEl.value);
-      // Nếu tỉ lệ 89:60 hoặc 60:89 thì tự điền luôn 1 lượt chuẩn; nếu 1:1 thì giữ số đang nhập
       if (ratio.giveBase !== 1) {
         document.getElementById('tradeGiveQty').value = ratio.giveBase;
         document.getElementById('tradeRecvQty').value = ratio.recvBase;
@@ -1598,7 +1576,6 @@
 
       document.getElementById('tradeRatioBadge').textContent = `Tỉ lệ chuẩn ${ratio.label}`;
 
-      // Nút chọn nhanh preset theo cặp đổi
       const presetsEl = document.getElementById('tradeQuickPresets');
       if (ratio.label === '89 : 60') {
         presetsEl.innerHTML = `
@@ -1623,7 +1600,6 @@
         `;
       }
 
-      // Đổ danh sách farm vào 2 ô select (giữ nguyên giá trị đang chọn nếu không autoPick)
       const giveSel = document.getElementById('tradeGiveFarmSelect');
       const recvSel = document.getElementById('tradeRecvFarmSelect');
       const prevGive = giveSel.value;
@@ -1640,11 +1616,9 @@
         return `<option value="${f.row}">Farm #${f.id} — Có ${f[toKey]} ${BEM_LABEL[toKey]} (${capTxt})</option>`;
       }).join('');
 
-      // Tính đề xuất farm tối ưu
       const recs = getRecommendedTradeFarms(fromKey, toKey, giveQty, recvQty);
       const topSingles = recs.singleList.filter(x => x.have > 0).slice(0, 3);
 
-      // Render khối đề xuất Farm
       let recsHtml = '';
       if (topSingles.length === 0) {
         recsHtml = `<div class="text-xs font-bold text-rose-600">Không có trang trại nào đang giữ ${BEM_LABEL[fromKey]}.</div>`;
@@ -1686,7 +1660,6 @@
           `;
         }).join('');
 
-        // Nếu farm tốt nhất bị tràn chỗ khi nhận, gợi ý thêm cặp 2 farm (Xuất A -> Nhận B)
         if (topSingles[0] && !topSingles[0].fits && recs.bestPair) {
           const bp = recs.bestPair;
           recsHtml += `
@@ -1703,7 +1676,6 @@
       }
       document.getElementById('tradeFarmRecs').innerHTML = recsHtml;
 
-      // Tự chọn farm đề xuất tốt nhất nếu autoPickFarm = true
       if (autoPickFarm && topSingles.length > 0) {
         if (!topSingles[0].fits && recs.bestPair) {
           document.getElementById('tradeSameFarmCheck').checked = false;
@@ -1739,19 +1711,13 @@
       const recvFarm = appData.farms.find(x => x.row === recvRow);
       if (!giveFarm || !recvFarm) return;
 
-      // Tính tỉ lệ % BEM toàn hệ thống sau khi đổi
       const s = appData.summary;
-      const afterTotals = {
-        buLong: s.totalBuLong,
-        go1: s.totalGo1,
-        bangDinh: s.totalBangDinh
-      };
+      const afterTotals = { buLong: s.totalBuLong, go1: s.totalGo1, bangDinh: s.totalBangDinh };
       afterTotals[fromKey] = Math.max(0, afterTotals[fromKey] - giveQty);
       afterTotals[toKey] += recvQty;
       const newSum = afterTotals.buLong + afterTotals.go1 + afterTotals.bangDinh;
       const pctStr = (v) => newSum > 0 ? ((v / newSum) * 100).toFixed(1).replace('.', ',') + '%' : '0%';
 
-      // Kiểm tra điều kiện hợp lệ
       const notEnough = giveQty > (giveFarm[fromKey] || 0);
       const invalidQty = giveQty <= 0 || recvQty <= 0 || fromKey === toKey;
       const overDaily89 = recvQty > 89;
@@ -1774,7 +1740,7 @@
           <div class="flex items-center justify-between text-xs font-extrabold px-3 py-2 rounded-xl bg-white border border-slate-200">
             <span class="text-slate-800">Farm #${giveFarm.id}</span>
             <div class="text-right">
-              <span class="${notEnough ? 'text-rose-600' : 'text-rose-700'}">${BEM_LABEL[fromKey]}: ${giveFarm[fromKey]} ➔ ${giveFarm[fromKey] - giveQty}</span>
+              <span class="text-rose-700">${BEM_LABEL[fromKey]}: ${giveFarm[fromKey]} ➔ ${giveFarm[fromKey] - giveQty}</span>
               <span class="mx-1.5 text-slate-300">|</span>
               <span class="text-emerald-700">${BEM_LABEL[toKey]}: ${giveFarm[toKey]} ➔ ${giveFarm[toKey] + recvQty}</span>
             </div>
@@ -1826,8 +1792,8 @@
       const disabled = notEnough || invalidQty;
       submitBtn.disabled = disabled;
       submitBtn.className = disabled
-        ? 'px-5 py-2.5 text-sm font-extrabold rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed transition'
-        : 'px-5 py-2.5 text-sm font-extrabold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition';
+        ? 'h-11 px-5 text-sm font-extrabold rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed whitespace-nowrap transition'
+        : 'h-11 px-5 text-sm font-extrabold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm whitespace-nowrap transition';
     }
 
     function submitTrade() {
@@ -1851,7 +1817,6 @@
 
       const snapshotBefore = JSON.parse(JSON.stringify(appData));
 
-      // Cập nhật tức thì (0ms)
       giveFarm[fromKey] -= giveQty;
       recvFarm[toKey] += recvQty;
 
@@ -1864,7 +1829,6 @@
         : `(xuất #${giveFarm.id} ➔ nhận #${recvFarm.id})`;
       showToast(`⇄ Đã đổi ${giveQty} ${BEM_LABEL[fromKey]} ➔ ${recvQty} ${BEM_LABEL[toKey]} ${farmText}`);
 
-      // Đồng bộ ngầm lên Google Sheet
       const toPayload = (f) => ({
         action: 'updateFarm',
         row: f.row,
@@ -1884,8 +1848,23 @@
     }
 
     // =====================================================================
-    // TÍNH NĂNG BUFF NGUYÊN LIỆU (CỐ ĐỊNH KÍCH THƯỚC 2 TAB)
+    // TÍNH NĂNG BUFF NGUYÊN LIỆU (KHÓA CỨNG BỐ CỤC, KHÔNG GIẬT TRÊN MOBILE)
     // =====================================================================
+    function renderBuffBemFarmGridSkeleton() {
+      const farmsSorted = [...appData.farms].sort((a, b) => Number(a.id) - Number(b.id));
+      document.getElementById('buffBemFarmGrid').innerHTML = farmsSorted.map(f => `
+        <button type="button" id="buffFarmBtn_${f.row}" onclick="toggleBuffBemFarm(${f.row})"
+          class="h-[54px] text-left px-2.5 rounded-xl border-2 transition-colors flex items-center gap-2 bg-white border-slate-200 overflow-hidden">
+          <span id="buffFarmChk_${f.row}"
+            class="w-4 h-4 rounded flex items-center justify-center text-[11px] font-extrabold shrink-0 border bg-slate-50 border-slate-300 text-transparent">✓</span>
+          <div class="min-w-0 flex-1 leading-tight">
+            <div class="text-xs font-extrabold text-slate-900 truncate whitespace-nowrap">Farm #${f.id}</div>
+            <div id="buffFarmSub_${f.row}" class="mt-0.5 text-[11px] font-semibold text-slate-600 truncate whitespace-nowrap"></div>
+          </div>
+        </button>
+      `).join('');
+    }
+
     function openBuffModal() {
       if (!appData || !appData.farms.length) {
         showToast('⏳ Đang tải danh sách nông trại...');
@@ -1913,6 +1892,9 @@
       document.getElementById('buffBangDinh').value = 30;
       document.getElementById('buffToolSets').value = 1;
 
+      // Dựng khung danh sách farm 1 lần duy nhất khi mở modal -> khi bấm chọn sẽ không bao giờ giật thanh cuộn
+      renderBuffBemFarmGridSkeleton();
+
       setBuffToolKind(buffState.toolKind);
       setBuffType(buffState.type);
       document.getElementById('buffModal').classList.remove('hidden');
@@ -1930,14 +1912,14 @@
       const panelTool = document.getElementById('buffToolPanel');
 
       if (type === 'bem') {
-        btnBem.className = 'py-2 text-xs sm:text-sm font-extrabold rounded-lg bg-white text-amber-900 shadow-sm border border-amber-300 transition';
-        btnTool.className = 'py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+        btnBem.className = 'h-9 text-xs sm:text-sm font-extrabold rounded-lg bg-white text-amber-900 shadow-sm border border-amber-300 whitespace-nowrap transition';
+        btnTool.className = 'h-9 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition';
         panelBem.classList.remove('hidden');
         panelTool.classList.add('hidden');
         updateBuffBemUI();
       } else {
-        btnTool.className = 'py-2 text-xs sm:text-sm font-extrabold rounded-lg bg-white text-sky-900 shadow-sm border border-sky-300 transition';
-        btnBem.className = 'py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+        btnTool.className = 'h-9 text-xs sm:text-sm font-extrabold rounded-lg bg-white text-sky-900 shadow-sm border border-sky-300 whitespace-nowrap transition';
+        btnBem.className = 'h-9 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition';
         panelTool.classList.remove('hidden');
         panelBem.classList.add('hidden');
         updateBuffToolUI();
@@ -1987,79 +1969,77 @@
 
       const badge = document.getElementById('buffBemSumBadge');
       if (isOverLimit) {
-        badge.textContent = `${total} / 89 ⚠️ Vượt mức!`;
-        badge.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+        badge.textContent = `${total}/89 ⚠️`;
+        badge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 whitespace-nowrap';
       } else if (isZero) {
-        badge.textContent = `0 / 89`;
-        badge.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+        badge.textContent = `0/89`;
+        badge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 whitespace-nowrap';
       } else {
-        badge.textContent = `${total} / 89`;
-        badge.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        badge.textContent = `${total}/89`;
+        badge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 whitespace-nowrap';
       }
 
-      const farmsSorted = [...appData.farms].sort((a, b) => Number(a.id) - Number(b.id));
       document.getElementById('buffBemSelectedCount').textContent =
-        `Chọn trang trại (${buffState.selectedRows.size}/${farmsSorted.length})`;
+        `Đã chọn: ${buffState.selectedRows.size}/${appData.farms.length}`;
 
-      document.getElementById('buffBemFarmGrid').innerHTML = farmsSorted.map(f => {
+      // Cập nhật trực tiếp tại chỗ từng nút farm -> không xóa DOM, không nhảy cuộn
+      appData.farms.forEach(f => {
+        const btn = document.getElementById(`buffFarmBtn_${f.row}`);
+        const chk = document.getElementById(`buffFarmChk_${f.row}`);
+        const sub = document.getElementById(`buffFarmSub_${f.row}`);
+        if (!btn || !chk || !sub) return;
+
         const checked = buffState.selectedRows.has(f.row);
         const hasCap = f.sucChua !== null && f.sucChua > 0;
         const afterRem = hasCap ? (f.conLai ?? 0) - total : null;
         const willOverflow = hasCap && afterRem < 0;
 
-        let subLine = '';
-        if (!hasCap) {
-          subLine = `<span class="text-[11px] font-semibold text-slate-500">Không tính kho</span>`;
-        } else if (checked) {
-          subLine = willOverflow
-            ? `<span class="text-[11px] font-extrabold text-rose-600">${f.conLai} ➔ Vượt ${Math.abs(afterRem)}!</span>`
-            : `<span class="text-[11px] font-extrabold text-emerald-700">Trống: ${f.conLai} ➔ ${afterRem}</span>`;
-        } else {
-          subLine = `<span class="text-[11px] font-semibold ${willOverflow ? 'text-rose-500' : 'text-slate-600'}">Trống: ${f.conLai}/${f.sucChua}</span>`;
-        }
+        btn.className = `h-[54px] text-left px-2.5 rounded-xl border-2 transition-colors flex items-center gap-2 overflow-hidden ${
+          checked
+            ? (willOverflow ? 'bg-rose-50 border-rose-400' : 'bg-emerald-50 border-emerald-500 shadow-sm')
+            : 'bg-white border-slate-200 hover:border-slate-300'
+        }`;
 
-        return `
-          <button type="button" onclick="toggleBuffBemFarm(${f.row})"
-            class="text-left p-2.5 rounded-xl border-2 transition flex items-start gap-2 ${
-              checked
-                ? (willOverflow ? 'bg-rose-50 border-rose-400' : 'bg-emerald-50 border-emerald-500 shadow-sm')
-                : 'bg-white border-slate-200 hover:border-slate-300'
-            }">
-            <span class="mt-0.5 w-4 h-4 rounded flex items-center justify-center text-[11px] font-extrabold shrink-0 border ${
-              checked
-                ? 'bg-emerald-600 border-emerald-600 text-white'
-                : 'bg-slate-50 border-slate-300 text-transparent'
-            }">✓</span>
-            <div class="min-w-0 flex-1 leading-tight">
-              <div class="text-xs font-extrabold text-slate-900">Farm #${f.id}</div>
-              <div class="mt-0.5 truncate">${subLine}</div>
-            </div>
-          </button>
-        `;
-      }).join('');
+        chk.className = `w-4 h-4 rounded flex items-center justify-center text-[11px] font-extrabold shrink-0 border ${
+          checked
+            ? 'bg-emerald-600 border-emerald-600 text-white'
+            : 'bg-slate-50 border-slate-300 text-transparent'
+        }`;
+
+        if (!hasCap) {
+          sub.textContent = 'Không tính kho';
+          sub.className = 'mt-0.5 text-[11px] font-semibold text-slate-500 truncate whitespace-nowrap';
+        } else if (checked) {
+          sub.textContent = willOverflow ? `${f.conLai} ➔ Tràn ${Math.abs(afterRem)}!` : `Trống: ${f.conLai} ➔ ${afterRem}`;
+          sub.className = `mt-0.5 text-[11px] font-extrabold truncate whitespace-nowrap ${willOverflow ? 'text-rose-600' : 'text-emerald-700'}`;
+        } else {
+          sub.textContent = `Trống: ${f.conLai}/${f.sucChua}`;
+          sub.className = `mt-0.5 text-[11px] font-semibold truncate whitespace-nowrap ${willOverflow ? 'text-rose-500' : 'text-slate-600'}`;
+        }
+      });
 
       const count = buffState.selectedRows.size;
       const sumBar = document.getElementById('buffBemSummaryBar');
       const submitBtn = document.getElementById('buffSubmitBtn');
 
       if (isOverLimit) {
-        sumBar.className = 'shrink-0 px-3 py-2 rounded-xl border-2 bg-rose-50 border-rose-300 text-rose-800 text-xs font-extrabold flex items-center justify-between';
-        sumBar.innerHTML = `<span>⚠️ 1 kho tối đa 89 món/ngày</span><span>Đang nhập: ${total}</span>`;
+        sumBar.className = 'shrink-0 h-10 px-3 rounded-xl border-2 bg-rose-50 border-rose-300 text-rose-800 text-xs font-extrabold flex items-center justify-between gap-2 whitespace-nowrap overflow-hidden';
+        sumBar.innerHTML = `<span class="truncate">⚠️ Tối đa 89/kho</span><span class="shrink-0">Đang nhập: ${total}</span>`;
       } else if (count === 0) {
-        sumBar.className = 'shrink-0 px-3 py-2 rounded-xl border-2 bg-slate-100 border-slate-200 text-slate-600 text-xs font-extrabold flex items-center justify-between';
-        sumBar.innerHTML = `<span>Chưa chọn trang trại nào</span><span>+${bl} / +${g1} / +${bd} mỗi kho</span>`;
+        sumBar.className = 'shrink-0 h-10 px-3 rounded-xl border-2 bg-slate-100 border-slate-200 text-slate-600 text-xs font-extrabold flex items-center justify-between gap-2 whitespace-nowrap overflow-hidden';
+        sumBar.innerHTML = `<span class="truncate">Chưa chọn kho</span><span class="shrink-0">+${bl}/${g1}/${bd} mỗi kho</span>`;
       } else {
-        sumBar.className = 'shrink-0 px-3 py-2 rounded-xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 text-xs font-extrabold flex items-center justify-between';
-        sumBar.innerHTML = `<span>✅ Đã chọn ${count} trang trại</span><span>Tổng buff: +${(total * count).toLocaleString('vi-VN')} BEM</span>`;
+        sumBar.className = 'shrink-0 h-10 px-3 rounded-xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 text-xs font-extrabold flex items-center justify-between gap-2 whitespace-nowrap overflow-hidden';
+        sumBar.innerHTML = `<span class="truncate">✅ Đã chọn ${count} kho</span><span class="shrink-0">+${(total * count).toLocaleString('vi-VN')} BEM</span>`;
       }
 
       if (buffState.type === 'bem') {
         const disabled = count === 0 || isOverLimit || isZero;
         submitBtn.disabled = disabled;
-        submitBtn.textContent = count > 0 ? `✅ Cộng vào ${count} kho` : '✅ Chọn kho để cộng';
+        submitBtn.textContent = count > 0 ? `✅ Cộng ${count} kho` : '✅ Cộng (0 kho)';
         submitBtn.className = disabled
-          ? 'px-5 py-2.5 text-sm font-extrabold rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed transition'
-          : 'px-5 py-2.5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition';
+          ? 'h-11 px-5 text-sm font-extrabold rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed whitespace-nowrap transition'
+          : 'h-11 px-5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm whitespace-nowrap transition';
       }
     }
 
@@ -2068,9 +2048,9 @@
       ['riu', 'cua', 'xeng'].forEach(k => {
         const btn = document.getElementById(`buffToolBtn_${k}`);
         if (k === kind) {
-          btn.className = 'py-2.5 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 bg-sky-600 text-white border-sky-700 shadow-sm transition';
+          btn.className = 'h-10 text-sm font-extrabold rounded-xl border-2 flex items-center justify-center gap-1.5 bg-sky-600 text-white border-sky-700 shadow-sm transition';
         } else {
-          btn.className = 'py-2.5 text-sm font-bold rounded-xl border-2 flex items-center justify-center gap-1.5 bg-white text-slate-700 border-sky-200 hover:bg-sky-100 transition';
+          btn.className = 'h-10 text-sm font-bold rounded-xl border-2 flex items-center justify-center gap-1.5 bg-white text-slate-700 border-sky-200 hover:bg-sky-100 transition';
         }
       });
       if (buffState.type === 'tool') updateBuffToolUI();
@@ -2108,29 +2088,29 @@
           : afterRem < 50
             ? 'bg-amber-100 border-amber-300 text-amber-900'
             : 'bg-emerald-100 border-emerald-300 text-emerald-900';
-        const warnText = afterRem < 0 ? `⚠️ Vượt ${Math.abs(afterRem)} ô!` : `Còn trống: ${afterRem}`;
+        const warnText = afterRem < 0 ? `⚠️ Tràn ${Math.abs(afterRem)} ô!` : `Trống: ${afterRem}`;
         capHtml = `
-          <div class="px-3 py-2 rounded-xl border text-xs font-extrabold flex items-center justify-between ${tone}">
-            <span>Farm #${target.id} (Tổng cộng: +${addQty})</span>
-            <span>${target.conLai} ➔ ${warnText}</span>
+          <div class="h-10 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between gap-2 whitespace-nowrap overflow-hidden ${tone}">
+            <span class="truncate">Farm #${target.id} (+${addQty})</span>
+            <span class="shrink-0">${target.conLai} ➔ ${warnText}</span>
           </div>
         `;
       } else {
         capHtml = `
-          <div class="px-3 py-2 rounded-xl border bg-slate-100 border-slate-300 text-slate-700 text-xs font-extrabold flex items-center justify-between">
-            <span>Farm #${target.id} (Không tính sức chứa)</span>
-            <span>Tổng cộng: +${addQty}</span>
+          <div class="h-10 px-3 rounded-xl border bg-slate-100 border-slate-300 text-slate-700 text-xs font-extrabold flex items-center justify-between gap-2 whitespace-nowrap overflow-hidden">
+            <span class="truncate">Farm #${target.id} (K.tính kho)</span>
+            <span class="shrink-0">+${addQty}</span>
           </div>
         `;
       }
 
       document.getElementById('buffToolPreviewBox').innerHTML = `
         ${capHtml}
-        <div class="bg-white border-2 border-sky-200 rounded-xl p-3 flex items-center justify-between">
-          <div class="text-sm font-extrabold text-slate-800">${meta.label} (${sets} set × 90)</div>
-          <div class="text-right">
+        <div class="bg-white border-2 border-sky-200 rounded-xl px-3 h-12 flex items-center justify-between gap-2 whitespace-nowrap overflow-hidden">
+          <div class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${meta.label} (${sets} set × 90)</div>
+          <div class="text-right shrink-0">
             <span class="text-xs font-extrabold text-sky-700 mr-1.5">+${addQty}</span>
-            <span class="text-base font-extrabold text-slate-950">${currQty} ➔ ${currQty + addQty}</span>
+            <span class="text-sm sm:text-base font-extrabold text-slate-950">${currQty} ➔ ${currQty + addQty}</span>
           </div>
         </div>
       `;
@@ -2138,8 +2118,8 @@
       if (buffState.type === 'tool') {
         const submitBtn = document.getElementById('buffSubmitBtn');
         submitBtn.disabled = false;
-        submitBtn.textContent = `✅ Cộng vào Farm #${target.id}`;
-        submitBtn.className = 'px-5 py-2.5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition';
+        submitBtn.textContent = `✅ Cộng Farm #${target.id}`;
+        submitBtn.className = 'h-11 px-5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm whitespace-nowrap transition';
       }
     }
 
