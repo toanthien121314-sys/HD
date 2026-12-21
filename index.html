@@ -17,6 +17,7 @@
       border: 1.5px solid #cbd5e1;
       border-radius: 16px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
     }
   </style>
 </head>
@@ -195,7 +196,6 @@
     let appData = null;
     let showFullTags = false;
 
-    // Công thức chuẩn Hay Day cho Barn
     function calcUpgradeInfo(cap) {
       if (!cap || cap < 50) return { nextCap: (cap || 50) + 25, cost: 1 };
       if (cap < 1000) {
@@ -239,20 +239,36 @@
 
     function renderSummary() {
       const s = appData.summary;
-      const used = s.totalCapacity - s.totalRemaining;
-      const usedPct = s.totalCapacity > 0 ? Math.round((used / s.totalCapacity) * 100) : 0;
+
+      // Tự tính lại nếu ô gộp trên Sheet trả về 0
+      let totalCapacity = s.totalCapacity;
+      let totalBarn = s.totalBarn;
+      let totalToolsStorage = s.totalToolsStorage;
+      let totalRemaining = s.totalRemaining;
+
+      if (!totalCapacity) {
+        totalCapacity = appData.farms.reduce((acc, f) => acc + (f.sucChua || 0), 0);
+        totalBarn = appData.farms.reduce((acc, f) => acc + (f.barn || 0), 0);
+        totalToolsStorage = appData.farms.reduce((acc, f) => acc + (f.dungCuKho || 0), 0);
+        totalRemaining = appData.farms.reduce((acc, f) => acc + (f.conLai || 0), 0);
+      }
+
+      const used = totalCapacity - totalRemaining;
+      const usedPct = totalCapacity > 0 ? Math.round((used / totalCapacity) * 100) : 0;
 
       document.getElementById('summaryGrid').innerHTML = `
         <div class="card p-4">
           <div class="text-xs font-extrabold text-slate-600 uppercase tracking-wide">Tổng Sức Chứa</div>
-          <div class="mt-1.5 flex items-baseline justify-between">
-            <span class="text-3xl font-extrabold text-slate-900">${s.totalCapacity.toLocaleString('vi-VN')}</span>
-            <span class="text-sm font-extrabold text-emerald-700">Trống: ${s.totalRemaining.toLocaleString('vi-VN')}</span>
+          <div class="mt-1.5 flex items-baseline justify-between gap-2">
+            <span class="text-3xl font-extrabold text-slate-900">${totalCapacity.toLocaleString('vi-VN')}</span>
+            <span class="text-sm font-extrabold text-emerald-700">Trống: ${totalRemaining.toLocaleString('vi-VN')}</span>
           </div>
           <div class="w-full bg-slate-200 h-2.5 rounded-full mt-3 overflow-hidden">
             <div class="bg-emerald-600 h-2.5 rounded-full" style="width:${Math.min(usedPct, 100)}%"></div>
           </div>
-          <div class="text-xs font-semibold text-slate-700 mt-2">Đang dùng ${usedPct}% (Barn: ${s.totalBarn} · Dụng cụ: ${s.totalToolsStorage})</div>
+          <div class="text-xs font-semibold text-slate-700 mt-2">
+            Đang dùng ${usedPct}% (Barn: ${totalBarn.toLocaleString('vi-VN')} · Dụng cụ: ${totalToolsStorage.toLocaleString('vi-VN')})
+          </div>
         </div>
 
         <div class="card p-4">
@@ -343,6 +359,7 @@
     function renderFarms() {
       const sortBy = document.getElementById('sortSelect').value;
       const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+      const s = appData.summary;
 
       let list = [...appData.farms].filter(f =>
         String(f.id).toLowerCase().includes(keyword) ||
@@ -362,84 +379,123 @@
         const barColor = pct >= 85 ? 'bg-rose-600' : pct >= 65 ? 'bg-amber-500' : 'bg-emerald-600';
         const upg = hasCap ? calcUpgradeInfo(f.sucChua) : null;
 
+        // Kiểm tra điều kiện sáng nút Nâng cấp:
+        // 1. Chính farm này đủ BEM -> Nút SÁNG nổi bật
+        const canUpgradeSelf = hasCap &&
+          f.buLong >= upg.cost &&
+          f.go1 >= upg.cost &&
+          f.bangDinh >= upg.cost;
+
+        // 2. Tổng toàn bộ 10 farm đủ BEM -> Vẫn cho bấm để gom, nhưng nút KHÔNG SÁNG (xám nhạt)
+        const canUpgradePool = hasCap &&
+          s.totalBuLong >= upg.cost &&
+          s.totalGo1 >= upg.cost &&
+          s.totalBangDinh >= upg.cost;
+
+        let upgradeBtnHtml = '';
+        if (!hasCap) {
+          upgradeBtnHtml = `
+            <button disabled title="Farm này không tính sức chứa kho"
+              class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed whitespace-nowrap">
+              ⬆️ Nâng
+            </button>
+          `;
+        } else if (canUpgradeSelf) {
+          upgradeBtnHtml = `
+            <button onclick="openUpgradeModal(${f.row})" title="Đủ nguyên liệu tại kho! Bấm để nâng lên ${upg.nextCap}"
+              class="text-xs font-extrabold px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 border border-amber-500 hover:bg-amber-300 shadow-sm ring-2 ring-amber-300/60 whitespace-nowrap transition">
+              ⬆️ Nâng (${upg.cost})
+            </button>
+          `;
+        } else if (canUpgradePool) {
+          upgradeBtnHtml = `
+            <button onclick="openUpgradeModal(${f.row})" title="Chưa đủ tại kho này — bấm để gom BEM từ các farm khác"
+              class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 border border-slate-300 hover:bg-slate-200 hover:text-slate-700 whitespace-nowrap transition">
+              ⬆️ Nâng (${upg.cost})
+            </button>
+          `;
+        } else {
+          upgradeBtnHtml = `
+            <button disabled title="Tổng nguyên liệu BEM chưa đủ (${upg.cost} mỗi loại)"
+              class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed whitespace-nowrap">
+              ⬆️ Nâng (${upg.cost})
+            </button>
+          `;
+        }
+
         return `
-          <div class="card p-4.5 flex flex-col justify-between gap-3.5 hover:border-emerald-500 transition">
-            <!-- Top row -->
+          <div class="card p-4 flex flex-col justify-between gap-3.5 hover:border-emerald-500 transition">
+            <!-- Header Card -->
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2.5 py-1 text-sm font-extrabold rounded-lg bg-emerald-700 text-white">Farm #${f.id}</span>
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-1 text-xs font-extrabold rounded-lg bg-emerald-700 text-white shrink-0">Farm #${f.id}</span>
                 <button onclick="copyTag('${f.tag}')" title="Bấm để copy Tag"
-                  class="text-sm font-mono font-bold text-slate-700 hover:text-emerald-800">
+                  class="text-xs font-mono font-bold text-slate-700 hover:text-emerald-800 truncate">
                   ${maskTag(f.tag)} 📋
                 </button>
               </div>
-              <div class="flex items-center gap-1.5">
-                ${hasCap ? `
-                  <button onclick="openUpgradeModal(${f.row})" title="Nâng lên ${upg.nextCap} (cần ${upg.cost} mỗi loại)"
-                    class="text-xs font-extrabold px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-sm">
-                    ⬆️ Nâng (${upg.cost})
-                  </button>
-                ` : ''}
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${upgradeBtnHtml}
                 <button onclick="openModal(${f.row})"
-                  class="text-xs font-bold px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white hover:bg-slate-100 text-slate-800">
+                  class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 whitespace-nowrap">
                   ✏️ Sửa
                 </button>
               </div>
             </div>
 
             <!-- Thanh sức chứa -->
-            <div>
-              <div class="flex justify-between items-baseline text-sm mb-1.5">
+            <div class="pt-0.5">
+              <div class="flex justify-between items-baseline text-sm mb-1.5 gap-2">
                 <span class="font-semibold text-slate-700">Sức chứa: <b class="text-base font-extrabold text-slate-950">${hasCap ? f.sucChua : '—'}</b></span>
-                <span class="${hasCap && f.conLai < 100 ? 'text-rose-700 font-extrabold' : 'text-emerald-800 font-extrabold'}">
+                <span class="text-xs sm:text-sm ${hasCap && f.conLai < 100 ? 'text-rose-700 font-extrabold' : 'text-emerald-800 font-extrabold'}">
                   ${hasCap ? `Còn trống: ${f.conLai}` : 'Không tính kho'}
                 </span>
               </div>
               <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
-                <div class="${barColor} h-2.5 rounded-full" style="width:${hasCap ? Math.min(pct, 100) : 0}%"></div>
+                <div class="${barColor} h-2.5 rounded-full transition-all" style="width:${hasCap ? Math.min(pct, 100) : 0}%"></div>
               </div>
             </div>
 
             <!-- BEM -->
-            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-              <div class="flex justify-between text-sm font-extrabold text-amber-950 mb-2">
+            <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-3">
+              <div class="flex justify-between items-center text-xs font-extrabold text-amber-950 mb-2">
                 <span>Vật liệu BEM</span>
                 <span>Tổng: ${f.tongBem}</span>
               </div>
               <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="bg-white rounded-lg py-1.5 border border-amber-200">
-                  <div class="text-xs font-bold text-slate-600">Bu lông</div>
-                  <div class="text-lg font-extrabold text-slate-950">${f.buLong}</div>
+                <div class="bg-white rounded-lg py-1.5 px-1 border ${hasCap && f.buLong >= upg.cost ? 'border-emerald-400' : 'border-amber-200'}">
+                  <div class="text-[11px] font-bold text-slate-600">Bu lông</div>
+                  <div class="text-base font-extrabold text-slate-950">${f.buLong}</div>
                 </div>
-                <div class="bg-white rounded-lg py-1.5 border border-amber-200">
-                  <div class="text-xs font-bold text-slate-600">Gỗ 1</div>
-                  <div class="text-lg font-extrabold text-slate-950">${f.go1}</div>
+                <div class="bg-white rounded-lg py-1.5 px-1 border ${hasCap && f.go1 >= upg.cost ? 'border-emerald-400' : 'border-amber-200'}">
+                  <div class="text-[11px] font-bold text-slate-600">Gỗ 1</div>
+                  <div class="text-base font-extrabold text-slate-950">${f.go1}</div>
                 </div>
-                <div class="bg-white rounded-lg py-1.5 border border-amber-200">
-                  <div class="text-xs font-bold text-slate-600">Băng dính</div>
-                  <div class="text-lg font-extrabold text-slate-950">${f.bangDinh}</div>
+                <div class="bg-white rounded-lg py-1.5 px-1 border ${hasCap && f.bangDinh >= upg.cost ? 'border-emerald-400' : 'border-amber-200'}">
+                  <div class="text-[11px] font-bold text-slate-600">Băng dính</div>
+                  <div class="text-base font-extrabold text-slate-950">${f.bangDinh}</div>
                 </div>
               </div>
             </div>
 
             <!-- Dụng cụ -->
-            <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
-              <div class="flex justify-between text-sm font-extrabold text-sky-950 mb-2">
+            <div class="bg-sky-50/90 border border-sky-200 rounded-xl p-3">
+              <div class="flex justify-between items-center text-xs font-extrabold text-sky-950 mb-2">
                 <span>Dụng cụ</span>
                 <span>Tổng: ${f.tongDungCu}</span>
               </div>
               <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="bg-white rounded-lg py-1.5 border border-sky-200">
-                  <div class="text-xs font-bold text-slate-600">Rìu</div>
-                  <div class="text-lg font-extrabold text-slate-950">${f.riu}</div>
+                <div class="bg-white rounded-lg py-1.5 px-1 border border-sky-200">
+                  <div class="text-[11px] font-bold text-slate-600">Rìu</div>
+                  <div class="text-base font-extrabold text-slate-950">${f.riu}</div>
                 </div>
-                <div class="bg-white rounded-lg py-1.5 border border-sky-200">
-                  <div class="text-xs font-bold text-slate-600">Cưa</div>
-                  <div class="text-lg font-extrabold text-slate-950">${f.cua}</div>
+                <div class="bg-white rounded-lg py-1.5 px-1 border border-sky-200">
+                  <div class="text-[11px] font-bold text-slate-600">Cưa</div>
+                  <div class="text-base font-extrabold text-slate-950">${f.cua}</div>
                 </div>
-                <div class="bg-white rounded-lg py-1.5 border border-sky-200">
-                  <div class="text-xs font-bold text-slate-600">Xẻng</div>
-                  <div class="text-lg font-extrabold text-slate-950">${f.xeng}</div>
+                <div class="bg-white rounded-lg py-1.5 px-1 border border-sky-200">
+                  <div class="text-[11px] font-bold text-slate-600">Xẻng</div>
+                  <div class="text-base font-extrabold text-slate-950">${f.xeng}</div>
                 </div>
               </div>
             </div>
@@ -550,12 +606,10 @@
       document.getElementById('upgradeModal').classList.add('hidden');
     }
 
-    // Tự động phân bổ trừ: ưu tiên Farm được nâng, thiếu thì lấy từ farm cầm nhiều nhất
     function recalcAutoPlan() {
       const targetRow = Number(document.getElementById('upgTargetRow').value);
       const cost = Math.max(0, Number(document.getElementById('upgCost').value) || 0);
 
-      // Sắp xếp farm được nâng lên đầu, các farm khác theo số ID
       const ordered = [...appData.farms].sort((a, b) => {
         if (a.row === targetRow) return -1;
         if (b.row === targetRow) return 1;
@@ -567,14 +621,12 @@
 
       ['buLong', 'go1', 'bangDinh'].forEach(key => {
         let need = cost;
-        // 1. Lấy ở farm đích trước
         const target = appData.farms.find(x => x.row === targetRow);
         if (target && target[key] > 0) {
           const take = Math.min(target[key], need);
           plan[target.row][key] = take;
           need -= take;
         }
-        // 2. Nếu vẫn thiếu, lấy từ các farm còn lại theo thứ tự nhiều -> ít
         if (need > 0) {
           const others = appData.farms
             .filter(x => x.row !== targetRow && x[key] > 0)
