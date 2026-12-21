@@ -604,21 +604,24 @@
           </div>
         </div>
 
-        <!-- Thông số giới hạn & Đã mua -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
-          <div class="flex items-center justify-between sm:block">
-            <label class="text-xs font-extrabold text-slate-600 uppercase">Giới hạn / ngày</label>
+<!-- Thông số giới hạn & Đã mua (3 khung cân bằng tuyệt đối) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 flex flex-col justify-between text-center">
+            <label for="calcLimit" class="text-xs font-extrabold text-slate-600 uppercase">Giới hạn / ngày</label>
             <input type="number" min="0" id="calcLimit" value="${calcState.limit}" oninput="updateCalc89()"
-              class="w-24 sm:w-full sm:mt-1 text-center text-base font-extrabold text-slate-900 bg-white border-2 border-slate-300 rounded-lg py-1" />
+              class="w-full mt-2 h-10 text-center text-xl font-extrabold text-slate-900 bg-white border-2 border-slate-300 rounded-lg focus:outline-none focus:border-slate-500" />
           </div>
-          <div class="flex items-center justify-between sm:block">
-            <label class="text-xs font-extrabold text-rose-700 uppercase">Đã mua hôm nay</label>
+
+          <div class="bg-rose-50/70 border-2 border-rose-200 rounded-xl p-3 flex flex-col justify-between text-center">
+            <label for="calcBoughtToday" class="text-xs font-extrabold text-rose-700 uppercase">Đã mua hôm nay</label>
             <input type="number" min="0" id="calcBoughtToday" value="${calcState.boughtToday}" oninput="updateCalc89()"
-              class="w-24 sm:w-full sm:mt-1 text-center text-base font-extrabold text-rose-700 bg-white border-2 border-rose-300 rounded-lg py-1" />
+              class="w-full mt-2 h-10 text-center text-xl font-extrabold text-rose-700 bg-white border-2 border-rose-300 rounded-lg focus:outline-none focus:border-rose-500" />
           </div>
-          <div class="flex items-center justify-between sm:block bg-emerald-50 border-2 border-emerald-200 rounded-lg px-3 py-1.5 text-center">
+
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3 flex flex-col justify-between text-center">
             <div class="text-xs font-extrabold text-emerald-800 uppercase">Còn được mua</div>
-            <div id="calcRemainingLimit" class="text-xl font-extrabold text-emerald-700 sm:mt-0.5">89</div>
+            <div id="calcRemainingLimit"
+              class="w-full mt-2 h-10 flex items-center justify-center text-xl font-extrabold text-emerald-700 bg-white border-2 border-emerald-300 rounded-lg">89</div>
           </div>
         </div>
 
@@ -732,12 +735,12 @@
       calcState.limit = limit;
       calcState.boughtToday = boughtToday;
 
-      const remEl = document.getElementById('calcRemainingLimit');
+const remEl = document.getElementById('calcRemainingLimit');
       if (remEl) {
         remEl.textContent = maxCanBuy;
         remEl.className = maxCanBuy === 0
-          ? 'text-xl font-extrabold text-rose-600 sm:mt-0.5'
-          : 'text-xl font-extrabold text-emerald-700 sm:mt-0.5';
+          ? 'w-full mt-2 h-10 flex items-center justify-center text-xl font-extrabold text-rose-600 bg-white border-2 border-rose-300 rounded-lg'
+          : 'w-full mt-2 h-10 flex items-center justify-center text-xl font-extrabold text-emerald-700 bg-white border-2 border-emerald-300 rounded-lg';
       }
 
       let tongMua = 0;
