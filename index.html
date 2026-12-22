@@ -18,7 +18,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = { darkMode: 'class' };
-    // Áp dụng chế độ Sáng/Tối ngay trước khi vẽ trang để tránh chớp màn hình
     try {
       if (localStorage.getItem('hayday_theme_v1') === 'dark') {
         document.documentElement.classList.add('dark');
@@ -74,7 +73,7 @@
       #mobileView { display: none; }
     }
 
-    /* 2. Điện thoại cầm dọc (mặc định của #mobileView) */
+    /* 2. Điện thoại cầm dọc */
     #mTopHeader { display: block; }
     #mBottomNav { display: block; }
     #mPortTopArea { display: block; }
@@ -127,7 +126,6 @@
         align-items: start;
       }
 
-      /* Tối ưu các hộp thoại (Modal) nằm gọn 2 cột khi cầm ngang */
       .modal-wrap {
         align-items: center !important;
         padding: 6px 12px !important;
@@ -174,7 +172,7 @@
   <!-- ===================================================================== -->
   <div id="pcView">
     <header class="sticky top-0 z-20 bg-white dark:bg-slate-800 border-b-2 border-slate-300 dark:border-slate-700 shadow-xs">
-      <div class="max-w-[1480px] mx-auto px-5 h-15 py-2.5 flex items-center justify-between gap-4">
+      <div class="max-w-[1480px] mx-auto px-5 py-2.5 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-xs text-lg">
             🌾
@@ -211,10 +209,8 @@
     </header>
 
     <main class="max-w-[1480px] mx-auto px-5 mt-4 space-y-4">
-      <!-- Thanh KPI hợp nhất 4 cột rõ nét -->
       <section id="pcSummaryBar" class="app-card grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-700"></section>
 
-      <!-- Thanh lọc dạng pill + tìm kiếm -->
       <section class="flex flex-wrap items-center justify-between gap-3">
         <div id="pcSortPills" class="flex items-center gap-1.5 flex-wrap"></div>
         <div class="relative w-64">
@@ -223,10 +219,7 @@
         </div>
       </section>
 
-      <!-- Lưới nông trại dễ nhìn (4 cột trên laptop, 5 cột trên màn hình rộng) -->
       <section id="pcFarmGrid" class="grid grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-3.5"></section>
-
-      <!-- Bảng tính độc lập cho Acc chính -->
       <section id="pcCalcSection" class="app-card p-5"></section>
     </main>
   </div>
@@ -236,7 +229,7 @@
   <!-- ===================================================================== -->
   <div id="mobileView" class="min-h-screen">
 
-    <!-- A. Header cho ĐIỆN THOẠI CẦM DỌC -->
+    <!-- A. Header cho CẦM DỌC -->
     <header id="mTopHeader" class="sticky top-0 z-20 bg-emerald-800 text-white shadow-md">
       <div class="px-3 py-2 flex items-center justify-between gap-1.5">
         <div class="min-w-0 leading-tight">
@@ -269,9 +262,8 @@
       </div>
     </header>
 
-    <!-- B. Thanh điều hướng cạnh trái cho ĐIỆN THOẠI CẦM NGANG (60px) -->
+    <!-- B. Thanh điều hướng cạnh trái cho CẦM NGANG (60px) -->
     <aside id="mLeftRail" class="fixed top-0 left-0 bottom-0 z-30 w-[60px] bg-emerald-900 dark:bg-slate-950 text-white border-r border-emerald-800 dark:border-slate-800 flex-col items-center justify-between py-2 select-none shadow-lg">
-      <!-- 3 Tab chính -->
       <div class="flex flex-col items-center gap-1 w-full px-1">
         <button id="mRailFarms" onclick="switchMobileTab('farms')"
           class="relative w-full py-1.5 rounded-xl bg-white/15 text-white flex flex-col items-center justify-center gap-0.5 transition">
@@ -293,7 +285,6 @@
         </button>
       </div>
 
-      <!-- Các nút thao tác nhanh -->
       <div class="flex flex-col items-center gap-1.5 w-full px-1.5 border-t border-white/15 pt-2">
         <button onclick="openTradeModal()" title="Đổi BEM"
           class="w-full h-8 rounded-lg bg-indigo-500 text-white text-xs font-extrabold active:bg-indigo-600 flex items-center justify-center shadow-xs">
@@ -316,14 +307,12 @@
       </div>
     </aside>
 
-    <!-- C. Khu vực nội dung chính Mobile (Dọc & Ngang dùng chung) -->
+    <!-- C. Nội dung chính Mobile -->
     <div id="mobileMain">
-      <!-- Tab 1: Nông trại -->
       <div id="mTabFarms" class="px-2.5 pt-2 space-y-2">
-
         <!-- Cụm trên cho CẦM DỌC -->
         <div id="mPortTopArea" class="space-y-2">
-          <div id="mQuickStatsBar" class="app-card grid grid-cols-3 divide-x divide-slate-200 dark:divide-slate-700"></div>
+          <div id="mQuickStatsBar" class="app-card grid grid-cols-4 divide-x divide-slate-200 dark:divide-slate-700"></div>
 
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
@@ -340,7 +329,7 @@
           </div>
         </div>
 
-        <!-- Dải siêu gọn 1 dòng cho CẦM NGANG (chỉ cao ~34px) -->
+        <!-- Dải siêu gọn 1 dòng cho CẦM NGANG -->
         <div id="mLandTopStrip" class="sticky top-0 z-10 bg-slate-200/95 dark:bg-slate-900/95 backdrop-blur py-1 -mx-2.5 px-2.5 items-center justify-between gap-2 border-b border-slate-300 dark:border-slate-800">
           <div id="mLandQuickInfo" class="tnum text-[11px] font-extrabold text-slate-800 dark:text-slate-200 whitespace-nowrap truncate"></div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -350,28 +339,25 @@
               2 cột
             </button>
             <input id="mLandSearchInput" oninput="setSearch(this.value)" type="text" placeholder="🔍 Tìm..."
-              class="w-24 focus:w-36 transition-all h-7 px-2 text-[11px] font-bold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:border-emerald-600" />
+              class="w-20 focus:w-32 transition-all h-7 px-2 text-[11px] font-bold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:border-emerald-600" />
           </div>
         </div>
 
-        <!-- Danh sách thẻ Farm -->
         <div id="mFarmList"></div>
       </div>
 
-      <!-- Tab 2: Tổng quan -->
       <div id="mTabStats" class="hidden px-2.5 pt-2.5">
         <div id="mStatsContent"></div>
       </div>
 
-      <!-- Tab 3: Acc chính -->
       <div id="mTabCalc" class="hidden px-2.5 pt-2.5">
         <div id="mCalcContent"></div>
       </div>
     </div>
 
-    <!-- D. Bottom Nav cho ĐIỆN THOẠI CẦM DỌC -->
+    <!-- D. Bottom Nav cho CẦM DỌC -->
     <nav id="mBottomNav" class="fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-slate-800 border-t-2 border-slate-200 dark:border-slate-700 shadow-[0_-3px_10px_rgba(15,23,42,0.08)]">
-      <div class="grid grid-cols-3 h-15 py-1.5">
+      <div class="grid grid-cols-3 py-1.5">
         <button id="mNavFarms" onclick="switchMobileTab('farms')"
           class="flex flex-col items-center justify-center gap-0.5 text-emerald-700 dark:text-emerald-400 font-extrabold relative">
           <span class="text-lg leading-none">🌾</span>
@@ -395,7 +381,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. CÁC HỘP THOẠI DÙNG CHUNG (TỰ CHIA 2 CỘT KHI CẦM NGANG)             -->
+  <!-- 3. CÁC HỘP THOẠI DÙNG CHUNG                                           -->
   <!-- ===================================================================== -->
 
   <!-- Modal Đổi BEM -->
@@ -413,7 +399,6 @@
 
       <div class="p-3.5 sm:p-4 overflow-y-auto overscroll-contain flex-1">
         <div class="land-2col space-y-3">
-          <!-- Cột trái khi ngang -->
           <div class="space-y-3">
             <div id="tradeAutoSuggestBox" class="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-2xl p-3 space-y-2"></div>
 
@@ -458,7 +443,6 @@
             </div>
           </div>
 
-          <!-- Cột phải khi ngang -->
           <div class="space-y-3">
             <div class="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
@@ -502,13 +486,13 @@
     </div>
   </div>
 
-  <!-- Modal Buff Nguyên Liệu (Khóa cứng kích thước 2 tab + tự trải ngang khi cầm ngang) -->
+  <!-- Modal Buff Nguyên Liệu -->
   <div id="buffModal" class="modal-wrap fixed inset-0 z-50 hidden bg-slate-900/65 flex items-end sm:items-center justify-center sm:p-4">
     <div class="modal-box bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-2xl w-full max-w-lg shadow-2xl border-t-2 sm:border border-slate-300 dark:border-slate-700 overflow-hidden flex flex-col">
       <div class="modal-drag-bar w-10 h-1.5 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto sm:hidden mt-3 shrink-0"></div>
 
       <div class="modal-compact-pad flex items-center justify-between border-b border-slate-200 dark:border-slate-700 px-4 sm:px-5 py-2.5 shrink-0">
-        <h2 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white truncate">🎁 Buff nguyên liệu vào kho</h2>
+        <h2 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white truncate">🎁 Buff vào kho</h2>
         <div class="flex items-center gap-2">
           <div class="grid grid-cols-2 gap-1 p-0.5 bg-slate-100 dark:bg-slate-900 rounded-xl">
             <button type="button" id="buffTabBem" onclick="setBuffType('bem')"
@@ -524,12 +508,9 @@
         </div>
       </div>
 
-      <!-- Khóa cứng chiều cao nội dung -->
       <div class="buff-body-box px-4 sm:px-5 py-2.5 h-[430px] max-h-[64dvh] flex flex-col overflow-hidden">
-
         <!-- TAB 1: BUFF BEM -->
         <div id="buffBemPanel" class="buff-land-row flex-1 flex flex-col gap-2.5 min-h-0">
-          <!-- Bên trái khi ngang: Nhập mức BEM + Tóm tắt -->
           <div class="buff-land-left flex flex-col justify-between gap-2 shrink-0">
             <div class="bg-amber-50 dark:bg-amber-950/35 border-2 border-amber-300 dark:border-amber-700/70 rounded-2xl p-2.5 space-y-2">
               <div class="flex items-center justify-between gap-1.5 h-7">
@@ -565,7 +546,6 @@
             <div id="buffBemSummaryBar" class="shrink-0 h-10 px-3 rounded-xl border-2 text-xs font-extrabold flex items-center justify-between gap-2 whitespace-nowrap overflow-hidden"></div>
           </div>
 
-          <!-- Bên phải khi ngang: Danh sách tick chọn nhiều kho -->
           <div class="buff-land-right flex-1 flex flex-col min-h-0">
             <div class="flex items-center justify-between gap-1.5 h-7 mb-1.5 shrink-0">
               <span id="buffBemSelectedCount" class="text-[11px] font-extrabold text-slate-700 dark:text-slate-300 uppercase whitespace-nowrap">Chọn: 0/10</span>
@@ -585,7 +565,6 @@
 
         <!-- TAB 2: BUFF DỤNG CỤ -->
         <div id="buffToolPanel" class="buff-land-row hidden flex-1 flex flex-col gap-2.5 min-h-0">
-          <!-- Bên trái khi ngang: Chọn loại & số set -->
           <div class="buff-land-left bg-sky-50 dark:bg-sky-950/35 border-2 border-sky-300 dark:border-sky-700/70 rounded-2xl p-3 shrink-0 space-y-2.5">
             <div>
               <div class="text-xs font-extrabold text-sky-950 dark:text-sky-200 mb-1.5">Loại dụng cụ:</div>
@@ -630,7 +609,6 @@
             </div>
           </div>
 
-          <!-- Bên phải khi ngang: Chọn kho nhận + Xem trước -->
           <div class="buff-land-right flex-1 flex flex-col gap-2.5 min-h-0">
             <div class="shrink-0">
               <label for="buffToolFarmSelect" class="block text-[11px] font-extrabold text-slate-600 dark:text-slate-400 uppercase mb-1">Kho nhận</label>
@@ -641,7 +619,6 @@
             <div id="buffToolPreviewBox" class="flex-1 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-3 flex flex-col justify-center gap-2 overflow-hidden"></div>
           </div>
         </div>
-
       </div>
 
       <div class="modal-compact-pad grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 border-t border-slate-200 dark:border-slate-700 px-4 sm:px-5 py-2.5 bg-slate-50 dark:bg-slate-900/50 shrink-0">
@@ -654,7 +631,7 @@
     </div>
   </div>
 
-  <!-- Modal Sửa Nhanh (Tự chia 2 cột khi cầm ngang) -->
+  <!-- Modal Sửa Nhanh (Nhập theo Kho đã sử dụng -> Tự trừ ra Nguyên liệu) -->
   <div id="editModal" class="modal-wrap fixed inset-0 z-50 hidden bg-slate-900/65 flex items-end sm:items-center justify-center sm:p-4">
     <div class="modal-box bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl border-t-2 sm:border border-slate-300 dark:border-slate-700 space-y-3 max-h-[94dvh] overflow-y-auto">
       <div class="modal-drag-bar w-10 h-1.5 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto sm:hidden -mt-1"></div>
@@ -665,53 +642,66 @@
       <form id="editForm" onsubmit="saveFarm(event)" class="space-y-3">
         <input type="hidden" id="editRow" />
         <div class="land-2col space-y-3">
+          <!-- Cột trái khi ngang: Sức chứa + Kho đã sử dụng + BEM -->
           <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-300 mb-1">Sức chứa kho (trống = không tính)</label>
-              <input type="number" inputmode="numeric" id="editSucChua"
-                class="tnum w-full h-10 text-base font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 rounded-xl px-3" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-700 dark:text-slate-300 uppercase mb-1">Giới hạn kho</label>
+                <input type="number" inputmode="numeric" min="0" id="editSucChua" oninput="updateEditCalc()"
+                  class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 rounded-xl px-2" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold text-violet-700 dark:text-violet-300 uppercase mb-1">Kho đã sử dụng</label>
+                <input type="number" inputmode="numeric" min="0" id="editDaDung" oninput="updateEditCalc()"
+                  class="tnum w-full h-10 text-base font-extrabold text-center text-violet-900 dark:text-violet-200 bg-violet-50/70 dark:bg-violet-950/40 border-2 border-violet-400 dark:border-violet-600 rounded-xl px-2" />
+              </div>
             </div>
+
             <div class="bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700/70 rounded-xl p-2.5">
               <div class="text-[11px] font-extrabold text-amber-950 dark:text-amber-200 uppercase mb-1.5">Vật liệu BEM</div>
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5 text-center">Bu lông</label>
-                  <input type="number" inputmode="numeric" id="editBuLong" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" min="0" id="editBuLong" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5 text-center">Gỗ 1</label>
-                  <input type="number" inputmode="numeric" id="editGo1" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" min="0" id="editGo1" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5 text-center">Băng dính</label>
-                  <input type="number" inputmode="numeric" id="editBangDinh" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" min="0" id="editBangDinh" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
               </div>
             </div>
           </div>
 
+          <!-- Cột phải khi ngang: Dụng cụ + Kết quả tự tính Nguyên liệu & Còn trống + Nút Lưu -->
           <div class="space-y-3 flex flex-col justify-between h-full">
             <div class="bg-sky-50 dark:bg-sky-950/35 border border-sky-300 dark:border-sky-700/70 rounded-xl p-2.5">
               <div class="text-[11px] font-extrabold text-sky-950 dark:text-sky-200 uppercase mb-1.5">Dụng cụ</div>
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5 text-center">Rìu</label>
-                  <input type="number" inputmode="numeric" id="editRiu" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" min="0" id="editRiu" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5 text-center">Cưa</label>
-                  <input type="number" inputmode="numeric" id="editCua" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" min="0" id="editCua" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5 text-center">Xẻng</label>
-                  <input type="number" inputmode="numeric" id="editXeng" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" min="0" id="editXeng" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
                 </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <!-- Hộp tính trực tiếp Nguyên liệu & Còn trống -->
+            <div id="editLiveCalc" class="rounded-xl border-2 border-violet-200 dark:border-violet-800 bg-violet-50/70 dark:bg-violet-950/35 p-2.5 space-y-1.5"></div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-0.5">
               <button type="button" onclick="closeModal()" class="h-10 px-4 text-sm font-bold rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">Hủy</button>
-              <button type="submit" class="h-10 px-5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800">💾 Lưu ngay</button>
+              <button id="editSaveBtn" type="submit" class="h-10 px-5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 transition">💾 Lưu ngay</button>
             </div>
           </div>
         </div>
@@ -719,7 +709,7 @@
     </div>
   </div>
 
-  <!-- Modal Nâng Kho (Tự chia 2 cột khi cầm ngang) -->
+  <!-- Modal Nâng Kho -->
   <div id="upgradeModal" class="modal-wrap fixed inset-0 z-50 hidden bg-slate-900/65 flex items-end sm:items-center justify-center sm:p-4">
     <div class="modal-box bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl border-t-2 sm:border border-slate-300 dark:border-slate-700 overflow-hidden">
       <div class="modal-drag-bar w-10 h-1.5 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto sm:hidden mt-3"></div>
@@ -770,7 +760,7 @@
   <div id="toastBox" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-xl whitespace-nowrap"></div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbytPIgB5fXOAGyC7hS7cPcXYzJXPcHWniKHYQHXU3j4eDDac3B6YxxkoqcyvktbdKzSUg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzB6fIGGbiz3lO1NhmnoVsXCQnCMaWIBihkAJKvjAJo2eI5RoVant2OL_pEHJbX5KLC/exec';
 
     let appData = null;
     let showFullTags = false;
@@ -798,7 +788,8 @@
       { val: 'conLaiDesc', label: 'Trống nhiều', short: 'Trống' },
       { val: 'conLaiAsc', label: 'Sắp đầy', short: 'Đầy' },
       { val: 'bemDesc', label: 'BEM nhiều', short: 'BEM' },
-      { val: 'toolsDesc', label: 'Dụng cụ', short: 'DC' }
+      { val: 'toolsDesc', label: 'Dụng cụ', short: 'DC' },
+      { val: 'nlDesc', label: 'NL nhiều', short: 'NL' }
     ];
 
     const syncQueue = [];
@@ -872,13 +863,13 @@
       return f.buLong >= cost && f.go1 >= cost && f.bangDinh >= cost;
     }
 
-    // --- TÍNH TOÁN CỤC BỘ (0ms) ---
+    // --- TÍNH TOÁN CỤC BỘ (0ms · BAO GỒM CẢ NGUYÊN LIỆU CỘT Q) ---
     function recalcLocalData() {
       if (!appData) return;
 
       let totalRiu = 0, totalCua = 0, totalXeng = 0;
       let totalBuLong = 0, totalGo1 = 0, totalBangDinh = 0;
-      let totalCapacity = 0, totalBarn = 0, totalToolsStorage = 0, totalRemaining = 0;
+      let totalCapacity = 0, totalBarn = 0, totalToolsStorage = 0, totalNguyenLieu = 0, totalRemaining = 0;
 
       appData.farms.forEach(f => {
         f.riu = Number(f.riu) || 0;
@@ -891,18 +882,22 @@
         f.bangDinh = Number(f.bangDinh) || 0;
         f.tongBem = f.buLong + f.go1 + f.bangDinh;
 
+        f.nguyenLieu = Math.max(0, Number(f.nguyenLieu) || 0);
+        f.daDung = f.tongBem + f.tongDungCu + f.nguyenLieu;
+
         totalRiu += f.riu;
         totalCua += f.cua;
         totalXeng += f.xeng;
         totalBuLong += f.buLong;
         totalGo1 += f.go1;
         totalBangDinh += f.bangDinh;
+        totalNguyenLieu += f.nguyenLieu;
 
         if (f.sucChua !== null && f.sucChua !== '' && Number(f.sucChua) > 0) {
           f.sucChua = Number(f.sucChua);
           f.barn = f.tongBem;
           f.dungCuKho = f.tongDungCu;
-          f.conLai = f.sucChua - f.barn - f.dungCuKho;
+          f.conLai = f.sucChua - f.daDung;
 
           totalCapacity += f.sucChua;
           totalBarn += f.barn;
@@ -930,7 +925,7 @@
         totalRiu, totalCua, totalXeng,
         totalTools: totalRiu + totalCua + totalXeng,
         totalBuLong, totalGo1, totalBangDinh, totalBem,
-        totalCapacity, totalBarn, totalToolsStorage, totalRemaining
+        totalCapacity, totalBarn, totalToolsStorage, totalNguyenLieu, totalRemaining
       };
     }
 
@@ -998,7 +993,7 @@
       }
     }
 
-    // --- LỌC, SẮP XẾP & CHUYỂN TAB MOBILE (ĐỒNG BỘ CẢ DỌC & NGANG) ---
+    // --- LỌC, SẮP XẾP & CHUYỂN TAB MOBILE ---
     function setSort(val) {
       uiState.sortBy = val;
       renderSortPills();
@@ -1094,6 +1089,7 @@
       else if (uiState.sortBy === 'conLaiAsc') list.sort((a, b) => (a.conLai ?? 999999) - (b.conLai ?? 999999));
       else if (uiState.sortBy === 'bemDesc') list.sort((a, b) => b.tongBem - a.tongBem);
       else if (uiState.sortBy === 'toolsDesc') list.sort((a, b) => b.tongDungCu - a.tongDungCu);
+      else if (uiState.sortBy === 'nlDesc') list.sort((a, b) => b.nguyenLieu - a.nguyenLieu);
       else list.sort((a, b) => Number(a.id) - Number(b.id));
 
       return list;
@@ -1143,12 +1139,29 @@
       renderMobileFarms(list);
     }
 
-    // Tạo HTML thẻ Farm DỄ NHÌN (tách vùng màu vàng BEM / xanh Dụng cụ, chữ đậm tương phản cao)
+    // Thanh tiến trình 3 màu (Vàng = BEM · Xanh = Dụng cụ · Tím = Nguyên liệu)
+    function buildTriColorBar(bem, tools, nl, cap, heightClass) {
+      if (!cap || cap <= 0) {
+        return `<div class="w-full bg-slate-200 dark:bg-slate-700 ${heightClass} rounded-full overflow-hidden"></div>`;
+      }
+      const total = bem + tools + nl;
+      const base = Math.max(cap, total); // Nếu vượt 100% vẫn giữ tỷ lệ hiển thị đầy thanh
+      const wBem = ((bem / base) * 100).toFixed(2);
+      const wTool = ((tools / base) * 100).toFixed(2);
+      const wNL = ((nl / base) * 100).toFixed(2);
+
+      return `
+        <div class="w-full bg-slate-200 dark:bg-slate-700 ${heightClass} rounded-full overflow-hidden flex"
+          title="BEM: ${fmtNum(bem)} · Dụng cụ: ${fmtNum(tools)} · Nguyên liệu: ${fmtNum(nl)}">
+          <div class="bg-amber-500 ${heightClass} transition-all" style="width:${wBem}%"></div>
+          <div class="bg-sky-500 ${heightClass} transition-all" style="width:${wTool}%"></div>
+          <div class="bg-violet-500 ${heightClass} transition-all" style="width:${wNL}%"></div>
+        </div>
+      `;
+    }
+
     function buildFarmCardHtml(f, isMobile) {
       const hasCap = f.sucChua !== null && f.sucChua > 0;
-      const used = hasCap ? (f.sucChua - (f.conLai ?? 0)) : 0;
-      const pct = hasCap ? Math.round((used / f.sucChua) * 100) : 0;
-      const barColor = pct >= 85 ? 'bg-rose-600' : pct >= 65 ? 'bg-amber-500' : 'bg-emerald-600';
       const upg = hasCap ? calcUpgradeInfo(f.sucChua) : null;
       const canUpgrade = isFarmUpgradable(f);
 
@@ -1169,7 +1182,7 @@
         return `
           <div class="rounded-lg py-1 px-0.5 text-center ${
             ok
-              ? 'bg-emerald-100 dark:bg-emerald-900/60 border border-emerald-500 dark:border-emerald-500'
+              ? 'bg-emerald-100 dark:bg-emerald-900/60 border border-emerald-500'
               : 'bg-white/90 dark:bg-slate-800/90 border border-amber-200/90 dark:border-amber-800/50'
           }">
             <div class="text-[10px] font-bold ${ok ? 'text-emerald-900 dark:text-emerald-200' : 'text-amber-950/75 dark:text-amber-200/80'} leading-none">${label}</div>
@@ -1185,9 +1198,19 @@
         </div>
       `;
 
+      const nlBadge = f.nguyenLieu > 0
+        ? `<span class="tnum text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950 text-violet-800 dark:text-violet-200 border border-violet-300 dark:border-violet-700 shrink-0 whitespace-nowrap">NL ${fmtNum(f.nguyenLieu)}</span>`
+        : `<span class="tnum text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700/70 text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap">NL 0</span>`;
+
+      const remLabel = !hasCap
+        ? 'K.tính kho'
+        : f.conLai < 0
+          ? `Tràn ${fmtNum(Math.abs(f.conLai))}`
+          : `Trống ${fmtNum(f.conLai)}`;
+
       return `
         <div class="app-card p-2.5 flex flex-col justify-between gap-2 hover:border-emerald-500 transition">
-          <!-- Hàng 1: Mã farm + Tag + Nút Nâng & Sửa -->
+          <!-- Hàng 1: Mã farm + Tag + Nâng & Sửa -->
           <div class="flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="px-2 py-0.5 text-xs font-extrabold rounded-md bg-emerald-700 text-white shrink-0">#${f.id}</span>
@@ -1205,26 +1228,30 @@
             </div>
           </div>
 
-          <!-- Hàng 2: Sức chứa + Thanh tiến trình + Chỗ trống -->
-          <div class="flex items-center gap-2">
-            <span class="tnum text-[14px] font-extrabold text-slate-950 dark:text-white shrink-0 whitespace-nowrap">
-              ${hasCap ? fmtNum(f.sucChua) : '—'}
-            </span>
-            <div class="flex-1 bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-              <div class="${barColor} h-2 rounded-full transition-all" style="width:${hasCap ? Math.min(pct, 100) : 0}%"></div>
+          <!-- Hàng 2: Đã dùng / Giới hạn kho + Trống + Thanh tiến trình 3 màu + Nguyên liệu -->
+          <div class="space-y-1">
+            <div class="flex items-baseline justify-between gap-1.5">
+              <div class="tnum text-[14px] font-extrabold text-slate-950 dark:text-white whitespace-nowrap">
+                ${hasCap ? `${fmtNum(f.daDung)}<span class="text-xs font-bold text-slate-500 dark:text-slate-400">/${fmtNum(f.sucChua)}</span>` : '—'}
+              </div>
+              <span class="tnum text-xs font-extrabold shrink-0 whitespace-nowrap ${
+                !hasCap
+                  ? 'text-slate-500 dark:text-slate-400 font-semibold'
+                  : f.conLai < 100
+                    ? 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/80 px-1.5 py-0.5 rounded'
+                    : 'text-emerald-800 dark:text-emerald-300'
+              }">
+                ${remLabel}
+              </span>
             </div>
-            <span class="tnum text-xs font-extrabold shrink-0 whitespace-nowrap ${
-              !hasCap
-                ? 'text-slate-500 dark:text-slate-400 font-semibold'
-                : f.conLai < 100
-                  ? 'text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/80 px-1.5 py-0.5 rounded'
-                  : 'text-emerald-800 dark:text-emerald-300'
-            }">
-              ${hasCap ? `Trống ${fmtNum(f.conLai)}` : 'K.tính kho'}
-            </span>
+
+            <div class="flex items-center gap-1.5">
+              <div class="flex-1">${buildTriColorBar(f.tongBem, f.tongDungCu, f.nguyenLieu, f.sucChua, 'h-2')}</div>
+              ${nlBadge}
+            </div>
           </div>
 
-          <!-- Hàng 3: Khối BEM nền vàng kem rõ ràng (4 cột: BL | G1 | BD | Tổng) -->
+          <!-- Hàng 3: Khối BEM nền vàng kem -->
           <div class="bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700/60 rounded-xl p-1.5">
             <div class="grid grid-cols-4 gap-1 items-center">
               ${bemItem('Bu lông', f.buLong)}
@@ -1237,7 +1264,7 @@
             </div>
           </div>
 
-          <!-- Hàng 4: Khối Dụng cụ nền xanh dương nhạt rõ ràng (4 cột: Rìu | Cưa | Xẻng | Tổng) -->
+          <!-- Hàng 4: Khối Dụng cụ nền xanh dương nhạt -->
           <div class="bg-sky-50 dark:bg-sky-950/35 border border-sky-300 dark:border-sky-700/60 rounded-xl p-1.5">
             <div class="grid grid-cols-4 gap-1 items-center">
               ${toolItem('Rìu', f.riu)}
@@ -1263,15 +1290,18 @@
       document.getElementById('pcSummaryBar').innerHTML = `
         <div class="px-4 py-3">
           <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-600 dark:text-slate-400 uppercase">
-            <span>Tổng sức chứa</span>
+            <span>Tổng sức chứa (${appData.farms.length} kho)</span>
             <span class="tnum">${usedPct}%</span>
           </div>
           <div class="mt-1 flex items-baseline justify-between gap-2">
             <span class="tnum text-2xl font-extrabold text-slate-950 dark:text-white">${fmtNum(s.totalCapacity)}</span>
             <span class="tnum text-xs font-extrabold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-md">Trống ${fmtNum(s.totalRemaining)}</span>
           </div>
-          <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full mt-2 overflow-hidden">
-            <div class="bg-emerald-600 h-2 rounded-full" style="width:${Math.min(usedPct, 100)}%"></div>
+          <div class="mt-1.5">${buildTriColorBar(s.totalBarn, s.totalToolsStorage, s.totalNguyenLieu, s.totalCapacity, 'h-2')}</div>
+          <div class="tnum mt-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-2 whitespace-nowrap overflow-hidden">
+            <span><span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-0.5"></span>BEM ${fmtNum(s.totalBarn)}</span>
+            <span><span class="inline-block w-2 h-2 rounded-full bg-sky-500 mr-0.5"></span>DC ${fmtNum(s.totalToolsStorage)}</span>
+            <span class="text-violet-700 dark:text-violet-300"><span class="inline-block w-2 h-2 rounded-full bg-violet-500 mr-0.5"></span>NL ${fmtNum(s.totalNguyenLieu)}</span>
           </div>
         </div>
 
@@ -1297,7 +1327,7 @@
 
         <div class="px-4 py-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="text-[11px] font-extrabold text-slate-600 dark:text-slate-400 uppercase">Cân bằng (${appData.farms.length} kho)</div>
+            <div class="text-[11px] font-extrabold text-slate-600 dark:text-slate-400 uppercase">Cân bằng BEM</div>
             <div class="tnum mt-1 text-xs font-extrabold text-rose-700 dark:text-rose-400 truncate">Thiếu: ${minBem.name} (${fmtNum(minBem.val)})</div>
             <div class="tnum mt-0.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400 truncate">Dư: ${maxBem.name} (${fmtNum(maxBem.val)})</div>
           </div>
@@ -1340,6 +1370,9 @@
       const almostFullFarms = appData.farms
         .filter(f => f.sucChua && f.conLai !== null && f.conLai < 100)
         .sort((a, b) => a.conLai - b.conLai);
+      const highNlFarms = appData.farms
+        .filter(f => f.nguyenLieu > 0)
+        .sort((a, b) => b.nguyenLieu - a.nguyenLieu);
 
       ['mReadyBadge', 'mRailReadyBadge'].forEach(id => {
         const b = document.getElementById(id);
@@ -1352,32 +1385,36 @@
         }
       });
 
-      // Dải tóm tắt Cầm Dọc
+      // Dải 4 ô tóm tắt Cầm Dọc
       document.getElementById('mQuickStatsBar').innerHTML = `
-        <div class="py-2 px-1.5 text-center">
-          <div class="text-[10px] font-extrabold text-slate-600 dark:text-slate-400 uppercase">Trống / Tổng</div>
-          <div class="tnum text-sm font-extrabold text-emerald-700 dark:text-emerald-400 mt-0.5 leading-tight">
-            ${fmtNum(s.totalRemaining)}<span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">/${fmtNum(s.totalCapacity)}</span>
-          </div>
+        <div class="py-1.5 px-1 text-center">
+          <div class="text-[9px] font-extrabold text-slate-600 dark:text-slate-400 uppercase">Trống</div>
+          <div class="tnum text-sm font-extrabold text-emerald-700 dark:text-emerald-400 leading-tight">${fmtNum(s.totalRemaining)}</div>
+          <div class="tnum text-[9px] font-bold text-slate-400 leading-none">/${fmtNum(s.totalCapacity)}</div>
         </div>
-        <div class="py-2 px-1.5 text-center bg-amber-50/60 dark:bg-amber-950/20">
-          <div class="text-[10px] font-extrabold text-amber-800 dark:text-amber-300 uppercase">Tổng BEM</div>
-          <div class="tnum text-sm font-extrabold text-amber-700 dark:text-amber-300 mt-0.5 leading-tight">${fmtNum(s.totalBem)}</div>
+        <div class="py-1.5 px-1 text-center bg-amber-50/60 dark:bg-amber-950/20">
+          <div class="text-[9px] font-extrabold text-amber-800 dark:text-amber-300 uppercase">BEM</div>
+          <div class="tnum text-sm font-extrabold text-amber-700 dark:text-amber-300 leading-tight mt-0.5">${fmtNum(s.totalBem)}</div>
         </div>
-        <div class="py-2 px-1.5 text-center bg-sky-50/60 dark:bg-sky-950/20">
-          <div class="text-[10px] font-extrabold text-sky-800 dark:text-sky-300 uppercase">Dụng cụ</div>
-          <div class="tnum text-sm font-extrabold text-sky-700 dark:text-sky-300 mt-0.5 leading-tight">${fmtNum(s.totalTools)}</div>
+        <div class="py-1.5 px-1 text-center bg-sky-50/60 dark:bg-sky-950/20">
+          <div class="text-[9px] font-extrabold text-sky-800 dark:text-sky-300 uppercase">Dụng cụ</div>
+          <div class="tnum text-sm font-extrabold text-sky-700 dark:text-sky-300 leading-tight mt-0.5">${fmtNum(s.totalTools)}</div>
+        </div>
+        <div class="py-1.5 px-1 text-center bg-violet-50/60 dark:bg-violet-950/20">
+          <div class="text-[9px] font-extrabold text-violet-800 dark:text-violet-300 uppercase">N.Liệu</div>
+          <div class="tnum text-sm font-extrabold text-violet-700 dark:text-violet-300 leading-tight mt-0.5">${fmtNum(s.totalNguyenLieu)}</div>
         </div>
       `;
 
-      // Dải tóm tắt 1 dòng Cầm Ngang
+      // Dải 1 dòng Cầm Ngang
       document.getElementById('mLandQuickInfo').innerHTML = `
         Trống <span class="text-emerald-700 dark:text-emerald-400">${fmtNum(s.totalRemaining)}</span>/${fmtNum(s.totalCapacity)}
         · BEM <span class="text-amber-700 dark:text-amber-400">${fmtNum(s.totalBem)}</span>
         · DC <span class="text-sky-700 dark:text-sky-400">${fmtNum(s.totalTools)}</span>
+        · NL <span class="text-violet-700 dark:text-violet-400">${fmtNum(s.totalNguyenLieu)}</span>
       `;
 
-      // Tab Tổng quan (tự xếp 2 cột khi cầm ngang)
+      // Tab Tổng quan
       document.getElementById('mStatsContent').innerHTML = `
         <div class="app-card p-4 bg-gradient-to-br from-emerald-800 to-emerald-950 text-white border-0">
           <div class="flex items-center justify-between">
@@ -1388,12 +1425,11 @@
             <span class="tnum text-2xl font-extrabold">${fmtNum(s.totalCapacity)}</span>
             <span class="tnum text-sm font-extrabold text-emerald-300">Trống ${fmtNum(s.totalRemaining)}</span>
           </div>
-          <div class="w-full bg-white/20 h-2 rounded-full mt-2.5 overflow-hidden">
-            <div class="bg-amber-400 h-2 rounded-full" style="width:${Math.min(usedPct, 100)}%"></div>
-          </div>
-          <div class="tnum grid grid-cols-2 gap-2 mt-2.5 pt-2 border-t border-white/15 text-xs text-emerald-100">
-            <div>Barn: <b class="text-white">${fmtNum(s.totalBarn)}</b></div>
-            <div class="text-right">Dụng cụ: <b class="text-white">${fmtNum(s.totalToolsStorage)}</b></div>
+          <div class="mt-2.5">${buildTriColorBar(s.totalBarn, s.totalToolsStorage, s.totalNguyenLieu, s.totalCapacity, 'h-2.5')}</div>
+          <div class="tnum grid grid-cols-3 gap-1 mt-2.5 pt-2 border-t border-white/15 text-[11px] text-emerald-100">
+            <div><span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1"></span>BEM: <b class="text-white">${fmtNum(s.totalBarn)}</b></div>
+            <div class="text-center"><span class="inline-block w-2 h-2 rounded-full bg-sky-400 mr-1"></span>DC: <b class="text-white">${fmtNum(s.totalToolsStorage)}</b></div>
+            <div class="text-right"><span class="inline-block w-2 h-2 rounded-full bg-violet-400 mr-1"></span>NL: <b class="text-white">${fmtNum(s.totalNguyenLieu)}</b></div>
           </div>
         </div>
 
@@ -1471,6 +1507,20 @@
               <div class="tnum text-base font-extrabold text-slate-950 dark:text-white">${fmtNum(s.totalXeng)}</div>
             </div>
           </div>
+
+          ${highNlFarms.length ? `
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
+              <div class="text-[11px] font-extrabold text-violet-700 dark:text-violet-300 mb-1.5">🟣 Kho đang chứa Nguyên liệu (${fmtNum(s.totalNguyenLieu)}):</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${highNlFarms.map(f => `
+                  <button onclick="openModal(${f.row})" class="tnum px-2 py-1 text-xs font-extrabold rounded-lg bg-violet-100 dark:bg-violet-950 text-violet-800 dark:text-violet-200">
+                    #${f.id}: ${fmtNum(f.nguyenLieu)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
           ${almostFullFarms.length ? `
             <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
               <div class="text-[11px] font-extrabold text-rose-700 dark:text-rose-400 mb-1.5">⚠️ Sắp đầy (&lt; 100 trống):</div>
@@ -1488,7 +1538,7 @@
     }
 
     // =====================================================================
-    // ĐỔI BEM CÂN BẰNG & THUẬT TOÁN ĐỀ XUẤT PHÂN TẦNG CHUẨN
+    // ĐỔI BEM CÂN BẰNG & ĐỀ XUẤT FARM
     // =====================================================================
     function getTradeRatio(fromKey, toKey) {
       if (fromKey === 'buLong' && (toKey === 'go1' || toKey === 'bangDinh')) {
@@ -1951,7 +2001,8 @@
       const toPayload = (f) => ({
         action: 'updateFarm', row: f.row, sucChua: f.sucChua ?? '',
         buLong: f.buLong, go1: f.go1, bangDinh: f.bangDinh,
-        riu: f.riu, cua: f.cua, xeng: f.xeng
+        riu: f.riu, cua: f.cua, xeng: f.xeng,
+        nguyenLieu: f.nguyenLieu
       });
 
       enqueueSync(toPayload(giveFarm), snapshotBefore);
@@ -1959,7 +2010,7 @@
     }
 
     // =====================================================================
-    // BUFF NGUYÊN LIỆU (KHÔNG GIẬT CUỘN + TỰ TRẢI NGANG KHI CẦM NGANG)
+    // BUFF NGUYÊN LIỆU
     // =====================================================================
     function renderBuffBemFarmGridSkeleton() {
       const farmsSorted = [...appData.farms].sort((a, b) => Number(a.id) - Number(b.id));
@@ -2220,7 +2271,8 @@
           payloads.push({
             action: 'updateFarm', row: target.row, sucChua: target.sucChua ?? '',
             buLong: target.buLong, go1: target.go1, bangDinh: target.bangDinh,
-            riu: target.riu, cua: target.cua, xeng: target.xeng
+            riu: target.riu, cua: target.cua, xeng: target.xeng,
+            nguyenLieu: target.nguyenLieu
           });
         });
 
@@ -2255,7 +2307,8 @@
       enqueueSync({
         action: 'updateFarm', row: target.row, sucChua: target.sucChua ?? '',
         buLong: target.buLong, go1: target.go1, bangDinh: target.bangDinh,
-        riu: target.riu, cua: target.cua, xeng: target.xeng
+        riu: target.riu, cua: target.cua, xeng: target.xeng,
+        nguyenLieu: target.nguyenLieu
       }, snapshotBefore);
     }
 
@@ -2346,7 +2399,6 @@
         <div id="pcCalcTotalBar" class="mt-3 p-3 rounded-xl border-2 text-xs sm:text-sm font-extrabold flex flex-wrap items-center justify-between gap-2"></div>
       `;
 
-      // Mobile Acc chính (tự tách 2 cột trái–phải khi cầm ngang)
       document.getElementById('mCalcContent').innerHTML = `
         <div id="mCalcGrid">
           <div class="space-y-2.5">
@@ -2518,20 +2570,99 @@
     function resetNewDayCalc() { calcState.boughtToday = 0; calcState.mua = [0, 0, 0]; syncAndUpdateCalc('init'); showToast('🔄 Đã đặt lại ngày mới'); }
 
     // =====================================================================
-    // MODAL SỬA & NÂNG KHO
+    // MODAL SỬA (NHẬP KHO ĐÃ SỬ DỤNG -> TỰ TÍNH NGUYÊN LIỆU) & NÂNG KHO
     // =====================================================================
+    function getEditFormValues() {
+      const sucChuaRaw = document.getElementById('editSucChua').value;
+      const sucChua = sucChuaRaw === '' ? null : Math.max(0, Number(sucChuaRaw) || 0);
+      const buLong = Math.max(0, Number(document.getElementById('editBuLong').value) || 0);
+      const go1 = Math.max(0, Number(document.getElementById('editGo1').value) || 0);
+      const bangDinh = Math.max(0, Number(document.getElementById('editBangDinh').value) || 0);
+      const riu = Math.max(0, Number(document.getElementById('editRiu').value) || 0);
+      const cua = Math.max(0, Number(document.getElementById('editCua').value) || 0);
+      const xeng = Math.max(0, Number(document.getElementById('editXeng').value) || 0);
+
+      const tongBem = buLong + go1 + bangDinh;
+      const tongDungCu = riu + cua + xeng;
+      const bemPlusTool = tongBem + tongDungCu;
+
+      const daDungRaw = document.getElementById('editDaDung').value;
+      const daDung = daDungRaw === '' ? bemPlusTool : Math.max(0, Number(daDungRaw) || 0);
+      const nguyenLieu = daDung - bemPlusTool;
+      const conLai = sucChua !== null ? sucChua - daDung : null;
+
+      return { sucChuaRaw, sucChua, buLong, go1, bangDinh, riu, cua, xeng, tongBem, tongDungCu, bemPlusTool, daDung, nguyenLieu, conLai };
+    }
+
+    function fixEditDaDungToMin(minVal) {
+      document.getElementById('editDaDung').value = minVal;
+      updateEditCalc();
+    }
+
+    function updateEditCalc() {
+      const v = getEditFormValues();
+      const box = document.getElementById('editLiveCalc');
+      const saveBtn = document.getElementById('editSaveBtn');
+
+      if (v.nguyenLieu < 0) {
+        const diff = Math.abs(v.nguyenLieu);
+        box.className = 'rounded-xl border-2 border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/40 p-2.5 space-y-2';
+        box.innerHTML = `
+          <div class="tnum text-xs font-extrabold text-rose-700 dark:text-rose-300">
+            ⚠️ Kho đã sử dụng (${fmtNum(v.daDung)}) nhỏ hơn tổng BEM + Dụng cụ (${fmtNum(v.bemPlusTool)}) là ${fmtNum(diff)} món!
+          </div>
+          <button type="button" onclick="fixEditDaDungToMin(${v.bemPlusTool})"
+            class="tnum w-full py-1.5 text-xs font-extrabold rounded-lg bg-rose-600 text-white hover:bg-rose-700">
+            Khớp Đã sử dụng = ${fmtNum(v.bemPlusTool)} (Nguyên liệu = 0)
+          </button>
+        `;
+        saveBtn.disabled = true;
+        saveBtn.className = 'h-10 px-5 text-sm font-extrabold rounded-xl bg-slate-300 dark:bg-slate-700 text-slate-500 cursor-not-allowed';
+        return;
+      }
+
+      const remText = v.conLai === null
+        ? '—'
+        : v.conLai < 0
+          ? `<span class="text-rose-600 dark:text-rose-400">Tràn ${fmtNum(Math.abs(v.conLai))}!</span>`
+          : `<span class="text-emerald-700 dark:text-emerald-300">${fmtNum(v.conLai)}</span>`;
+
+      box.className = 'rounded-xl border-2 border-violet-200 dark:border-violet-800 bg-violet-50/70 dark:bg-violet-950/35 p-2.5';
+      box.innerHTML = `
+        <div class="tnum grid grid-cols-3 gap-1.5 text-center">
+          <div>
+            <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">BEM + DC</div>
+            <div class="text-sm font-extrabold text-slate-900 dark:text-white">${fmtNum(v.bemPlusTool)}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold text-violet-700 dark:text-violet-300">Nguyên liệu</div>
+            <div class="text-sm font-extrabold text-violet-800 dark:text-violet-200">${fmtNum(v.nguyenLieu)}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Còn trống</div>
+            <div class="text-sm font-extrabold">${remText}</div>
+          </div>
+        </div>
+      `;
+
+      saveBtn.disabled = false;
+      saveBtn.className = 'h-10 px-5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 transition';
+    }
+
     function openModal(row) {
       const f = appData.farms.find(x => x.row === row);
       if (!f) return;
       document.getElementById('modalTitle').textContent = `Cập nhật Farm #${f.id}`;
       document.getElementById('editRow').value = f.row;
       document.getElementById('editSucChua').value = f.sucChua ?? '';
+      document.getElementById('editDaDung').value = f.daDung;
       document.getElementById('editBuLong').value = f.buLong;
       document.getElementById('editGo1').value = f.go1;
       document.getElementById('editBangDinh').value = f.bangDinh;
       document.getElementById('editRiu').value = f.riu;
       document.getElementById('editCua').value = f.cua;
       document.getElementById('editXeng').value = f.xeng;
+      updateEditCalc();
       document.getElementById('editModal').classList.remove('hidden');
     }
 
@@ -2540,34 +2671,40 @@
     function saveFarm(e) {
       e.preventDefault();
       const row = Number(document.getElementById('editRow').value);
-      const sucChuaVal = document.getElementById('editSucChua').value;
-      const buLongVal = Number(document.getElementById('editBuLong').value) || 0;
-      const go1Val = Number(document.getElementById('editGo1').value) || 0;
-      const bangDinhVal = Number(document.getElementById('editBangDinh').value) || 0;
-      const riuVal = Number(document.getElementById('editRiu').value) || 0;
-      const cuaVal = Number(document.getElementById('editCua').value) || 0;
-      const xengVal = Number(document.getElementById('editXeng').value) || 0;
+      const v = getEditFormValues();
+      if (v.nguyenLieu < 0) {
+        showToast('⚠️ Kho đã sử dụng không được nhỏ hơn tổng BEM + Dụng cụ!');
+        return;
+      }
 
       const snapshotBefore = JSON.parse(JSON.stringify(appData));
       const target = appData.farms.find(x => x.row === row);
       if (target) {
-        target.sucChua = sucChuaVal === '' ? null : Number(sucChuaVal);
-        target.buLong = buLongVal;
-        target.go1 = go1Val;
-        target.bangDinh = bangDinhVal;
-        target.riu = riuVal;
-        target.cua = cuaVal;
-        target.xeng = xengVal;
+        target.sucChua = v.sucChua;
+        target.buLong = v.buLong;
+        target.go1 = v.go1;
+        target.bangDinh = v.bangDinh;
+        target.riu = v.riu;
+        target.cua = v.cua;
+        target.xeng = v.xeng;
+        target.nguyenLieu = v.nguyenLieu;
       }
       recalcLocalData();
       renderFarmDashboard();
       closeModal();
-      showToast(`✅ Đã lưu Farm #${target ? target.id : ''}`);
+      showToast(`✅ Đã lưu Farm #${target ? target.id : ''} (NL: ${fmtNum(v.nguyenLieu)})`);
 
       enqueueSync({
-        action: 'updateFarm', row, sucChua: sucChuaVal,
-        buLong: buLongVal, go1: go1Val, bangDinh: bangDinhVal,
-        riu: riuVal, cua: cuaVal, xeng: xengVal
+        action: 'updateFarm',
+        row,
+        sucChua: v.sucChuaRaw,
+        buLong: v.buLong,
+        go1: v.go1,
+        bangDinh: v.bangDinh,
+        riu: v.riu,
+        cua: v.cua,
+        xeng: v.xeng,
+        nguyenLieu: v.nguyenLieu
       }, snapshotBefore);
     }
 
