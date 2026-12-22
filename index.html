@@ -312,6 +312,10 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openTakeModal()"
+            class="h-9 px-3.5 text-xs font-extrabold rounded-xl bg-rose-600 text-white hover:bg-rose-700 shadow-xs flex items-center gap-1.5 transition">
+            <span>📤</span><span>Lấy đồ</span>
+          </button>
           <button onclick="openTradeModal()"
             class="h-9 px-3.5 text-xs font-extrabold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs flex items-center gap-1.5 transition">
             <span>⇄</span><span>Đổi BEM</span>
@@ -359,31 +363,35 @@
 
     <!-- A. Header cho CẦM DỌC -->
     <header id="mTopHeader" class="sticky top-0 z-20 bg-emerald-800 text-white shadow-md">
-      <div class="px-3 py-2 flex items-center justify-between gap-1.5">
+      <div class="px-2.5 py-2 flex items-center justify-between gap-1">
         <div class="min-w-0 leading-tight">
-          <h1 class="text-sm font-extrabold tracking-tight truncate">🌾 Hay Day</h1>
+          <h1 class="text-xs font-extrabold tracking-tight truncate">🌾 Hay Day</h1>
           <p id="mLastUpdated" class="text-[10px] font-medium text-emerald-100 truncate">Đang tải...</p>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="openTakeModal()" title="Lấy đồ từ kho"
+            class="h-7 px-2 text-[11px] font-extrabold rounded-lg bg-rose-500 text-white active:bg-rose-600 shadow-xs">
+            📤 Lấy
+          </button>
           <button onclick="openTradeModal()" title="Đổi BEM"
-            class="h-8 px-2.5 text-xs font-extrabold rounded-lg bg-indigo-500 text-white active:bg-indigo-600 shadow-xs">
+            class="h-7 px-2 text-[11px] font-extrabold rounded-lg bg-indigo-500 text-white active:bg-indigo-600 shadow-xs">
             ⇄ Đổi
           </button>
           <button onclick="openBuffModal()" title="Buff đồ"
-            class="h-8 px-2.5 text-xs font-extrabold rounded-lg bg-amber-400 text-slate-950 active:bg-amber-300 shadow-xs">
+            class="h-7 px-2 text-[11px] font-extrabold rounded-lg bg-amber-400 text-slate-950 active:bg-amber-300 shadow-xs">
             🎁 Buff
           </button>
           <button id="mToggleTagBtn" onclick="toggleTags()" title="Ẩn/Hiện Tag"
-            class="w-8 h-8 text-xs font-bold rounded-lg bg-emerald-700 border border-emerald-500/60 flex items-center justify-center active:bg-emerald-600">
+            class="w-7 h-7 text-xs font-bold rounded-lg bg-emerald-700 border border-emerald-500/60 flex items-center justify-center active:bg-emerald-600">
             👁️
           </button>
           <button id="mThemeBtn" onclick="toggleTheme()" title="Sáng / Tối"
-            class="w-8 h-8 text-xs rounded-lg bg-emerald-700 border border-emerald-500/60 flex items-center justify-center active:bg-emerald-600">
+            class="w-7 h-7 text-xs rounded-lg bg-emerald-700 border border-emerald-500/60 flex items-center justify-center active:bg-emerald-600">
             🌙
           </button>
           <button onclick="fetchData()" title="Làm mới"
-            class="w-8 h-8 text-xs font-bold rounded-lg bg-white text-emerald-900 flex items-center justify-center active:bg-emerald-50 shadow-xs">
+            class="w-7 h-7 text-xs font-bold rounded-lg bg-white text-emerald-900 flex items-center justify-center active:bg-emerald-50 shadow-xs">
             🔄
           </button>
         </div>
@@ -391,35 +399,39 @@
     </header>
 
     <!-- B. Thanh điều hướng cạnh trái cho CẦM NGANG (60px) -->
-    <aside id="mLeftRail" class="fixed top-0 left-0 bottom-0 z-30 w-[60px] bg-emerald-900 dark:bg-slate-950 text-white border-r border-emerald-800 dark:border-slate-800 flex-col items-center justify-between py-2 select-none shadow-lg">
+    <aside id="mLeftRail" class="fixed top-0 left-0 bottom-0 z-30 w-[60px] bg-emerald-900 dark:bg-slate-950 text-white border-r border-emerald-800 dark:border-slate-800 flex-col items-center justify-between py-1.5 select-none shadow-lg overflow-y-auto no-scrollbar">
       <div class="flex flex-col items-center gap-1 w-full px-1">
         <button id="mRailFarms" onclick="switchMobileTab('farms')"
           class="relative w-full py-1.5 rounded-xl bg-white/15 text-white flex flex-col items-center justify-center gap-0.5 transition">
-          <span class="text-base leading-none">🌾</span>
+          <span class="text-sm leading-none">🌾</span>
           <span class="text-[9px] font-extrabold leading-none">Kho</span>
           <span id="mRailReadyBadge" class="hidden absolute top-0.5 right-1 min-w-[15px] h-[15px] px-0.5 text-[9px] font-extrabold rounded-full bg-amber-400 text-slate-950 flex items-center justify-center">0</span>
         </button>
 
         <button id="mRailStats" onclick="switchMobileTab('stats')"
           class="w-full py-1.5 rounded-xl text-emerald-200/80 hover:bg-white/10 flex flex-col items-center justify-center gap-0.5 transition">
-          <span class="text-base leading-none">📊</span>
+          <span class="text-sm leading-none">📊</span>
           <span class="text-[9px] font-bold leading-none">Tổng</span>
         </button>
 
         <button id="mRailCalc" onclick="switchMobileTab('calc')"
           class="w-full py-1.5 rounded-xl text-emerald-200/80 hover:bg-white/10 flex flex-col items-center justify-center gap-0.5 transition">
-          <span class="text-base leading-none">🧮</span>
+          <span class="text-sm leading-none">🧮</span>
           <span class="text-[9px] font-bold leading-none">Chính</span>
         </button>
       </div>
 
-      <div class="flex flex-col items-center gap-1.5 w-full px-1.5 border-t border-white/15 pt-2">
+      <div class="flex flex-col items-center gap-1 w-full px-1.5 border-t border-white/15 pt-1.5">
+        <button onclick="openTakeModal()" title="Lấy đồ"
+          class="w-full h-7 rounded-lg bg-rose-500 text-white text-xs font-extrabold active:bg-rose-600 flex items-center justify-center shadow-xs">
+          📤
+        </button>
         <button onclick="openTradeModal()" title="Đổi BEM"
-          class="w-full h-8 rounded-lg bg-indigo-500 text-white text-xs font-extrabold active:bg-indigo-600 flex items-center justify-center shadow-xs">
+          class="w-full h-7 rounded-lg bg-indigo-500 text-white text-xs font-extrabold active:bg-indigo-600 flex items-center justify-center shadow-xs">
           ⇄
         </button>
         <button onclick="openBuffModal()" title="Buff đồ"
-          class="w-full h-8 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold active:bg-amber-300 flex items-center justify-center shadow-xs">
+          class="w-full h-7 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold active:bg-amber-300 flex items-center justify-center shadow-xs">
           🎁
         </button>
         <div class="grid grid-cols-2 gap-1 w-full">
@@ -511,6 +523,95 @@
   <!-- ===================================================================== -->
   <!-- 3. CÁC HỘP THOẠI DÙNG CHUNG                                           -->
   <!-- ===================================================================== -->
+
+  <!-- Modal Lấy Đồ (3 mục: BEM · Dụng cụ · Nguyên liệu | Ưu tiên kho nhiều nhất | 10-20-30-50-Hết) -->
+  <div id="takeModal" class="modal-wrap fixed inset-0 z-50 hidden bg-slate-900/65 flex items-end sm:items-center justify-center sm:p-4">
+    <div class="modal-box bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-2xl w-full max-w-xl shadow-2xl border-t-2 sm:border border-slate-300 dark:border-slate-700 overflow-hidden flex flex-col max-h-[94dvh]">
+      <div class="modal-drag-bar w-10 h-1.5 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto sm:hidden mt-3 shrink-0"></div>
+
+      <div class="modal-compact-pad flex items-center justify-between border-b border-slate-200 dark:border-slate-700 px-5 py-3 shrink-0">
+        <div>
+          <h2 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">📤 Lấy đồ từ kho</h2>
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Tự động ưu tiên kho đang giữ món đó nhiều nhất</p>
+        </div>
+        <button onclick="closeTakeModal()" class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-2xl font-bold leading-none px-1">&times;</button>
+      </div>
+
+      <div class="p-3.5 sm:p-4 overflow-y-auto overscroll-contain flex-1">
+        <div class="land-2col space-y-3">
+          <!-- Cột trái khi ngang: 3 mục + Món cụ thể + Số lượng lấy -->
+          <div class="space-y-3">
+            <!-- 3 Mục chính -->
+            <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl">
+              <button type="button" id="takeTab_bem" onclick="setTakeGroup('bem')"
+                class="h-9 text-xs font-extrabold rounded-lg transition">📦 BEM</button>
+              <button type="button" id="takeTab_tool" onclick="setTakeGroup('tool')"
+                class="h-9 text-xs font-extrabold rounded-lg transition">🪓 Dụng cụ</button>
+              <button type="button" id="takeTab_nl" onclick="setTakeGroup('nl')"
+                class="h-9 text-xs font-extrabold rounded-lg transition">🟣 N.Liệu</button>
+            </div>
+
+            <!-- Chọn món cụ thể (ẩn khi đang ở tab Nguyên liệu) -->
+            <div id="takeSubItemWrap" class="grid grid-cols-3 gap-1.5"></div>
+
+            <!-- Chọn số lượng lấy + 5 mức đề xuất 10 - 20 - 30 - 50 - Hết -->
+            <div class="bg-slate-50 dark:bg-slate-900/50 border-2 border-slate-200 dark:border-slate-700 rounded-2xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase">Số lượng lấy</span>
+                <span id="takeAvailBadge" class="tnum text-xs font-extrabold text-rose-700 dark:text-rose-300">Kho đang có: 0</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="stepTakeQty(-10)"
+                  class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 text-xs font-extrabold text-slate-800 dark:text-white active:scale-95">−10</button>
+                <input type="number" autocomplete="off" min="0" id="takeQty" value="10" oninput="updateTakePreview()"
+                  class="tnum flex-1 h-10 text-center text-lg font-extrabold text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-800 border-2 border-rose-400 rounded-xl" />
+                <button type="button" onclick="stepTakeQty(10)"
+                  class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 text-xs font-extrabold text-slate-800 dark:text-white active:scale-95">+10</button>
+              </div>
+
+              <div class="grid grid-cols-5 gap-1.5">
+                <button type="button" onclick="setTakeQty(10)" class="h-8 text-xs font-extrabold rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 hover:bg-rose-50 dark:hover:bg-rose-950/50">10</button>
+                <button type="button" onclick="setTakeQty(20)" class="h-8 text-xs font-extrabold rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 hover:bg-rose-50 dark:hover:bg-rose-950/50">20</button>
+                <button type="button" onclick="setTakeQty(30)" class="h-8 text-xs font-extrabold rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 hover:bg-rose-50 dark:hover:bg-rose-950/50">30</button>
+                <button type="button" onclick="setTakeQty(50)" class="h-8 text-xs font-extrabold rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 hover:bg-rose-50 dark:hover:bg-rose-950/50">50</button>
+                <button type="button" onclick="setTakeQty('all')" class="h-8 text-xs font-extrabold rounded-lg bg-rose-100 dark:bg-rose-950 border border-rose-400 text-rose-800 dark:text-rose-200 hover:bg-rose-200">Hết</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột phải khi ngang: Danh sách kho ưu tiên nhiều nhất + Xem trước -->
+          <div class="space-y-3">
+            <div class="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase">🏆 Kho nhiều nhất</span>
+                <span id="takeItemTotalAll" class="tnum text-[11px] font-bold text-slate-500 dark:text-slate-400">Tổng: 0</span>
+              </div>
+
+              <div id="takeTopFarmsGrid" class="grid grid-cols-2 gap-1.5"></div>
+
+              <div class="pt-1.5 border-t border-slate-200 dark:border-slate-700">
+                <label for="takeFarmSelect" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Hoặc chọn kho khác (xếp từ nhiều → ít)</label>
+                <select id="takeFarmSelect" onchange="onTakeFarmSelectChange()"
+                  class="w-full h-9 text-xs font-extrabold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl px-2.5">
+                </select>
+              </div>
+            </div>
+
+            <div id="takePreviewBox" class="rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-3 space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-compact-pad grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 border-t border-slate-200 dark:border-slate-700 px-5 py-3 bg-slate-50 dark:bg-slate-900/50 shrink-0">
+        <button type="button" onclick="closeTakeModal()" class="h-10 px-4 text-sm font-bold rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 whitespace-nowrap">Hủy</button>
+        <button id="takeSubmitBtn" type="button" onclick="submitTake()"
+          class="h-10 px-5 text-sm font-extrabold rounded-xl bg-rose-600 text-white hover:bg-rose-700 whitespace-nowrap transition">
+          ✅ Xác nhận Lấy
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Đổi BEM -->
   <div id="tradeModal" class="modal-wrap fixed inset-0 z-50 hidden bg-slate-900/65 flex items-end sm:items-center justify-center sm:p-4">
@@ -949,6 +1050,37 @@
       xeng: { label: 'Xẻng' }
     };
 
+    // Trạng thái modal Lấy đồ
+    const takeState = {
+      group: 'bem',
+      itemKey: 'buLong',
+      selectedRow: null
+    };
+    const TAKE_GROUPS = {
+      bem: [
+        { key: 'buLong', label: 'Bu lông' },
+        { key: 'go1', label: 'Gỗ 1' },
+        { key: 'bangDinh', label: 'Băng dính' }
+      ],
+      tool: [
+        { key: 'riu', label: '🪓 Rìu' },
+        { key: 'cua', label: 'Cưa' },
+        { key: 'xeng', label: '⛏️ Xẻng' }
+      ],
+      nl: [
+        { key: 'nguyenLieu', label: 'Nguyên liệu' }
+      ]
+    };
+    const TAKE_ITEM_NAME = {
+      buLong: 'Bu lông',
+      go1: 'Gỗ 1',
+      bangDinh: 'Băng dính',
+      riu: 'Rìu',
+      cua: 'Cưa',
+      xeng: 'Xẻng',
+      nguyenLieu: 'Nguyên liệu'
+    };
+
     const SORT_OPTIONS = [
       { val: 'id', label: '1 → 10', short: '1→10' },
       { val: 'conLaiDesc', label: 'Trống nhiều', short: 'Trống' },
@@ -971,6 +1103,7 @@
     };
 
     const NP_LABELS = {
+      takeQty: 'Số lượng lấy',
       editSucChua: 'Giới hạn kho',
       editDaDung: 'Kho đã sử dụng',
       editBuLong: 'Bu lông',
@@ -1886,6 +2019,250 @@
           ` : ''}
         </div>
       `;
+    }
+
+    // =====================================================================
+    // CHỨC NĂNG LẤY ĐỒ (BEM · DỤNG CỤ · NGUYÊN LIỆU | ƯU TIÊN KHO NHIỀU NHẤT)
+    // =====================================================================
+    function openTakeModal() {
+      closeNumpad();
+      if (!appData || !appData.farms.length) { showToast('⏳ Đang tải...'); return; }
+      document.getElementById('takeQty').value = 10;
+      setTakeGroup('bem');
+      document.getElementById('takeModal').classList.remove('hidden');
+      applyMobileInputMode();
+    }
+
+    function closeTakeModal() {
+      closeNumpad();
+      document.getElementById('takeModal').classList.add('hidden');
+    }
+
+    function setTakeGroup(group) {
+      closeNumpad();
+      takeState.group = group;
+
+      const styles = {
+        bem: 'bg-amber-400 text-slate-950 shadow-xs',
+        tool: 'bg-sky-600 text-white shadow-xs',
+        nl: 'bg-violet-600 text-white shadow-xs'
+      };
+      ['bem', 'tool', 'nl'].forEach(g => {
+        const btn = document.getElementById(`takeTab_${g}`);
+        btn.className = g === group
+          ? `h-9 text-xs font-extrabold rounded-lg transition ${styles[g]}`
+          : 'h-9 text-xs font-bold rounded-lg text-slate-600 dark:text-slate-300 transition';
+      });
+
+      const items = TAKE_GROUPS[group];
+      if (!items.some(it => it.key === takeState.itemKey)) {
+        takeState.itemKey = items[0].key;
+      }
+
+      const subWrap = document.getElementById('takeSubItemWrap');
+      if (group === 'nl') {
+        subWrap.classList.add('hidden');
+        subWrap.innerHTML = '';
+      } else {
+        subWrap.classList.remove('hidden');
+        subWrap.innerHTML = items.map(it => {
+          const active = takeState.itemKey === it.key;
+          const activeTone = group === 'bem'
+            ? 'bg-amber-100 dark:bg-amber-950/80 border-amber-500 text-amber-950 dark:text-amber-200'
+            : 'bg-sky-100 dark:bg-sky-950/80 border-sky-500 text-sky-950 dark:text-sky-200';
+          return `
+            <button type="button" onclick="setTakeItem('${it.key}')"
+              class="h-9 text-xs font-extrabold rounded-xl border-2 transition ${
+                active
+                  ? activeTone
+                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+              }">
+              ${it.label}
+            </button>
+          `;
+        }).join('');
+      }
+
+      refreshTakeFarms(true);
+    }
+
+    function setTakeItem(itemKey) {
+      takeState.itemKey = itemKey;
+      setTakeGroup(takeState.group);
+    }
+
+    function refreshTakeFarms(autoPickTop) {
+      if (!appData) return;
+      const key = takeState.itemKey;
+      const itemName = TAKE_ITEM_NAME[key];
+
+      // Sắp xếp kho theo số lượng món đang chọn GIẢM DẦN (ưu tiên kho nhiều nhất)
+      const sorted = [...appData.farms].sort((a, b) => {
+        const diff = (b[key] || 0) - (a[key] || 0);
+        return diff !== 0 ? diff : Number(a.id) - Number(b.id);
+      });
+
+      const totalAll = sorted.reduce((acc, f) => acc + (f[key] || 0), 0);
+      document.getElementById('takeItemTotalAll').textContent = `Tổng ${itemName}: ${fmtNum(totalAll)}`;
+
+      if (autoPickTop || !sorted.some(f => f.row === takeState.selectedRow)) {
+        takeState.selectedRow = sorted[0] ? sorted[0].row : null;
+      }
+
+      const sel = document.getElementById('takeFarmSelect');
+      sel.innerHTML = sorted.map((f, idx) => {
+        const qty = f[key] || 0;
+        const crown = idx === 0 && qty > 0 ? '🏆 ' : '';
+        return `<option value="${f.row}">${crown}Farm #${f.id} — Có ${fmtNum(qty)} ${itemName}</option>`;
+      }).join('');
+      if (takeState.selectedRow !== null) sel.value = takeState.selectedRow;
+
+      // Top 4 kho có nhiều nhất để chạm chọn 1 phát
+      const top4 = sorted.slice(0, 4);
+      document.getElementById('takeTopFarmsGrid').innerHTML = top4.map((f, idx) => {
+        const qty = f[key] || 0;
+        const active = f.row === takeState.selectedRow;
+        return `
+          <button type="button" onclick="pickTakeFarm(${f.row})"
+            class="text-left p-2 rounded-xl border-2 transition ${
+              active
+                ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 shadow-xs'
+                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-slate-300'
+            }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-slate-900 dark:text-white">${idx === 0 && qty > 0 ? '🏆 ' : ''}Farm #${f.id}</span>
+              <span class="tnum text-xs font-extrabold ${qty > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-slate-400'}">${fmtNum(qty)}</span>
+            </div>
+            <div class="tnum text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+              ${f.sucChua ? `Trống: ${fmtNum(f.conLai)}` : 'K.tính kho'}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      updateTakePreview();
+    }
+
+    function pickTakeFarm(row) {
+      takeState.selectedRow = Number(row);
+      document.getElementById('takeFarmSelect').value = takeState.selectedRow;
+      refreshTakeFarms(false);
+    }
+
+    function onTakeFarmSelectChange() {
+      takeState.selectedRow = Number(document.getElementById('takeFarmSelect').value);
+      refreshTakeFarms(false);
+    }
+
+    function setTakeQty(val) {
+      const f = appData?.farms.find(x => x.row === takeState.selectedRow);
+      const maxStock = f ? (f[takeState.itemKey] || 0) : 0;
+      const inp = document.getElementById('takeQty');
+      inp.value = val === 'all' ? maxStock : val;
+      updateTakePreview();
+      if (npState.activeInput === inp) updateNumpadDisplay();
+    }
+
+    function stepTakeQty(delta) {
+      const inp = document.getElementById('takeQty');
+      inp.value = Math.max(0, (Number(inp.value) || 0) + delta);
+      updateTakePreview();
+      if (npState.activeInput === inp) updateNumpadDisplay();
+    }
+
+    function updateTakePreview() {
+      if (!appData) return;
+      const f = appData.farms.find(x => x.row === takeState.selectedRow);
+      if (!f) return;
+
+      const key = takeState.itemKey;
+      const itemName = TAKE_ITEM_NAME[key];
+      const curr = f[key] || 0;
+      const qty = Math.max(0, Number(document.getElementById('takeQty').value) || 0);
+
+      document.getElementById('takeAvailBadge').textContent = `Farm #${f.id} có: ${fmtNum(curr)}`;
+
+      const box = document.getElementById('takePreviewBox');
+      const submitBtn = document.getElementById('takeSubmitBtn');
+
+      const notEnough = qty > curr;
+      const isZero = qty <= 0;
+      const afterItem = Math.max(0, curr - qty);
+      const hasCap = f.sucChua !== null && f.sucChua > 0;
+      const afterRem = hasCap ? (f.conLai ?? 0) + qty : null;
+
+      if (notEnough) {
+        box.className = 'rounded-2xl border-2 border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/40 p-3 space-y-2';
+        box.innerHTML = `
+          <div class="tnum text-xs font-extrabold text-rose-700 dark:text-rose-300">
+            ❌ Farm #${f.id} chỉ có ${fmtNum(curr)} ${itemName} (không đủ lấy ${fmtNum(qty)}).
+          </div>
+          ${curr > 0 ? `
+            <button type="button" onclick="setTakeQty('all')"
+              class="tnum w-full py-1.5 text-xs font-extrabold rounded-lg bg-rose-600 text-white hover:bg-rose-700">
+              Lấy hết ${fmtNum(curr)} ${itemName} của Farm #${f.id}
+            </button>
+          ` : ''}
+        `;
+      } else {
+        box.className = 'rounded-2xl border-2 border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 p-3 space-y-1.5';
+        box.innerHTML = `
+          <div class="tnum flex items-center justify-between text-xs font-extrabold">
+            <span class="text-slate-700 dark:text-slate-200">Farm #${f.id} · ${itemName}</span>
+            <span class="text-rose-700 dark:text-rose-300">${fmtNum(curr)} ➔ ${fmtNum(afterItem)} (−${fmtNum(qty)})</span>
+          </div>
+          ${hasCap ? `
+            <div class="tnum flex items-center justify-between text-xs font-bold pt-1 border-t border-emerald-200/80 dark:border-emerald-800/70">
+              <span class="text-slate-500 dark:text-slate-400">Chỗ trống kho sau khi lấy</span>
+              <span class="text-emerald-700 dark:text-emerald-300">${fmtNum(f.conLai)} ➔ ${fmtNum(afterRem)}</span>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      const disabled = notEnough || isZero;
+      submitBtn.disabled = disabled;
+      submitBtn.textContent = !disabled ? `✅ Lấy ${fmtNum(qty)} từ #${f.id}` : '✅ Xác nhận Lấy';
+      submitBtn.className = disabled
+        ? 'h-10 px-5 text-sm font-extrabold rounded-xl bg-slate-300 dark:bg-slate-700 text-slate-500 cursor-not-allowed whitespace-nowrap'
+        : 'h-10 px-5 text-sm font-extrabold rounded-xl bg-rose-600 text-white hover:bg-rose-700 whitespace-nowrap transition';
+    }
+
+    function submitTake() {
+      if (!appData) return;
+      const target = appData.farms.find(x => x.row === takeState.selectedRow);
+      if (!target) return;
+
+      const key = takeState.itemKey;
+      const itemName = TAKE_ITEM_NAME[key];
+      const curr = target[key] || 0;
+      const qty = Math.max(0, Number(document.getElementById('takeQty').value) || 0);
+
+      if (qty <= 0 || qty > curr) {
+        showToast(`⚠️ Số lượng lấy không hợp lệ (tối đa ${fmtNum(curr)})`);
+        return;
+      }
+
+      const snapshotBefore = JSON.parse(JSON.stringify(appData));
+      target[key] = Math.max(0, curr - qty);
+
+      recalcLocalData();
+      renderFarmDashboard();
+      closeTakeModal();
+      showToast(`📤 Đã lấy ${fmtNum(qty)} ${itemName} từ Farm #${target.id}`);
+
+      enqueueSync({
+        action: 'updateFarm',
+        row: target.row,
+        sucChua: target.sucChua ?? '',
+        buLong: target.buLong,
+        go1: target.go1,
+        bangDinh: target.bangDinh,
+        riu: target.riu,
+        cua: target.cua,
+        xeng: target.xeng,
+        nguyenLieu: target.nguyenLieu
+      }, snapshotBefore);
     }
 
     // =====================================================================
