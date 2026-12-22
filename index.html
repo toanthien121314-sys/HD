@@ -60,12 +60,75 @@
       appearance: textfield;
     }
 
-    /* Tự ẩn thanh điều hướng đáy khi mở bàn phím trên điện thoại */
-    body.kbd-open #mBottomNav {
+    /* Ẩn Bottom Nav khi mở bàn phím chữ hoặc bàn phím số tích hợp */
+    body.kbd-open #mBottomNav,
+    body.numpad-open #mBottomNav {
       display: none !important;
     }
     body.kbd-open #mobileMain {
       padding-bottom: 12px !important;
+    }
+
+    /* Bàn phím số tích hợp cho điện thoại (Dọc: bám đáy) */
+    #customNumpad {
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+    #customNumpad.hidden {
+      display: none !important;
+    }
+    .np-key {
+      height: 44px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: transform 0.06s, background-color 0.08s;
+    }
+    .np-key:active {
+      transform: scale(0.95);
+      background: #e2e8f0;
+    }
+    html.dark .np-key {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    html.dark .np-key:active {
+      background: #334155;
+    }
+    .np-fn {
+      background: #f1f5f9;
+      font-size: 16px;
+    }
+    html.dark .np-fn {
+      background: #0f172a;
+    }
+    .np-active-input {
+      outline: none !important;
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35) !important;
+    }
+
+    /* Đẩy nội dung lên phía trên bàn phím số khi cầm dọc */
+    body.numpad-open #mobileMain {
+      padding-bottom: 245px !important;
+    }
+    body.numpad-open .modal-wrap {
+      align-items: flex-start !important;
+      padding-top: 10px !important;
+      padding-bottom: 240px !important;
+    }
+    body.numpad-open .modal-box {
+      border-radius: 18px !important;
+      max-height: calc(100dvh - 252px) !important;
     }
 
     .app-card {
@@ -191,6 +254,41 @@
       .modal-compact-pad {
         padding-top: 8px !important;
         padding-bottom: 8px !important;
+      }
+
+      /* Cầm ngang: Bàn phím số bám gọn cạnh phải, không che hộp thoại */
+      #customNumpad {
+        top: 0;
+        bottom: 0;
+        right: 0;
+        left: auto;
+        width: 245px;
+        border-top: 0 !important;
+        border-left: 2px solid #cbd5e1;
+        display: flex;
+        flex-direction: column;
+      }
+      html.dark #customNumpad {
+        border-left-color: #334155;
+      }
+      #customNumpad .np-grid {
+        flex: 1;
+        align-content: center;
+      }
+      #customNumpad .np-key {
+        height: 48px;
+      }
+      body.numpad-open #mobileMain {
+        padding-bottom: 12px !important;
+        margin-right: 245px !important;
+      }
+      body.numpad-open .modal-wrap {
+        align-items: center !important;
+        padding: 6px 253px 6px 10px !important;
+      }
+      body.numpad-open .modal-box {
+        max-height: 96dvh !important;
+        max-width: 100% !important;
       }
     }
   </style>
@@ -447,7 +545,7 @@
                     <option value="go1">Gỗ 1</option>
                     <option value="bangDinh">Băng dính</option>
                   </select>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="tradeGiveQty" value="89" oninput="onTradeQtyInput('give')"
+                  <input type="number" autocomplete="off" min="0" id="tradeGiveQty" value="89" oninput="onTradeQtyInput('give')"
                     class="tnum w-full h-9 text-center text-base font-extrabold text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-800 border-2 border-rose-300 dark:border-rose-700 rounded-xl" />
                 </div>
 
@@ -464,7 +562,7 @@
                     <option value="bangDinh">Băng dính</option>
                     <option value="buLong">Bu lông</option>
                   </select>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="tradeRecvQty" value="60" oninput="onTradeQtyInput('recv')"
+                  <input type="number" autocomplete="off" min="0" id="tradeRecvQty" value="60" oninput="onTradeQtyInput('recv')"
                     class="tnum w-full h-9 text-center text-base font-extrabold text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-800 border-2 border-emerald-300 dark:border-emerald-700 rounded-xl" />
                 </div>
               </div>
@@ -557,17 +655,17 @@
               <div class="grid grid-cols-3 gap-2 text-center">
                 <div>
                   <label class="block text-[11px] font-bold text-amber-950 dark:text-amber-200 mb-0.5">Bu lông</label>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" max="89" id="buffBuLong" value="30" oninput="updateBuffBemUI()"
+                  <input type="number" autocomplete="off" min="0" max="89" id="buffBuLong" value="30" oninput="updateBuffBemUI()"
                     class="tnum w-full h-9 text-center text-base font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-amber-950 dark:text-amber-200 mb-0.5">Gỗ 1</label>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" max="89" id="buffGo1" value="29" oninput="updateBuffBemUI()"
+                  <input type="number" autocomplete="off" min="0" max="89" id="buffGo1" value="29" oninput="updateBuffBemUI()"
                     class="tnum w-full h-9 text-center text-base font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-amber-950 dark:text-amber-200 mb-0.5">Băng dính</label>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" max="89" id="buffBangDinh" value="30" oninput="updateBuffBemUI()"
+                  <input type="number" autocomplete="off" min="0" max="89" id="buffBangDinh" value="30" oninput="updateBuffBemUI()"
                     class="tnum w-full h-9 text-center text-base font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
               </div>
@@ -625,7 +723,7 @@
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="stepBuffToolSets(-1)"
                   class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 text-lg font-extrabold text-slate-900 dark:text-white">−</button>
-                <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="1" id="buffToolSets" value="1" oninput="updateBuffToolUI()"
+                <input type="number" autocomplete="off" min="1" id="buffToolSets" value="1" oninput="updateBuffToolUI()"
                   class="tnum flex-1 h-9 text-center text-base font-extrabold text-sky-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-400 rounded-xl" />
                 <button type="button" onclick="stepBuffToolSets(1)"
                   class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 text-lg font-extrabold text-slate-900 dark:text-white">+</button>
@@ -676,12 +774,12 @@
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-extrabold text-slate-700 dark:text-slate-300 uppercase mb-1">Giới hạn kho</label>
-                <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editSucChua" oninput="updateEditCalc()"
+                <input type="number" autocomplete="off" min="0" id="editSucChua" oninput="updateEditCalc()"
                   class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 rounded-xl px-2" />
               </div>
               <div>
                 <label class="block text-[11px] font-extrabold text-violet-700 dark:text-violet-300 uppercase mb-1">Kho đã sử dụng</label>
-                <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editDaDung" oninput="updateEditCalc()"
+                <input type="number" autocomplete="off" min="0" id="editDaDung" oninput="updateEditCalc()"
                   class="tnum w-full h-10 text-base font-extrabold text-center text-violet-900 dark:text-violet-200 bg-violet-50/70 dark:bg-violet-950/40 border-2 border-violet-400 dark:border-violet-600 rounded-xl px-2" />
               </div>
             </div>
@@ -691,15 +789,15 @@
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5 text-center">Bu lông</label>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editBuLong" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
+                  <input type="number" autocomplete="off" min="0" id="editBuLong" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5 text-center">Gỗ 1</label>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editGo1" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
+                  <input type="number" autocomplete="off" min="0" id="editGo1" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5 text-center">Băng dính</label>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editBangDinh" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
+                  <input type="number" autocomplete="off" min="0" id="editBangDinh" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
               </div>
             </div>
@@ -711,15 +809,15 @@
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5 text-center">Rìu</label>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editRiu" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
+                  <input type="number" autocomplete="off" min="0" id="editRiu" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5 text-center">Cưa</label>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editCua" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
+                  <input type="number" autocomplete="off" min="0" id="editCua" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5 text-center">Xẻng</label>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editXeng" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
+                  <input type="number" autocomplete="off" min="0" id="editXeng" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
                 </div>
               </div>
             </div>
@@ -783,8 +881,49 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- 4. BÀN PHÍM SỐ TÍCH HỢP CHO ĐIỆN THOẠI (KHÔNG BẬT THANH TRẮNG CHROME) -->
+  <!-- ===================================================================== -->
+  <div id="customNumpad" class="fixed z-[70] hidden bg-slate-200 dark:bg-slate-950 border-t-2 border-slate-300 dark:border-slate-700 shadow-[0_-6px_24px_rgba(0,0,0,0.35)] select-none">
+    <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 shrink-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="npFieldLabel" class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 uppercase truncate">Nhập số</span>
+        <span id="npValueDisplay" class="tnum px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 text-sm font-extrabold shrink-0">0</span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" onpointerdown="event.preventDefault(); npStep(-1)"
+          class="h-7 px-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white text-xs font-extrabold active:scale-95">−1</button>
+        <button type="button" onpointerdown="event.preventDefault(); npStep(1)"
+          class="h-7 px-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white text-xs font-extrabold active:scale-95">+1</button>
+        <button type="button" onpointerdown="event.preventDefault(); closeNumpad()"
+          class="h-7 w-7 rounded-lg bg-slate-700 dark:bg-slate-600 text-white text-xs font-extrabold active:scale-95 flex items-center justify-center">✕</button>
+      </div>
+    </div>
+
+    <div class="np-grid p-2 grid grid-cols-4 gap-1.5">
+      <button type="button" onpointerdown="event.preventDefault(); npDigit('1')" class="np-key">1</button>
+      <button type="button" onpointerdown="event.preventDefault(); npDigit('2')" class="np-key">2</button>
+      <button type="button" onpointerdown="event.preventDefault(); npDigit('3')" class="np-key">3</button>
+      <button type="button" onpointerdown="event.preventDefault(); npBackspace()" class="np-key np-fn">⌫</button>
+
+      <button type="button" onpointerdown="event.preventDefault(); npDigit('4')" class="np-key">4</button>
+      <button type="button" onpointerdown="event.preventDefault(); npDigit('5')" class="np-key">5</button>
+      <button type="button" onpointerdown="event.preventDefault(); npDigit('6')" class="np-key">6</button>
+      <button type="button" onpointerdown="event.preventDefault(); npClear()" class="np-key np-fn !text-rose-700 dark:!text-rose-400">C</button>
+
+      <button type="button" onpointerdown="event.preventDefault(); npDigit('7')" class="np-key">7</button>
+      <button type="button" onpointerdown="event.preventDefault(); npDigit('8')" class="np-key">8</button>
+      <button type="button" onpointerdown="event.preventDefault(); npDigit('9')" class="np-key">9</button>
+      <button type="button" onpointerdown="event.preventDefault(); npNext()" class="np-key !bg-indigo-100 dark:!bg-indigo-950 !text-indigo-800 dark:!text-indigo-200 !border-indigo-300 dark:!border-indigo-700 !text-xs">Tiếp ➔</button>
+
+      <button type="button" onpointerdown="event.preventDefault(); npDigit('00')" class="np-key !text-base">00</button>
+      <button type="button" onpointerdown="event.preventDefault(); npDigit('0')" class="np-key">0</button>
+      <button type="button" onpointerdown="event.preventDefault(); closeNumpad()" class="np-key col-span-2 !bg-emerald-700 !text-white !border-emerald-800 active:!bg-emerald-800 !text-sm">✓ Xong</button>
+    </div>
+  </div>
+
   <!-- Toast Thông báo -->
-  <div id="toastBox" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-xl whitespace-nowrap"></div>
+  <div id="toastBox" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[80] hidden px-4 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-xl whitespace-nowrap"></div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzB6fIGGbiz3lO1NhmnoVsXCQnCMaWIBihkAJKvjAJo2eI5RoVant2OL_pEHJbX5KLC/exec';
@@ -823,20 +962,195 @@
     let isSyncing = false;
     let toastTimer = null;
 
-    // Tự ẩn thanh Bottom Nav khi bàn phím ảo bật trên điện thoại
+    // =====================================================================
+    // BÀN PHÍM SỐ TÍCH HỢP CHO ĐIỆN THOẠI (KHÔNG GỌI BÀN PHÍM ANDROID)
+    // =====================================================================
+    const npState = {
+      activeInput: null,
+      replaceNext: true
+    };
+
+    const NP_LABELS = {
+      editSucChua: 'Giới hạn kho',
+      editDaDung: 'Kho đã sử dụng',
+      editBuLong: 'Bu lông',
+      editGo1: 'Gỗ 1',
+      editBangDinh: 'Băng dính',
+      editRiu: 'Rìu',
+      editCua: 'Cưa',
+      editXeng: 'Xẻng',
+      buffBuLong: 'Buff Bu lông',
+      buffGo1: 'Buff Gỗ 1',
+      buffBangDinh: 'Buff Băng dính',
+      buffToolSets: 'Số set (×90)',
+      tradeGiveQty: 'Đưa ra',
+      tradeRecvQty: 'Nhận về',
+      mCalcLimit: 'Giới hạn/ngày',
+      mCalcBoughtToday: 'Đã mua hôm nay',
+      mCalcCan_0: 'Cần Bu lông',
+      mCalcCan_1: 'Cần Gỗ 1',
+      mCalcCan_2: 'Cần Băng dính',
+      mCalcHienCo_0: 'Có Bu lông',
+      mCalcHienCo_1: 'Có Gỗ 1',
+      mCalcHienCo_2: 'Có Băng dính',
+      mCalcMua_0: 'Mua Bu lông',
+      mCalcMua_1: 'Mua Gỗ 1',
+      mCalcMua_2: 'Mua Băng dính'
+    };
+
+    function isMobileNumpadMode() {
+      const mView = document.getElementById('mobileView');
+      return mView && getComputedStyle(mView).display !== 'none';
+    }
+
+    function applyMobileInputMode() {
+      const mobile = isMobileNumpadMode();
+      document.querySelectorAll('input[type="number"]').forEach(el => {
+        if (mobile) {
+          el.setAttribute('readonly', 'readonly');
+          el.setAttribute('inputmode', 'none');
+        } else {
+          el.removeAttribute('readonly');
+          el.removeAttribute('inputmode');
+        }
+      });
+      if (!mobile && npState.activeInput) closeNumpad();
+    }
+
+    function updateNumpadDisplay() {
+      const disp = document.getElementById('npValueDisplay');
+      if (!disp || !npState.activeInput) return;
+      const val = npState.activeInput.value;
+      disp.textContent = val === '' ? '—' : fmtNum(val);
+      disp.className = npState.replaceNext
+        ? 'tnum px-2 py-0.5 rounded-md bg-emerald-500 text-white text-sm font-extrabold shrink-0'
+        : 'tnum px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 text-sm font-extrabold shrink-0';
+    }
+
+    function openNumpad(inputEl) {
+      if (!inputEl || !isMobileNumpadMode()) return;
+      if (npState.activeInput) npState.activeInput.classList.remove('np-active-input');
+
+      if (document.activeElement && document.activeElement !== document.body) {
+        document.activeElement.blur();
+      }
+
+      npState.activeInput = inputEl;
+      npState.replaceNext = true;
+      inputEl.classList.add('np-active-input');
+
+      document.getElementById('npFieldLabel').textContent = NP_LABELS[inputEl.id] || 'Nhập số';
+      updateNumpadDisplay();
+
+      document.getElementById('customNumpad').classList.remove('hidden');
+      document.body.classList.add('numpad-open');
+
+      setTimeout(() => {
+        try { inputEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+      }, 40);
+    }
+
+    function closeNumpad() {
+      if (npState.activeInput) {
+        npState.activeInput.classList.remove('np-active-input');
+        npState.activeInput = null;
+      }
+      const pad = document.getElementById('customNumpad');
+      if (pad) pad.classList.add('hidden');
+      document.body.classList.remove('numpad-open');
+    }
+
+    function fireNumpadInputEvent(el) {
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      updateNumpadDisplay();
+    }
+
+    function npDigit(str) {
+      const el = npState.activeInput;
+      if (!el) return;
+      let next;
+      if (npState.replaceNext) {
+        next = str === '00' ? '0' : str;
+        npState.replaceNext = false;
+      } else {
+        const curr = String(el.value || '');
+        if (curr === '' || curr === '0') {
+          next = str === '00' ? '0' : str;
+        } else {
+          next = (curr + str).slice(0, 6);
+        }
+      }
+      el.value = next;
+      fireNumpadInputEvent(el);
+    }
+
+    function npBackspace() {
+      const el = npState.activeInput;
+      if (!el) return;
+      npState.replaceNext = false;
+      const curr = String(el.value || '');
+      el.value = curr.length > 1 ? curr.slice(0, -1) : '';
+      fireNumpadInputEvent(el);
+    }
+
+    function npClear() {
+      const el = npState.activeInput;
+      if (!el) return;
+      npState.replaceNext = false;
+      el.value = '';
+      fireNumpadInputEvent(el);
+    }
+
+    function npStep(delta) {
+      const el = npState.activeInput;
+      if (!el) return;
+      npState.replaceNext = false;
+      const curr = Number(el.value) || 0;
+      const minVal = el.min !== '' ? Number(el.min) : 0;
+      el.value = Math.max(minVal, curr + delta);
+      fireNumpadInputEvent(el);
+    }
+
+    function npNext() {
+      const el = npState.activeInput;
+      if (!el) return;
+      const scope = el.closest('.modal-box') || el.closest('#mTabCalc') || document;
+      const list = [...scope.querySelectorAll('input[type="number"]')].filter(x => x.offsetParent !== null && !x.disabled);
+      const idx = list.indexOf(el);
+      if (idx === -1 || list.length <= 1) {
+        closeNumpad();
+        return;
+      }
+      openNumpad(list[(idx + 1) % list.length]);
+    }
+
+    document.addEventListener('click', (e) => {
+      const numInp = e.target.closest('input[type="number"]');
+      if (numInp && isMobileNumpadMode()) {
+        e.preventDefault();
+        openNumpad(numInp);
+        return;
+      }
+      if (npState.activeInput && !e.target.closest('#customNumpad') && !e.target.closest('button') && !e.target.closest('select')) {
+        closeNumpad();
+      }
+    });
+
     document.addEventListener('focusin', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+      if (e.target && e.target.tagName === 'INPUT' && e.target.type !== 'number') {
+        closeNumpad();
         document.body.classList.add('kbd-open');
       }
     });
     document.addEventListener('focusout', () => {
       setTimeout(() => {
         const active = document.activeElement;
-        if (!active || (active.tagName !== 'INPUT' && active.tagName !== 'TEXTAREA')) {
+        if (!active || active.tagName !== 'INPUT' || active.type === 'number') {
           document.body.classList.remove('kbd-open');
         }
       }, 80);
     });
+    window.addEventListener('resize', applyMobileInputMode);
 
     function fmtNum(v) {
       return (Number(v) || 0).toLocaleString('vi-VN');
@@ -859,7 +1173,7 @@
       if (m) m.textContent = msg;
     }
 
-    // --- CHẾ ĐỘ SÁNG / TỐI (ĐỒNG BỘ CẢ THEME-COLOR TRÌNH DUYỆT) ---
+    // --- CHẾ ĐỘ SÁNG / TỐI ---
     function syncThemeIcons() {
       const isDark = document.documentElement.classList.contains('dark');
       const icon = isDark ? '☀️' : '🌙';
@@ -1062,6 +1376,7 @@
     }
 
     function switchMobileTab(tab) {
+      closeNumpad();
       currentMobileTab = tab;
       ['farms', 'stats', 'calc'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
@@ -1695,6 +2010,7 @@
     }
 
     function openTradeModal() {
+      closeNumpad();
       if (!appData || !appData.farms.length) { showToast('⏳ Đang tải...'); return; }
       const plan = calcBemBalancePlan();
       renderTradeAutoSuggest(plan);
@@ -1709,9 +2025,13 @@
         refreshTradeModalAll(true);
       }
       document.getElementById('tradeModal').classList.remove('hidden');
+      applyMobileInputMode();
     }
 
-    function closeTradeModal() { document.getElementById('tradeModal').classList.add('hidden'); }
+    function closeTradeModal() {
+      closeNumpad();
+      document.getElementById('tradeModal').classList.add('hidden');
+    }
 
     function renderTradeAutoSuggest(plan) {
       const s = appData.summary;
@@ -2064,6 +2384,7 @@
     }
 
     function openBuffModal() {
+      closeNumpad();
       if (!appData || !appData.farms.length) { showToast('⏳ Đang tải...'); return; }
       const farmsSorted = [...appData.farms].sort((a, b) => Number(a.id) - Number(b.id));
 
@@ -2087,11 +2408,16 @@
       setBuffToolKind(buffState.toolKind);
       setBuffType(buffState.type);
       document.getElementById('buffModal').classList.remove('hidden');
+      applyMobileInputMode();
     }
 
-    function closeBuffModal() { document.getElementById('buffModal').classList.add('hidden'); }
+    function closeBuffModal() {
+      closeNumpad();
+      document.getElementById('buffModal').classList.add('hidden');
+    }
 
     function setBuffType(type) {
+      closeNumpad();
       buffState.type = type;
       const btnBem = document.getElementById('buffTabBem');
       const btnTool = document.getElementById('buffTabTool');
@@ -2232,11 +2558,14 @@
       const inp = document.getElementById('buffToolSets');
       inp.value = Math.max(1, (Number(inp.value) || 1) + delta);
       updateBuffToolUI();
+      if (npState.activeInput === inp) updateNumpadDisplay();
     }
 
     function setBuffToolSets(n) {
-      document.getElementById('buffToolSets').value = n;
+      const inp = document.getElementById('buffToolSets');
+      inp.value = n;
       updateBuffToolUI();
+      if (npState.activeInput === inp) updateNumpadDisplay();
     }
 
     function updateBuffToolUI() {
@@ -2443,12 +2772,12 @@
               <div class="grid grid-cols-3 gap-2">
                 <div class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-2 flex flex-col justify-between text-center">
                   <label for="mCalcLimit" class="text-[10px] font-extrabold text-slate-600 dark:text-slate-400 uppercase">Giới hạn</label>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="mCalcLimit" value="${calcState.limit}" oninput="syncAndUpdateCalc('m')"
+                  <input type="number" autocomplete="off" min="0" id="mCalcLimit" value="${calcState.limit}" oninput="syncAndUpdateCalc('m')"
                     class="tnum w-full mt-1 h-9 text-center text-base font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 rounded-lg" />
                 </div>
                 <div class="bg-rose-50/70 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-800 rounded-xl p-2 flex flex-col justify-between text-center">
                   <label for="mCalcBoughtToday" class="text-[10px] font-extrabold text-rose-700 dark:text-rose-300 uppercase">Đã mua</label>
-                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="mCalcBoughtToday" value="${calcState.boughtToday}" oninput="syncAndUpdateCalc('m')"
+                  <input type="number" autocomplete="off" min="0" id="mCalcBoughtToday" value="${calcState.boughtToday}" oninput="syncAndUpdateCalc('m')"
                     class="tnum w-full mt-1 h-9 text-center text-base font-extrabold text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-800 border-2 border-rose-300 dark:border-rose-700 rounded-lg" />
                 </div>
                 <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 rounded-xl p-2 flex flex-col justify-between text-center">
@@ -2479,17 +2808,17 @@
                 <div class="grid grid-cols-3 gap-2 text-center">
                   <div>
                     <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Cần</label>
-                    <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="mCalcCan_${i}" value="${calcState.can[i]}" oninput="syncAndUpdateCalc('m')"
+                    <input type="number" autocomplete="off" min="0" id="mCalcCan_${i}" value="${calcState.can[i]}" oninput="syncAndUpdateCalc('m')"
                       class="tnum w-full h-9 text-center text-sm font-extrabold text-slate-950 dark:text-white bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 rounded-xl" />
                   </div>
                   <div>
                     <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Hiện có</label>
-                    <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="mCalcHienCo_${i}" value="${calcState.hienCo[i]}" oninput="syncAndUpdateCalc('m')"
+                    <input type="number" autocomplete="off" min="0" id="mCalcHienCo_${i}" value="${calcState.hienCo[i]}" oninput="syncAndUpdateCalc('m')"
                       class="tnum w-full h-9 text-center text-sm font-extrabold text-slate-950 dark:text-white bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 rounded-xl" />
                   </div>
                   <div>
                     <label class="block text-[10px] font-extrabold text-amber-800 dark:text-amber-300 mb-0.5">Mua thêm</label>
-                    <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="mCalcMua_${i}" value="${calcState.mua[i]}" oninput="syncAndUpdateCalc('m')"
+                    <input type="number" autocomplete="off" min="0" id="mCalcMua_${i}" value="${calcState.mua[i]}" oninput="syncAndUpdateCalc('m')"
                       class="tnum w-full h-9 text-center text-sm font-extrabold text-amber-950 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-400 rounded-xl" />
                   </div>
                 </div>
@@ -2500,6 +2829,7 @@
       `;
 
       syncAndUpdateCalc('init');
+      applyMobileInputMode();
     }
 
     function syncAndUpdateCalc(source) {
@@ -2631,8 +2961,10 @@
     }
 
     function fixEditDaDungToMin(minVal) {
-      document.getElementById('editDaDung').value = minVal;
+      const el = document.getElementById('editDaDung');
+      el.value = minVal;
       updateEditCalc();
+      if (npState.activeInput === el) updateNumpadDisplay();
     }
 
     function updateEditCalc() {
@@ -2686,6 +3018,7 @@
     }
 
     function openModal(row) {
+      closeNumpad();
       const f = appData.farms.find(x => x.row === row);
       if (!f) return;
       document.getElementById('modalTitle').textContent = `Cập nhật Farm #${f.id}`;
@@ -2700,9 +3033,13 @@
       document.getElementById('editXeng').value = f.xeng;
       updateEditCalc();
       document.getElementById('editModal').classList.remove('hidden');
+      applyMobileInputMode();
     }
 
-    function closeModal() { document.getElementById('editModal').classList.add('hidden'); }
+    function closeModal() {
+      closeNumpad();
+      document.getElementById('editModal').classList.add('hidden');
+    }
 
     function saveFarm(e) {
       e.preventDefault();
@@ -2745,6 +3082,7 @@
     }
 
     function openUpgradeModal(row) {
+      closeNumpad();
       const target = appData.farms.find(x => x.row === row);
       if (!target || !isFarmUpgradable(target)) return;
 
@@ -2778,7 +3116,10 @@
       document.getElementById('upgradeModal').classList.remove('hidden');
     }
 
-    function closeUpgradeModal() { document.getElementById('upgradeModal').classList.add('hidden'); }
+    function closeUpgradeModal() {
+      closeNumpad();
+      document.getElementById('upgradeModal').classList.add('hidden');
+    }
 
     function submitUpgrade() {
       const targetRow = Number(document.getElementById('upgTargetRow').value);
@@ -2809,6 +3150,7 @@
     applyLandCols();
     renderSortPills();
     renderBothCalcs();
+    applyMobileInputMode();
     fetchData();
 
     if ('serviceWorker' in navigator) {
