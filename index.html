@@ -2,12 +2,12 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
   <title>Hay Day Farm Manager</title>
 
   <!-- Khai báo PWA -->
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#065f46" />
+  <meta id="themeColorMeta" name="theme-color" content="#065f46" />
   <link rel="icon" type="image/png" href="./logo219.png" />
   <link rel="apple-touch-icon" href="./logo512.png" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -21,21 +21,51 @@
     try {
       if (localStorage.getItem('hayday_theme_v1') === 'dark') {
         document.documentElement.classList.add('dark');
+        const meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', '#0f172a');
       }
     } catch (e) {}
   </script>
 
   <style>
+    html {
+      background: #e2e8f0;
+      color-scheme: light;
+    }
+    html.dark {
+      background: #0f172a;
+      color-scheme: dark;
+    }
     body {
       background: #e2e8f0;
       color: #0f172a;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
     }
     html.dark body {
       background: #0f172a;
       color: #f1f5f9;
+    }
+
+    /* Ẩn nút mũi tên mặc định của input number để số căn giữa tuyệt đối */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    /* Tự ẩn thanh điều hướng đáy khi mở bàn phím trên điện thoại */
+    body.kbd-open #mBottomNav {
+      display: none !important;
+    }
+    body.kbd-open #mobileMain {
+      padding-bottom: 12px !important;
     }
 
     .app-card {
@@ -96,8 +126,8 @@
       gap: 10px;
     }
 
-    /* 3. Điện thoại cầm ngang (Landscape: chiều cao <= 560px) */
-    @media (orientation: landscape) and (max-height: 560px) {
+    /* 3. Điện thoại cầm ngang thực sự (rộng >= 560px & cao <= 560px) */
+    @media (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
       #mTopHeader { display: none !important; }
       #mBottomNav { display: none !important; }
       #mPortTopArea { display: none !important; }
@@ -214,7 +244,7 @@
       <section class="flex flex-wrap items-center justify-between gap-3">
         <div id="pcSortPills" class="flex items-center gap-1.5 flex-wrap"></div>
         <div class="relative w-64">
-          <input id="pcSearchInput" oninput="setSearch(this.value)" type="text" placeholder="🔍 Tìm farm hoặc tag..."
+          <input id="pcSearchInput" oninput="setSearch(this.value)" type="text" autocomplete="off" placeholder="🔍 Tìm farm hoặc tag..."
             class="w-full h-9 px-3.5 text-xs font-bold text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:border-emerald-600 transition" />
         </div>
       </section>
@@ -323,7 +353,7 @@
               </button>
             </div>
             <div id="mSearchBarWrap" class="hidden">
-              <input id="mSearchInput" oninput="setSearch(this.value)" type="text" placeholder="Nhập số farm hoặc tag..."
+              <input id="mSearchInput" oninput="setSearch(this.value)" type="text" autocomplete="off" enterkeyhint="search" placeholder="Nhập số farm hoặc tag..."
                 class="w-full h-9 text-xs font-bold text-slate-900 dark:text-slate-100 placeholder-slate-400 bg-white dark:bg-slate-800 border-2 border-emerald-600 rounded-xl px-3 focus:outline-none" />
             </div>
           </div>
@@ -338,7 +368,7 @@
               class="h-7 px-2 text-[11px] font-extrabold rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 whitespace-nowrap">
               2 cột
             </button>
-            <input id="mLandSearchInput" oninput="setSearch(this.value)" type="text" placeholder="🔍 Tìm..."
+            <input id="mLandSearchInput" oninput="setSearch(this.value)" type="text" autocomplete="off" enterkeyhint="search" placeholder="🔍 Tìm..."
               class="w-20 focus:w-32 transition-all h-7 px-2 text-[11px] font-bold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:border-emerald-600" />
           </div>
         </div>
@@ -417,7 +447,7 @@
                     <option value="go1">Gỗ 1</option>
                     <option value="bangDinh">Băng dính</option>
                   </select>
-                  <input type="number" inputmode="numeric" min="0" id="tradeGiveQty" value="89" oninput="onTradeQtyInput('give')"
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="tradeGiveQty" value="89" oninput="onTradeQtyInput('give')"
                     class="tnum w-full h-9 text-center text-base font-extrabold text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-800 border-2 border-rose-300 dark:border-rose-700 rounded-xl" />
                 </div>
 
@@ -434,7 +464,7 @@
                     <option value="bangDinh">Băng dính</option>
                     <option value="buLong">Bu lông</option>
                   </select>
-                  <input type="number" inputmode="numeric" min="0" id="tradeRecvQty" value="60" oninput="onTradeQtyInput('recv')"
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="tradeRecvQty" value="60" oninput="onTradeQtyInput('recv')"
                     class="tnum w-full h-9 text-center text-base font-extrabold text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-800 border-2 border-emerald-300 dark:border-emerald-700 rounded-xl" />
                 </div>
               </div>
@@ -527,17 +557,17 @@
               <div class="grid grid-cols-3 gap-2 text-center">
                 <div>
                   <label class="block text-[11px] font-bold text-amber-950 dark:text-amber-200 mb-0.5">Bu lông</label>
-                  <input type="number" inputmode="numeric" min="0" max="89" id="buffBuLong" value="30" oninput="updateBuffBemUI()"
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" max="89" id="buffBuLong" value="30" oninput="updateBuffBemUI()"
                     class="tnum w-full h-9 text-center text-base font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-amber-950 dark:text-amber-200 mb-0.5">Gỗ 1</label>
-                  <input type="number" inputmode="numeric" min="0" max="89" id="buffGo1" value="29" oninput="updateBuffBemUI()"
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" max="89" id="buffGo1" value="29" oninput="updateBuffBemUI()"
                     class="tnum w-full h-9 text-center text-base font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-amber-950 dark:text-amber-200 mb-0.5">Băng dính</label>
-                  <input type="number" inputmode="numeric" min="0" max="89" id="buffBangDinh" value="30" oninput="updateBuffBemUI()"
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" max="89" id="buffBangDinh" value="30" oninput="updateBuffBemUI()"
                     class="tnum w-full h-9 text-center text-base font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
               </div>
@@ -595,7 +625,7 @@
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="stepBuffToolSets(-1)"
                   class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 text-lg font-extrabold text-slate-900 dark:text-white">−</button>
-                <input type="number" inputmode="numeric" min="1" id="buffToolSets" value="1" oninput="updateBuffToolUI()"
+                <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="1" id="buffToolSets" value="1" oninput="updateBuffToolUI()"
                   class="tnum flex-1 h-9 text-center text-base font-extrabold text-sky-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-400 rounded-xl" />
                 <button type="button" onclick="stepBuffToolSets(1)"
                   class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 text-lg font-extrabold text-slate-900 dark:text-white">+</button>
@@ -639,20 +669,19 @@
         <h2 id="modalTitle" class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">Cập nhật Farm</h2>
         <button onclick="closeModal()" class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-2xl font-bold leading-none px-1">&times;</button>
       </div>
-      <form id="editForm" onsubmit="saveFarm(event)" class="space-y-3">
+      <form id="editForm" autocomplete="off" onsubmit="saveFarm(event)" class="space-y-3">
         <input type="hidden" id="editRow" />
         <div class="land-2col space-y-3">
-          <!-- Cột trái khi ngang: Sức chứa + Kho đã sử dụng + BEM -->
           <div class="space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-extrabold text-slate-700 dark:text-slate-300 uppercase mb-1">Giới hạn kho</label>
-                <input type="number" inputmode="numeric" min="0" id="editSucChua" oninput="updateEditCalc()"
+                <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editSucChua" oninput="updateEditCalc()"
                   class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 rounded-xl px-2" />
               </div>
               <div>
                 <label class="block text-[11px] font-extrabold text-violet-700 dark:text-violet-300 uppercase mb-1">Kho đã sử dụng</label>
-                <input type="number" inputmode="numeric" min="0" id="editDaDung" oninput="updateEditCalc()"
+                <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editDaDung" oninput="updateEditCalc()"
                   class="tnum w-full h-10 text-base font-extrabold text-center text-violet-900 dark:text-violet-200 bg-violet-50/70 dark:bg-violet-950/40 border-2 border-violet-400 dark:border-violet-600 rounded-xl px-2" />
               </div>
             </div>
@@ -662,41 +691,39 @@
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5 text-center">Bu lông</label>
-                  <input type="number" inputmode="numeric" min="0" id="editBuLong" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editBuLong" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5 text-center">Gỗ 1</label>
-                  <input type="number" inputmode="numeric" min="0" id="editGo1" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editGo1" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5 text-center">Băng dính</label>
-                  <input type="number" inputmode="numeric" min="0" id="editBangDinh" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editBangDinh" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" />
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Cột phải khi ngang: Dụng cụ + Kết quả tự tính Nguyên liệu & Còn trống + Nút Lưu -->
           <div class="space-y-3 flex flex-col justify-between h-full">
             <div class="bg-sky-50 dark:bg-sky-950/35 border border-sky-300 dark:border-sky-700/70 rounded-xl p-2.5">
               <div class="text-[11px] font-extrabold text-sky-950 dark:text-sky-200 uppercase mb-1.5">Dụng cụ</div>
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5 text-center">Rìu</label>
-                  <input type="number" inputmode="numeric" min="0" id="editRiu" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editRiu" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5 text-center">Cưa</label>
-                  <input type="number" inputmode="numeric" min="0" id="editCua" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editCua" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5 text-center">Xẻng</label>
-                  <input type="number" inputmode="numeric" min="0" id="editXeng" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="editXeng" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" />
                 </div>
               </div>
             </div>
 
-            <!-- Hộp tính trực tiếp Nguyên liệu & Còn trống -->
             <div id="editLiveCalc" class="rounded-xl border-2 border-violet-200 dark:border-violet-800 bg-violet-50/70 dark:bg-violet-950/35 p-2.5 space-y-1.5"></div>
 
             <div class="grid grid-cols-2 gap-2.5 pt-0.5">
@@ -796,6 +823,21 @@
     let isSyncing = false;
     let toastTimer = null;
 
+    // Tự ẩn thanh Bottom Nav khi bàn phím ảo bật trên điện thoại
+    document.addEventListener('focusin', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+        document.body.classList.add('kbd-open');
+      }
+    });
+    document.addEventListener('focusout', () => {
+      setTimeout(() => {
+        const active = document.activeElement;
+        if (!active || (active.tagName !== 'INPUT' && active.tagName !== 'TEXTAREA')) {
+          document.body.classList.remove('kbd-open');
+        }
+      }, 80);
+    });
+
     function fmtNum(v) {
       return (Number(v) || 0).toLocaleString('vi-VN');
     }
@@ -817,7 +859,7 @@
       if (m) m.textContent = msg;
     }
 
-    // --- CHẾ ĐỘ SÁNG / TỐI ---
+    // --- CHẾ ĐỘ SÁNG / TỐI (ĐỒNG BỘ CẢ THEME-COLOR TRÌNH DUYỆT) ---
     function syncThemeIcons() {
       const isDark = document.documentElement.classList.contains('dark');
       const icon = isDark ? '☀️' : '🌙';
@@ -825,6 +867,8 @@
         const el = document.getElementById(id);
         if (el) el.textContent = icon;
       });
+      const meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', isDark ? '#0f172a' : '#065f46');
     }
 
     function toggleTheme() {
@@ -1139,13 +1183,12 @@
       renderMobileFarms(list);
     }
 
-    // Thanh tiến trình 3 màu (Vàng = BEM · Xanh = Dụng cụ · Tím = Nguyên liệu)
     function buildTriColorBar(bem, tools, nl, cap, heightClass) {
       if (!cap || cap <= 0) {
         return `<div class="w-full bg-slate-200 dark:bg-slate-700 ${heightClass} rounded-full overflow-hidden"></div>`;
       }
       const total = bem + tools + nl;
-      const base = Math.max(cap, total); // Nếu vượt 100% vẫn giữ tỷ lệ hiển thị đầy thanh
+      const base = Math.max(cap, total);
       const wBem = ((bem / base) * 100).toFixed(2);
       const wTool = ((tools / base) * 100).toFixed(2);
       const wNL = ((nl / base) * 100).toFixed(2);
@@ -1210,7 +1253,6 @@
 
       return `
         <div class="app-card p-2.5 flex flex-col justify-between gap-2 hover:border-emerald-500 transition">
-          <!-- Hàng 1: Mã farm + Tag + Nâng & Sửa -->
           <div class="flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="px-2 py-0.5 text-xs font-extrabold rounded-md bg-emerald-700 text-white shrink-0">#${f.id}</span>
@@ -1228,7 +1270,6 @@
             </div>
           </div>
 
-          <!-- Hàng 2: Đã dùng / Giới hạn kho + Trống + Thanh tiến trình 3 màu + Nguyên liệu -->
           <div class="space-y-1">
             <div class="flex items-baseline justify-between gap-1.5">
               <div class="tnum text-[14px] font-extrabold text-slate-950 dark:text-white whitespace-nowrap">
@@ -1251,7 +1292,6 @@
             </div>
           </div>
 
-          <!-- Hàng 3: Khối BEM nền vàng kem -->
           <div class="bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700/60 rounded-xl p-1.5">
             <div class="grid grid-cols-4 gap-1 items-center">
               ${bemItem('Bu lông', f.buLong)}
@@ -1264,7 +1304,6 @@
             </div>
           </div>
 
-          <!-- Hàng 4: Khối Dụng cụ nền xanh dương nhạt -->
           <div class="bg-sky-50 dark:bg-sky-950/35 border border-sky-300 dark:border-sky-700/60 rounded-xl p-1.5">
             <div class="grid grid-cols-4 gap-1 items-center">
               ${toolItem('Rìu', f.riu)}
@@ -1385,7 +1424,6 @@
         }
       });
 
-      // Dải 4 ô tóm tắt Cầm Dọc
       document.getElementById('mQuickStatsBar').innerHTML = `
         <div class="py-1.5 px-1 text-center">
           <div class="text-[9px] font-extrabold text-slate-600 dark:text-slate-400 uppercase">Trống</div>
@@ -1406,7 +1444,6 @@
         </div>
       `;
 
-      // Dải 1 dòng Cầm Ngang
       document.getElementById('mLandQuickInfo').innerHTML = `
         Trống <span class="text-emerald-700 dark:text-emerald-400">${fmtNum(s.totalRemaining)}</span>/${fmtNum(s.totalCapacity)}
         · BEM <span class="text-amber-700 dark:text-amber-400">${fmtNum(s.totalBem)}</span>
@@ -1414,7 +1451,6 @@
         · NL <span class="text-violet-700 dark:text-violet-400">${fmtNum(s.totalNguyenLieu)}</span>
       `;
 
-      // Tab Tổng quan
       document.getElementById('mStatsContent').innerHTML = `
         <div class="app-card p-4 bg-gradient-to-br from-emerald-800 to-emerald-950 text-white border-0">
           <div class="flex items-center justify-between">
@@ -2344,12 +2380,12 @@
         <div class="grid grid-cols-3 gap-3 mb-4">
           <div class="bg-slate-50 dark:bg-slate-900/60 border-2 border-slate-200 dark:border-slate-700 rounded-xl p-3 flex flex-col justify-between text-center">
             <label for="pcCalcLimit" class="text-[11px] font-extrabold text-slate-600 dark:text-slate-400 uppercase">Giới hạn / ngày</label>
-            <input type="number" min="0" id="pcCalcLimit" value="${calcState.limit}" oninput="syncAndUpdateCalc('pc')"
+            <input type="number" autocomplete="off" min="0" id="pcCalcLimit" value="${calcState.limit}" oninput="syncAndUpdateCalc('pc')"
               class="tnum w-full mt-2 h-10 text-center text-xl font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 rounded-lg" />
           </div>
           <div class="bg-rose-50/70 dark:bg-rose-950/30 border-2 border-rose-200 dark:border-rose-800 rounded-xl p-3 flex flex-col justify-between text-center">
             <label for="pcCalcBoughtToday" class="text-[11px] font-extrabold text-rose-700 dark:text-rose-300 uppercase">Đã mua hôm nay</label>
-            <input type="number" min="0" id="pcCalcBoughtToday" value="${calcState.boughtToday}" oninput="syncAndUpdateCalc('pc')"
+            <input type="number" autocomplete="off" min="0" id="pcCalcBoughtToday" value="${calcState.boughtToday}" oninput="syncAndUpdateCalc('pc')"
               class="tnum w-full mt-2 h-10 text-center text-xl font-extrabold text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-800 border-2 border-rose-300 dark:border-rose-700 rounded-lg" />
           </div>
           <div class="bg-emerald-50 dark:bg-emerald-950/30 border-2 border-emerald-200 dark:border-emerald-800 rounded-xl p-3 flex flex-col justify-between text-center">
@@ -2371,15 +2407,15 @@
             <tbody class="divide-y divide-slate-200 dark:divide-slate-700 font-bold text-slate-800 dark:text-slate-200">
               <tr>
                 <td class="p-2.5 text-left text-xs font-extrabold">Cần (Mục tiêu)</td>
-                ${[0,1,2].map(i => `<td class="p-2"><input type="number" min="0" id="pcCalcCan_${i}" value="${calcState.can[i]}" oninput="syncAndUpdateCalc('pc')" class="tnum w-24 text-center font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 rounded-lg py-1" /></td>`).join('')}
+                ${[0,1,2].map(i => `<td class="p-2"><input type="number" autocomplete="off" min="0" id="pcCalcCan_${i}" value="${calcState.can[i]}" oninput="syncAndUpdateCalc('pc')" class="tnum w-24 text-center font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 rounded-lg py-1" /></td>`).join('')}
               </tr>
               <tr>
                 <td class="p-2.5 text-left text-xs font-extrabold">Hiện có (Acc chính)</td>
-                ${[0,1,2].map(i => `<td class="p-2"><input type="number" min="0" id="pcCalcHienCo_${i}" value="${calcState.hienCo[i]}" oninput="syncAndUpdateCalc('pc')" class="tnum w-24 text-center font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 rounded-lg py-1" /></td>`).join('')}
+                ${[0,1,2].map(i => `<td class="p-2"><input type="number" autocomplete="off" min="0" id="pcCalcHienCo_${i}" value="${calcState.hienCo[i]}" oninput="syncAndUpdateCalc('pc')" class="tnum w-24 text-center font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 rounded-lg py-1" /></td>`).join('')}
               </tr>
               <tr class="bg-amber-50/70 dark:bg-amber-950/30">
                 <td class="p-2.5 text-left text-xs font-extrabold text-amber-950 dark:text-amber-200">Số lượng mua</td>
-                ${[0,1,2].map(i => `<td class="p-2"><input type="number" min="0" id="pcCalcMua_${i}" value="${calcState.mua[i]}" oninput="syncAndUpdateCalc('pc')" class="tnum w-24 text-center font-extrabold text-amber-950 dark:text-amber-200 bg-white dark:bg-slate-800 border-2 border-amber-400 rounded-lg py-1" /></td>`).join('')}
+                ${[0,1,2].map(i => `<td class="p-2"><input type="number" autocomplete="off" min="0" id="pcCalcMua_${i}" value="${calcState.mua[i]}" oninput="syncAndUpdateCalc('pc')" class="tnum w-24 text-center font-extrabold text-amber-950 dark:text-amber-200 bg-white dark:bg-slate-800 border-2 border-amber-400 rounded-lg py-1" /></td>`).join('')}
               </tr>
               <tr class="bg-emerald-50/50 dark:bg-emerald-950/25">
                 <td class="p-2.5 text-left text-xs font-extrabold text-emerald-900 dark:text-emerald-300">Sau khi mua</td>
@@ -2407,12 +2443,12 @@
               <div class="grid grid-cols-3 gap-2">
                 <div class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-2 flex flex-col justify-between text-center">
                   <label for="mCalcLimit" class="text-[10px] font-extrabold text-slate-600 dark:text-slate-400 uppercase">Giới hạn</label>
-                  <input type="number" inputmode="numeric" min="0" id="mCalcLimit" value="${calcState.limit}" oninput="syncAndUpdateCalc('m')"
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="mCalcLimit" value="${calcState.limit}" oninput="syncAndUpdateCalc('m')"
                     class="tnum w-full mt-1 h-9 text-center text-base font-extrabold text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 rounded-lg" />
                 </div>
                 <div class="bg-rose-50/70 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-800 rounded-xl p-2 flex flex-col justify-between text-center">
                   <label for="mCalcBoughtToday" class="text-[10px] font-extrabold text-rose-700 dark:text-rose-300 uppercase">Đã mua</label>
-                  <input type="number" inputmode="numeric" min="0" id="mCalcBoughtToday" value="${calcState.boughtToday}" oninput="syncAndUpdateCalc('m')"
+                  <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="mCalcBoughtToday" value="${calcState.boughtToday}" oninput="syncAndUpdateCalc('m')"
                     class="tnum w-full mt-1 h-9 text-center text-base font-extrabold text-rose-700 dark:text-rose-300 bg-white dark:bg-slate-800 border-2 border-rose-300 dark:border-rose-700 rounded-lg" />
                 </div>
                 <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 rounded-xl p-2 flex flex-col justify-between text-center">
@@ -2443,17 +2479,17 @@
                 <div class="grid grid-cols-3 gap-2 text-center">
                   <div>
                     <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Cần</label>
-                    <input type="number" inputmode="numeric" min="0" id="mCalcCan_${i}" value="${calcState.can[i]}" oninput="syncAndUpdateCalc('m')"
+                    <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="mCalcCan_${i}" value="${calcState.can[i]}" oninput="syncAndUpdateCalc('m')"
                       class="tnum w-full h-9 text-center text-sm font-extrabold text-slate-950 dark:text-white bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 rounded-xl" />
                   </div>
                   <div>
                     <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Hiện có</label>
-                    <input type="number" inputmode="numeric" min="0" id="mCalcHienCo_${i}" value="${calcState.hienCo[i]}" oninput="syncAndUpdateCalc('m')"
+                    <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="mCalcHienCo_${i}" value="${calcState.hienCo[i]}" oninput="syncAndUpdateCalc('m')"
                       class="tnum w-full h-9 text-center text-sm font-extrabold text-slate-950 dark:text-white bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 rounded-xl" />
                   </div>
                   <div>
                     <label class="block text-[10px] font-extrabold text-amber-800 dark:text-amber-300 mb-0.5">Mua thêm</label>
-                    <input type="number" inputmode="numeric" min="0" id="mCalcMua_${i}" value="${calcState.mua[i]}" oninput="syncAndUpdateCalc('m')"
+                    <input type="number" inputmode="numeric" autocomplete="off" enterkeyhint="done" min="0" id="mCalcMua_${i}" value="${calcState.mua[i]}" oninput="syncAndUpdateCalc('m')"
                       class="tnum w-full h-9 text-center text-sm font-extrabold text-amber-950 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-400 rounded-xl" />
                   </div>
                 </div>
