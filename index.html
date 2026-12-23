@@ -828,11 +828,13 @@
       });
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-    function renderSortPills() {
-      const pill = (o, cls) => `<button type="button" onclick="setSort('${o.val}')" class="${cls} font-extrabold rounded-full whitespace-nowrap transition ${uiState.sortBy === o.val ? 'bg-emerald-700 text-white shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600'}">${cls.includes('px-3.5') ? o.label : o.short}</button>`;
-      if ($('pcSortPills')) $('pcSortPills').innerHTML = SORT_OPTIONS.map(o => pill(o, 'h-8 px-3.5 text-xs hover:bg-slate-100')).join('');
-      if ($('mSortPills')) $('mSortPills').innerHTML = SORT_OPTIONS.map(o => pill(o, 'h-7 px-2.5 text-xs')).join('');
-      if ($('mLandSortPills')) $('mLandSortPills').innerHTML = SORT_OPTIONS.map(o => pill(o, 'h-7 px-2 text-[11px]')).join('');
+function renderSortPills() {
+      const n = appData?.farms?.length || 10;
+      const txt = (o, isPc) => o.val === 'id' ? (isPc ? `1 → ${n}` : `1→${n}`) : (isPc ? o.label : o.short);
+      const pill = (o, cls, isPc) => `<button type="button" onclick="setSort('${o.val}')" class="${cls} font-extrabold rounded-full whitespace-nowrap transition ${uiState.sortBy === o.val ? 'bg-emerald-700 text-white shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600'}">${txt(o, isPc)}</button>`;
+      if ($('pcSortPills')) $('pcSortPills').innerHTML = SORT_OPTIONS.map(o => pill(o, 'h-8 px-3.5 text-xs hover:bg-slate-100', true)).join('');
+      if ($('mSortPills')) $('mSortPills').innerHTML = SORT_OPTIONS.map(o => pill(o, 'h-7 px-2.5 text-xs', false)).join('');
+      if ($('mLandSortPills')) $('mLandSortPills').innerHTML = SORT_OPTIONS.map(o => pill(o, 'h-7 px-2 text-[11px]', false)).join('');
     }
     function getFilteredSortedFarms() {
       if (!appData) return [];
@@ -863,7 +865,7 @@
     function copyTag(tag) { if (!tag) return; navigator.clipboard.writeText(tag); showToast('📋 Đã copy: ' + (showFullTags ? tag : maskTag(tag))); }
 
     /* ================= RENDER DASHBOARD ================= */
-    function renderFarmDashboard() { if (!appData) return; renderPCSummary(); renderMobileQuickBarAndStats(); renderBothFarmLists(); }
+ function renderFarmDashboard() { if (!appData) return; renderSortPills(); renderPCSummary(); renderMobileQuickBarAndStats(); renderBothFarmLists(); }
     function renderBothFarmLists() {
       if (!appData) return;
       const list = getFilteredSortedFarms();
