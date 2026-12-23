@@ -479,45 +479,73 @@
     </div>
   </div>
 
-  <!-- Modal Sửa Nhanh (Sửa BEM / DC tự tăng giảm Kho đã sử dụng; gõ Kho đã sử dụng mới đổi Nguyên liệu) -->
+  <!-- Modal Sửa Nhanh (Hỗ trợ gõ trực tiếp + / - và thanh Cộng / Trừ nhanh) -->
   <div id="editModal" class="modal-wrap fixed inset-0 z-50 hidden bg-slate-900/65 flex items-end sm:items-center justify-center sm:p-4">
-    <div class="modal-box bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl border-t-2 sm:border border-slate-300 dark:border-slate-700 space-y-3 max-h-[94dvh] overflow-y-auto no-scrollbar">
+    <div class="modal-box bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl border-t-2 sm:border border-slate-300 dark:border-slate-700 space-y-2.5 max-h-[94dvh] overflow-y-auto no-scrollbar">
       <div class="modal-drag-bar w-10 h-1.5 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto sm:hidden -mt-1"></div>
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2.5">
-        <h2 id="modalTitle" class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">Cập nhật Farm</h2>
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+        <div>
+          <h2 id="modalTitle" class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white leading-tight">Cập nhật Farm</h2>
+          <p class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Có thể gõ trực tiếp phép tính trong ô (VD: 41+15, 100-20)</p>
+        </div>
         <button onclick="closeModal()" class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-2xl font-bold leading-none px-1">&times;</button>
       </div>
-      <form id="editForm" autocomplete="off" onsubmit="saveFarm(event)" class="space-y-3">
+
+      <!-- Thanh Cộng / Trừ nhanh cho ô đang chọn -->
+      <div class="rounded-xl border border-emerald-300 dark:border-emerald-700/70 bg-emerald-50/70 dark:bg-emerald-950/35 px-2.5 py-2 space-y-1.5">
+        <div class="flex items-center justify-between gap-1.5">
+          <div id="editActiveLabel" class="tnum text-[11px] font-extrabold text-emerald-900 dark:text-emerald-200 truncate">⚡ Bu lông</div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onmousedown="event.preventDefault()" onclick="stepEditActive(-10)" class="h-6 px-1.5 text-[11px] font-extrabold rounded-md bg-white dark:bg-slate-800 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 active:scale-95">−10</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="stepEditActive(-1)" class="h-6 px-1.5 text-[11px] font-extrabold rounded-md bg-white dark:bg-slate-800 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 active:scale-95">−1</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="stepEditActive(1)" class="h-6 px-1.5 text-[11px] font-extrabold rounded-md bg-white dark:bg-slate-800 border border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-300 active:scale-95">+1</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="stepEditActive(10)" class="h-6 px-1.5 text-[11px] font-extrabold rounded-md bg-white dark:bg-slate-800 border border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-300 active:scale-95">+10</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input type="number" autocomplete="off" min="0" id="editDeltaInput" placeholder="Nhập số cộng / trừ..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault();}"
+            class="tnum flex-1 h-8 px-2.5 text-xs font-extrabold text-center text-slate-950 dark:text-white placeholder-slate-400 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:border-emerald-500" />
+          <button type="button" onmousedown="event.preventDefault()" onclick="applyEditDelta(-1)"
+            class="h-8 px-3 text-xs font-extrabold rounded-lg bg-rose-600 text-white hover:bg-rose-700 active:scale-95 whitespace-nowrap">− Trừ</button>
+          <button type="button" onmousedown="event.preventDefault()" onclick="applyEditDelta(1)"
+            class="h-8 px-3 text-xs font-extrabold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 whitespace-nowrap">+ Cộng</button>
+        </div>
+      </div>
+
+      <form id="editForm" autocomplete="off" onsubmit="saveFarm(event)" class="space-y-2.5">
         <input type="hidden" id="editRow" />
-        <div class="land-2col space-y-3">
-          <div class="space-y-3">
+        <div class="land-2col space-y-2.5">
+          <div class="space-y-2.5">
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-extrabold text-slate-700 dark:text-slate-300 uppercase mb-1">Giới hạn kho</label>
-                <input type="number" autocomplete="off" min="0" id="editSucChua" oninput="updateEditCalc()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 rounded-xl px-2" />
+                <input type="text" data-num="1" data-calc="1" autocomplete="off" id="editSucChua" onfocus="setEditActive('editSucChua')" oninput="updateEditCalc();updateEditActiveLabel()" onblur="resolveCalcInput(this)"
+                  class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 rounded-xl px-2" />
               </div>
               <div>
                 <label class="block text-[11px] font-extrabold text-violet-700 dark:text-violet-300 uppercase mb-1">Kho đã sử dụng</label>
-                <input type="number" autocomplete="off" min="0" id="editDaDung" oninput="onEditDaDungInput()" class="tnum w-full h-10 text-base font-extrabold text-center text-violet-900 dark:text-violet-200 bg-violet-50/70 dark:bg-violet-950/40 border-2 border-violet-400 dark:border-violet-600 rounded-xl px-2" />
+                <input type="text" data-num="1" data-calc="1" autocomplete="off" id="editDaDung" onfocus="setEditActive('editDaDung')" oninput="onEditDaDungInput();updateEditActiveLabel()" onblur="resolveCalcInput(this)"
+                  class="tnum w-full h-10 text-base font-extrabold text-center text-violet-900 dark:text-violet-200 bg-violet-50/70 dark:bg-violet-950/40 border-2 border-violet-400 dark:border-violet-600 rounded-xl px-2" />
               </div>
             </div>
             <div class="bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700/70 rounded-xl p-2.5">
               <div class="text-[11px] font-extrabold text-amber-950 dark:text-amber-200 uppercase mb-1.5">Vật liệu BEM</div>
               <div class="grid grid-cols-3 gap-2 text-center">
-                <div><label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5">Bu lông</label><input type="number" autocomplete="off" min="0" id="editBuLong" oninput="onEditItemInput()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" /></div>
-                <div><label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5">Gỗ 1</label><input type="number" autocomplete="off" min="0" id="editGo1" oninput="onEditItemInput()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" /></div>
-                <div><label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5">Băng dính</label><input type="number" autocomplete="off" min="0" id="editBangDinh" oninput="onEditItemInput()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" /></div>
+                <div><label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5">Bu lông</label><input type="text" data-num="1" data-calc="1" autocomplete="off" id="editBuLong" onfocus="setEditActive('editBuLong')" oninput="onEditItemInput();updateEditActiveLabel()" onblur="resolveCalcInput(this)" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" /></div>
+                <div><label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5">Gỗ 1</label><input type="text" data-num="1" data-calc="1" autocomplete="off" id="editGo1" onfocus="setEditActive('editGo1')" oninput="onEditItemInput();updateEditActiveLabel()" onblur="resolveCalcInput(this)" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" /></div>
+                <div><label class="block text-[11px] font-bold text-amber-900 dark:text-amber-200 mb-0.5">Băng dính</label><input type="text" data-num="1" data-calc="1" autocomplete="off" id="editBangDinh" onfocus="setEditActive('editBangDinh')" oninput="onEditItemInput();updateEditActiveLabel()" onblur="resolveCalcInput(this)" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-amber-300 dark:border-amber-700 rounded-xl" /></div>
               </div>
             </div>
           </div>
 
-          <div class="space-y-3 flex flex-col justify-between h-full">
+          <div class="space-y-2.5 flex flex-col justify-between h-full">
             <div class="bg-sky-50 dark:bg-sky-950/35 border border-sky-300 dark:border-sky-700/70 rounded-xl p-2.5">
               <div class="text-[11px] font-extrabold text-sky-950 dark:text-sky-200 uppercase mb-1.5">Dụng cụ</div>
               <div class="grid grid-cols-3 gap-2 text-center">
-                <div><label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5">Rìu</label><input type="number" autocomplete="off" min="0" id="editRiu" oninput="onEditItemInput()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" /></div>
-                <div><label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5">Cưa</label><input type="number" autocomplete="off" min="0" id="editCua" oninput="onEditItemInput()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" /></div>
-                <div><label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5">Xẻng</label><input type="number" autocomplete="off" min="0" id="editXeng" oninput="onEditItemInput()" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" /></div>
+                <div><label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5">Rìu</label><input type="text" data-num="1" data-calc="1" autocomplete="off" id="editRiu" onfocus="setEditActive('editRiu')" oninput="onEditItemInput();updateEditActiveLabel()" onblur="resolveCalcInput(this)" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" /></div>
+                <div><label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5">Cưa</label><input type="text" data-num="1" data-calc="1" autocomplete="off" id="editCua" onfocus="setEditActive('editCua')" oninput="onEditItemInput();updateEditActiveLabel()" onblur="resolveCalcInput(this)" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" /></div>
+                <div><label class="block text-[11px] font-bold text-sky-900 dark:text-sky-200 mb-0.5">Xẻng</label><input type="text" data-num="1" data-calc="1" autocomplete="off" id="editXeng" onfocus="setEditActive('editXeng')" oninput="onEditItemInput();updateEditActiveLabel()" onblur="resolveCalcInput(this)" class="tnum w-full h-10 text-base font-extrabold text-center text-slate-950 dark:text-white bg-white dark:bg-slate-800 border-2 border-sky-300 dark:border-sky-700 rounded-xl" /></div>
               </div>
             </div>
             <div id="editLiveCalc" class="rounded-xl border-2 border-violet-200 dark:border-violet-800 bg-violet-50/70 dark:bg-violet-950/35 p-2.5 space-y-1.5"></div>
@@ -531,7 +559,7 @@
     </div>
   </div>
 
-  <!-- Modal Nâng Kho (Hiển thị rõ Kho đã dùng trừ 3×BEM và Còn trống sau nâng) -->
+  <!-- Modal Nâng Kho -->
   <div id="upgradeModal" class="modal-wrap fixed inset-0 z-50 hidden bg-slate-900/65 flex items-end sm:items-center justify-center sm:p-4">
     <div class="modal-box bg-white dark:bg-slate-800 rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl border-t-2 sm:border border-slate-300 dark:border-slate-700 overflow-hidden">
       <div class="modal-drag-bar w-10 h-1.5 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto sm:hidden mt-3"></div>
@@ -563,7 +591,7 @@
     </div>
   </div>
 
-  <!-- 4. BÀN PHÍM SỐ TÍCH HỢP CHO ĐIỆN THOẠI -->
+  <!-- 4. BÀN PHÍM SỐ TÍCH HỢP CHO ĐIỆN THOẠI (CÓ PHÍM + / − VÀ −10 / +10) -->
   <div id="customNumpad" class="fixed z-[70] hidden bg-slate-200 dark:bg-slate-950 border-t-2 border-slate-300 dark:border-slate-700 shadow-[0_-6px_24px_rgba(0,0,0,.35)] select-none">
     <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 shrink-0">
       <div class="flex items-center gap-1.5 min-w-0">
@@ -571,8 +599,8 @@
         <span id="npValueDisplay" class="tnum px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 text-sm font-extrabold shrink-0">0</span>
       </div>
       <div class="flex items-center gap-1 shrink-0">
-        <button type="button" onpointerdown="event.preventDefault();npStep(-1)" class="h-7 px-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-extrabold active:scale-95">−1</button>
-        <button type="button" onpointerdown="event.preventDefault();npStep(1)" class="h-7 px-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-extrabold active:scale-95">+1</button>
+        <button type="button" onpointerdown="event.preventDefault();npStep(-10)" class="h-7 px-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-extrabold active:scale-95">−10</button>
+        <button type="button" onpointerdown="event.preventDefault();npStep(10)" class="h-7 px-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-extrabold active:scale-95">+10</button>
         <button type="button" onpointerdown="event.preventDefault();closeNumpad()" class="h-7 w-7 rounded-lg bg-slate-700 dark:bg-slate-600 text-white text-xs font-extrabold flex items-center justify-center">✕</button>
       </div>
     </div>
@@ -584,14 +612,15 @@
       <button type="button" onpointerdown="event.preventDefault();npDigit('4')" class="np-key">4</button>
       <button type="button" onpointerdown="event.preventDefault();npDigit('5')" class="np-key">5</button>
       <button type="button" onpointerdown="event.preventDefault();npDigit('6')" class="np-key">6</button>
-      <button type="button" onpointerdown="event.preventDefault();npClear()" class="np-key np-fn !text-rose-700 dark:!text-rose-400">C</button>
+      <button type="button" onpointerdown="event.preventDefault();npOp('+')" class="np-key !bg-emerald-100 dark:!bg-emerald-950 !text-emerald-800 dark:!text-emerald-200 !border-emerald-400 dark:!border-emerald-700">+</button>
       <button type="button" onpointerdown="event.preventDefault();npDigit('7')" class="np-key">7</button>
       <button type="button" onpointerdown="event.preventDefault();npDigit('8')" class="np-key">8</button>
       <button type="button" onpointerdown="event.preventDefault();npDigit('9')" class="np-key">9</button>
-      <button type="button" onpointerdown="event.preventDefault();npNext()" class="np-key !bg-indigo-100 dark:!bg-indigo-950 !text-indigo-800 dark:!text-indigo-200 !border-indigo-300 dark:!border-indigo-700 !text-xs">Tiếp ➔</button>
-      <button type="button" onpointerdown="event.preventDefault();npDigit('00')" class="np-key !text-base">00</button>
+      <button type="button" onpointerdown="event.preventDefault();npOp('-')" class="np-key !bg-rose-100 dark:!bg-rose-950 !text-rose-700 dark:!text-rose-300 !border-rose-300 dark:!border-rose-700">−</button>
+      <button type="button" onpointerdown="event.preventDefault();npClear()" class="np-key np-fn !text-rose-700 dark:!text-rose-400">C</button>
       <button type="button" onpointerdown="event.preventDefault();npDigit('0')" class="np-key">0</button>
-      <button type="button" onpointerdown="event.preventDefault();closeNumpad()" class="np-key col-span-2 !bg-emerald-700 !text-white !border-emerald-800 !text-sm">✓ Xong</button>
+      <button type="button" onpointerdown="event.preventDefault();npNext()" class="np-key !bg-indigo-100 dark:!bg-indigo-950 !text-indigo-800 dark:!text-indigo-200 !border-indigo-300 dark:!border-indigo-700 !text-xs">Tiếp ➔</button>
+      <button type="button" onpointerdown="event.preventDefault();closeNumpad()" class="np-key !bg-emerald-700 !text-white !border-emerald-800 !text-sm">✓ Xong</button>
     </div>
   </div>
 
@@ -603,7 +632,7 @@
     const fmtNum = v => (Number(v) || 0).toLocaleString('vi-VN');
     const farmPayload = f => ({ action: 'updateFarm', row: f.row, sucChua: f.sucChua ?? '', buLong: f.buLong, go1: f.go1, bangDinh: f.bangDinh, riu: f.riu, cua: f.cua, xeng: f.xeng, nguyenLieu: f.nguyenLieu });
 
-    let appData = null, showFullTags = false, isSyncing = false, toastTimer = null, editNlLock = 0;
+    let appData = null, showFullTags = false, isSyncing = false, toastTimer = null, editNlLock = 0, editActiveId = 'editBuLong';
     let landCols = Number(localStorage.getItem('hayday_land_cols_v1')) === 3 ? 3 : 2;
     const uiState = { sortBy: 'id', keyword: '' };
     const syncQueue = [];
@@ -629,10 +658,30 @@
       { val: 'nlDesc', label: 'NL nhiều', short: 'NL' }
     ];
 
+    /* ================= TÍNH BIỂU THỨC CỘNG / TRỪ AN TOÀN ================= */
+    function parseCalcExpr(raw) {
+      const s = String(raw ?? '').replace(/\s+/g, '');
+      if (!s) return 0;
+      const tokens = s.match(/[+-]?\d+/g);
+      if (!tokens) return 0;
+      return Math.max(0, tokens.reduce((acc, t) => acc + Number(t), 0));
+    }
+    function resolveCalcInput(el) {
+      if (!el || el.dataset.calc !== '1') return;
+      if (el.id === 'editSucChua' && el.value.trim() === '') return;
+      const val = parseCalcExpr(el.value);
+      if (String(val) !== el.value.trim()) {
+        el.value = val;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      updateEditActiveLabel();
+    }
+
     /* ================= BÀN PHÍM SỐ TÍCH HỢP ================= */
+    const NUM_SEL = 'input[type="number"], input[data-num="1"]';
     const npState = { activeInput: null, replaceNext: true };
     const NP_LABELS = {
-      takeQty: 'Số lượng lấy', editSucChua: 'Giới hạn kho', editDaDung: 'Kho đã sử dụng',
+      takeQty: 'Số lượng lấy', editDeltaInput: 'Số cộng / trừ', editSucChua: 'Giới hạn kho', editDaDung: 'Kho đã sử dụng',
       editBuLong: 'Bu lông', editGo1: 'Gỗ 1', editBangDinh: 'Băng dính', editRiu: 'Rìu', editCua: 'Cưa', editXeng: 'Xẻng',
       buffBuLong: 'Buff Bu lông', buffGo1: 'Buff Gỗ 1', buffBangDinh: 'Buff Băng dính', buffToolSets: 'Số set (×90)',
       tradeGiveQty: 'Đưa ra', tradeRecvQty: 'Nhận về', mCalcLimit: 'Giới hạn/ngày', mCalcBoughtToday: 'Đã mua hôm nay',
@@ -644,7 +693,7 @@
     const isMobileNumpadMode = () => $('mobileView') && getComputedStyle($('mobileView')).display !== 'none';
     function applyMobileInputMode() {
       const m = isMobileNumpadMode();
-      document.querySelectorAll('input[type="number"]').forEach(el => {
+      document.querySelectorAll(NUM_SEL).forEach(el => {
         if (m) { el.setAttribute('readonly', 'readonly'); el.setAttribute('inputmode', 'none'); }
         else { el.removeAttribute('readonly'); el.removeAttribute('inputmode'); }
       });
@@ -653,17 +702,26 @@
     function updateNumpadDisplay() {
       const d = $('npValueDisplay'), el = npState.activeInput;
       if (!d || !el) return;
-      d.textContent = el.value === '' ? '—' : fmtNum(el.value);
+      const v = el.value.trim();
+      if (el.dataset.calc === '1' && /[+-]/.test(v)) {
+        d.textContent = `${v} = ${fmtNum(parseCalcExpr(v))}`;
+      } else {
+        d.textContent = v === '' ? '—' : fmtNum(parseCalcExpr(v));
+      }
       d.className = npState.replaceNext
         ? 'tnum px-2 py-0.5 rounded-md bg-emerald-500 text-white text-sm font-extrabold shrink-0'
         : 'tnum px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 text-sm font-extrabold shrink-0';
     }
     function openNumpad(el) {
       if (!el || !isMobileNumpadMode()) return;
-      npState.activeInput?.classList.remove('np-active-input');
+      if (npState.activeInput && npState.activeInput !== el) {
+        resolveCalcInput(npState.activeInput);
+        npState.activeInput.classList.remove('np-active-input');
+      }
       if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       npState.activeInput = el; npState.replaceNext = true;
       el.classList.add('np-active-input');
+      if (el.dataset.calc === '1') setEditActive(el.id);
       $('npFieldLabel').textContent = NP_LABELS[el.id] || 'Nhập số';
       updateNumpadDisplay();
       $('customNumpad').classList.remove('hidden');
@@ -671,17 +729,29 @@
       setTimeout(() => { try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 40);
     }
     function closeNumpad() {
-      npState.activeInput?.classList.remove('np-active-input');
-      npState.activeInput = null;
+      if (npState.activeInput) {
+        resolveCalcInput(npState.activeInput);
+        npState.activeInput.classList.remove('np-active-input');
+        npState.activeInput = null;
+      }
       $('customNumpad')?.classList.add('hidden');
       document.body.classList.remove('numpad-open');
     }
     const fireNp = el => { el.dispatchEvent(new Event('input', { bubbles: true })); updateNumpadDisplay(); };
     function npDigit(s) {
       const el = npState.activeInput; if (!el) return;
-      const cur = String(el.value || '');
-      el.value = npState.replaceNext ? (s === '00' ? '0' : s) : ((cur === '' || cur === '0') ? (s === '00' ? '0' : s) : (cur + s).slice(0, 6));
+      const cur = String(el.value || ''), maxLen = el.dataset.calc === '1' ? 14 : 6;
+      el.value = npState.replaceNext ? s : ((cur === '' || cur === '0') ? s : (cur + s).slice(0, maxLen));
       npState.replaceNext = false; fireNp(el);
+    }
+    function npOp(op) {
+      const el = npState.activeInput; if (!el) return;
+      if (el.dataset.calc !== '1') return npStep(op === '+' ? 1 : -1);
+      npState.replaceNext = false;
+      const cur = String(el.value || '').trim();
+      if (!cur) return;
+      el.value = /[+-]$/.test(cur) ? cur.slice(0, -1) + op : (cur + op).slice(0, 14);
+      fireNp(el);
     }
     function npBackspace() {
       const el = npState.activeInput; if (!el) return;
@@ -692,23 +762,30 @@
     function npStep(d) {
       const el = npState.activeInput; if (!el) return;
       npState.replaceNext = false;
-      el.value = Math.max(el.min !== '' ? Number(el.min) : 0, (Number(el.value) || 0) + d);
+      const base = el.dataset.calc === '1' ? parseCalcExpr(el.value) : (Number(el.value) || 0);
+      el.value = Math.max(el.min !== '' ? Number(el.min) : 0, base + d);
       fireNp(el);
     }
     function npNext() {
       const el = npState.activeInput; if (!el) return;
+      resolveCalcInput(el);
       const scope = el.closest('.modal-box') || el.closest('#mTabCalc') || document;
-      const list = [...scope.querySelectorAll('input[type="number"]')].filter(x => x.offsetParent !== null && !x.disabled);
+      const list = [...scope.querySelectorAll(NUM_SEL)].filter(x => x.offsetParent !== null && !x.disabled && x.id !== 'editDeltaInput');
       const idx = list.indexOf(el);
       idx === -1 || list.length <= 1 ? closeNumpad() : openNumpad(list[(idx + 1) % list.length]);
     }
     document.addEventListener('click', e => {
-      const inp = e.target.closest('input[type="number"]');
+      const inp = e.target.closest(NUM_SEL);
       if (inp && isMobileNumpadMode()) { e.preventDefault(); openNumpad(inp); return; }
       if (npState.activeInput && !e.target.closest('#customNumpad') && !e.target.closest('button') && !e.target.closest('select')) closeNumpad();
     });
-    document.addEventListener('focusin', e => { if (e.target?.tagName === 'INPUT' && e.target.type !== 'number') { closeNumpad(); document.body.classList.add('kbd-open'); } });
-    document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || a.tagName !== 'INPUT' || a.type === 'number') document.body.classList.remove('kbd-open'); }, 80));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target?.dataset?.calc === '1' && /[+-]/.test(e.target.value)) {
+        e.preventDefault(); resolveCalcInput(e.target);
+      }
+    });
+    document.addEventListener('focusin', e => { if (e.target?.tagName === 'INPUT' && !e.target.matches(NUM_SEL)) { closeNumpad(); document.body.classList.add('kbd-open'); } });
+    document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || a.tagName !== 'INPUT' || a.matches(NUM_SEL)) document.body.classList.remove('kbd-open'); }, 80));
     window.addEventListener('resize', applyMobileInputMode);
 
     /* ================= TIỆN ÍCH CHUNG & ĐỒNG BỘ ================= */
@@ -1444,27 +1521,53 @@
     function resetCalcBuy() { calcState.mua = [0, 0, 0]; syncAndUpdateCalc('init'); }
     function resetNewDayCalc() { calcState.boughtToday = 0; calcState.mua = [0, 0, 0]; syncAndUpdateCalc('init'); showToast('🔄 Đã đặt lại ngày mới'); }
 
-    /* ================= MODAL SỬA & NÂNG KHO ================= */
+    /* ================= MODAL SỬA (CỘNG / TRỪ TRỰC TIẾP & THANH NHANH) ================= */
+    function setEditActive(id) {
+      editActiveId = id;
+      updateEditActiveLabel();
+    }
+    function updateEditActiveLabel() {
+      const lb = $('editActiveLabel'), el = $(editActiveId);
+      if (!lb || !el) return;
+      const name = NP_LABELS[editActiveId] || 'Số lượng', raw = el.value.trim();
+      lb.textContent = /[+-]/.test(raw) ? `⚡ ${name}: ${raw} = ${fmtNum(parseCalcExpr(raw))}` : `⚡ ${name}: ${raw === '' ? '—' : fmtNum(parseCalcExpr(raw))}`;
+    }
+    function stepEditActive(delta) {
+      const el = $(editActiveId); if (!el) return;
+      el.value = Math.max(0, parseCalcExpr(el.value) + delta);
+      if (editActiveId === 'editDaDung') onEditDaDungInput();
+      else if (editActiveId === 'editSucChua') updateEditCalc();
+      else onEditItemInput();
+      updateEditActiveLabel();
+      if (npState.activeInput === el) updateNumpadDisplay();
+    }
+    function applyEditDelta(sign) {
+      const dEl = $('editDeltaInput'), delta = Math.max(0, Number(dEl.value) || 0);
+      if (!delta) return isMobileNumpadMode() ? openNumpad(dEl) : dEl.focus();
+      stepEditActive(sign * delta);
+      dEl.value = '';
+      if (npState.activeInput === dEl) updateNumpadDisplay();
+    }
     function getEditFormValues() {
-      const n = id => Math.max(0, Number($(id).value) || 0), rawC = $('editSucChua').value, sc = rawC === '' ? null : n('editSucChua');
+      const n = id => parseCalcExpr($(id).value), rawC = $('editSucChua').value.trim(), sc = rawC === '' ? null : n('editSucChua');
       const bl = n('editBuLong'), g1 = n('editGo1'), bd = n('editBangDinh'), riu = n('editRiu'), cua = n('editCua'), xeng = n('editXeng');
-      const bt = bl + g1 + bd + riu + cua + xeng, dd = $('editDaDung').value === '' ? bt : n('editDaDung');
-      return { rawC, sc, bl, g1, bd, riu, cua, xeng, bt, dd, nl: dd - bt, rem: sc !== null ? sc - dd : null };
+      const bt = bl + g1 + bd + riu + cua + xeng, dd = $('editDaDung').value.trim() === '' ? bt : n('editDaDung');
+      return { sc, bl, g1, bd, riu, cua, xeng, bt, dd, nl: dd - bt, rem: sc !== null ? sc - dd : null };
     }
     function onEditItemInput() {
-      const n = id => Math.max(0, Number($(id).value) || 0);
+      const n = id => parseCalcExpr($(id).value);
       const bt = n('editBuLong') + n('editGo1') + n('editBangDinh') + n('editRiu') + n('editCua') + n('editXeng');
       $('editDaDung').value = bt + editNlLock;
       updateEditCalc();
     }
     function onEditDaDungInput() {
       const v = getEditFormValues();
-      if ($('editDaDung').value !== '' && v.nl >= 0) editNlLock = v.nl;
+      if ($('editDaDung').value.trim() !== '' && v.nl >= 0) editNlLock = v.nl;
       updateEditCalc();
     }
     function fixEditDaDungToMin(v) {
       editNlLock = 0;
-      const el = $('editDaDung'); el.value = v; updateEditCalc();
+      const el = $('editDaDung'); el.value = v; updateEditCalc(); updateEditActiveLabel();
       if (npState.activeInput === el) updateNumpadDisplay();
     }
     function updateEditCalc() {
@@ -1481,11 +1584,14 @@
     function openModal(r) {
       closeNumpad(); const f = appData.farms.find(x => x.row === r); if (!f) return;
       editNlLock = Math.max(0, Number(f.nguyenLieu) || 0);
+      editActiveId = 'editBuLong';
       $('modalTitle').textContent = `Cập nhật Farm #${f.id}`; $('editRow').value = f.row;
+      $('editDeltaInput').value = '';
       $('editSucChua').value = f.sucChua ?? ''; $('editDaDung').value = f.daDung;
       $('editBuLong').value = f.buLong; $('editGo1').value = f.go1; $('editBangDinh').value = f.bangDinh;
       $('editRiu').value = f.riu; $('editCua').value = f.cua; $('editXeng').value = f.xeng;
-      updateEditCalc(); $('editModal').classList.remove('hidden'); applyMobileInputMode();
+      updateEditCalc(); updateEditActiveLabel();
+      $('editModal').classList.remove('hidden'); applyMobileInputMode();
     }
     function closeModal() { closeNumpad(); $('editModal').classList.add('hidden'); }
     function saveFarm(e) {
@@ -1495,8 +1601,10 @@
       if (f) { f.sucChua = v.sc; f.buLong = v.bl; f.go1 = v.g1; f.bangDinh = v.bd; f.riu = v.riu; f.cua = v.cua; f.xeng = v.xeng; f.nguyenLieu = v.nl; }
       recalcLocalData(); renderFarmDashboard(); closeModal();
       showToast(`✅ Đã lưu Farm #${f?.id || ''} (Đã dùng: ${fmtNum(v.dd)})`);
-      enqueueSync({ action: 'updateFarm', row: r, sucChua: v.rawC, buLong: v.bl, go1: v.g1, bangDinh: v.bd, riu: v.riu, cua: v.cua, xeng: v.xeng, nguyenLieu: v.nl }, snap);
+      enqueueSync({ action: 'updateFarm', row: r, sucChua: v.sc ?? '', buLong: v.bl, go1: v.g1, bangDinh: v.bd, riu: v.riu, cua: v.cua, xeng: v.xeng, nguyenLieu: v.nl }, snap);
     }
+
+    /* ================= NÂNG KHO ================= */
     function openUpgradeModal(r) {
       closeNumpad(); const f = appData.farms.find(x => x.row === r); if (!f || !isFarmUpgradable(f)) return;
       const u = calcUpgradeInfo(f.sucChua), deduct = u.cost * 3, newUsed = Math.max(0, f.daDung - deduct), newRem = u.nextCap - newUsed;
