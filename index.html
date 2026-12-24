@@ -1475,7 +1475,7 @@
 
     /* ================= BẢNG TÍNH ACC CHÍNH ================= */
     const CALC_KEY = 'hayday_main_acc_calc_v1', BEM_NAMES = ['Bu lông', 'Gỗ 1', 'Băng dính'];
-    let calcState = (() => { try { return JSON.parse(localStorage.getItem(CALC_KEY)) || null; } catch (e) { return null; } })() || { limit: 89, boughtToday: 0, can: [72, 72, 72], hienCo: [0, 0, 0], mua: [0, 0, 0] };
+    let calcState = (() => { try { return JSON.parse(localStorage.getItem(CALC_KEY)) || null; } catch (e) { return null; } })() || { limit: 89, boughtToday: 0, can: [0, 0, 0], hienCo: [0, 0, 0], mua: [0, 0, 0] };
     function renderBothCalcs() {
       const inp = (id, v, src, cls) => `<input type="number" autocomplete="off" min="0" id="${id}" value="${v}" oninput="syncAndUpdateCalc('${src}')" class="tnum ${cls}" />`;
       $('pcCalcSection').innerHTML = `
