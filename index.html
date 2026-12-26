@@ -36,6 +36,11 @@
     }
     html.dark body { background: #0f172a; color: #f1f5f9; }
 
+    /* Màn hình chờ tải dữ liệu ban đầu */
+    #appLoader { display: none; }
+    body.app-loading #appLoader { display: flex; }
+    body.app-loading #pcView, body.app-loading #mobileView { display: none !important; }
+
     input[type="number"]::-webkit-outer-spin-button,
     input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
@@ -113,7 +118,21 @@
     }
   </style>
 </head>
-<body class="pb-10">
+<body class="pb-10 app-loading">
+
+  <!-- 0. MÀN HÌNH CHỜ TẢI DỮ LIỆU -->
+  <div id="appLoader" class="fixed inset-0 z-40 flex-col items-center justify-center gap-3.5 p-6 text-center bg-slate-200 dark:bg-slate-900">
+    <div id="loaderIcon" class="w-16 h-16 rounded-2xl bg-emerald-700 text-white flex items-center justify-center text-3xl shadow-lg">🌾</div>
+    <div class="space-y-1">
+      <h1 class="text-lg font-extrabold text-emerald-800 dark:text-emerald-400">Quản lý Nông Trại Hay Day</h1>
+      <p id="loaderMsg" class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400">Đang tải dữ liệu nông trại...</p>
+    </div>
+    <div id="loaderSpinner" class="w-8 h-8 rounded-full border-4 border-emerald-600/25 border-t-emerald-600 animate-spin"></div>
+    <button id="loaderRetryBtn" type="button" onclick="fetchData()"
+      class="hidden h-10 px-5 text-sm font-extrabold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition">
+      🔄 Thử tải lại
+    </button>
+  </div>
 
   <!-- 1. GIAO DIỆN PC -->
   <div id="pcView">
@@ -423,7 +442,7 @@
 
           <div class="buff-land-right flex-1 flex flex-col min-h-0">
             <div class="flex items-center justify-between gap-1.5 h-7 mb-1.5 shrink-0">
-              <span id="buffBemSelectedCount" class="text-[11px] font-extrabold text-slate-700 dark:text-slate-300 uppercase whitespace-nowrap">Chọn: 0/11</span>
+              <span id="buffBemSelectedCount" class="text-[11px] font-extrabold text-slate-700 dark:text-slate-300 uppercase whitespace-nowrap">Chọn: 0</span>
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" onclick="selectBuffFarms('enough')" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950 border border-emerald-400 text-emerald-800 dark:text-emerald-200">Đủ chỗ</button>
                 <button type="button" onclick="selectBuffFarms('all')" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600">Tất cả</button>
@@ -469,7 +488,7 @@
 
           <div class="buff-land-right flex-1 flex flex-col min-h-0">
             <div class="flex items-center justify-between gap-1.5 h-7 mb-1.5 shrink-0">
-              <span id="buffToolSelectedCount" class="text-[11px] font-extrabold text-slate-700 dark:text-slate-300 uppercase whitespace-nowrap">Chọn: 0/11</span>
+              <span id="buffToolSelectedCount" class="text-[11px] font-extrabold text-slate-700 dark:text-slate-300 uppercase whitespace-nowrap">Chọn: 0</span>
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" onclick="selectBuffToolFarms('enough')" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950 border border-sky-400 text-sky-800 dark:text-sky-200">Đủ chỗ</button>
                 <button type="button" onclick="selectBuffToolFarms('all')" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600">Tất cả</button>
@@ -659,7 +678,7 @@
       nl: [{ key: 'nguyenLieu', label: '🟣 Nguyên liệu khác (Cột Q)' }]
     };
     const SORT_OPTIONS = [
-      { val: 'id', label: '1 → 10', short: '1→10' },
+      { val: 'id', label: 'Thứ tự', short: 'Thứ tự' },
       { val: 'conLaiDesc', label: 'Trống nhiều', short: 'Trống' },
       { val: 'conLaiAsc', label: 'Sắp đầy', short: 'Đầy' },
       { val: 'bemDesc', label: 'BEM nhiều', short: 'BEM' },
@@ -701,6 +720,7 @@
 
     const isMobileNumpadMode = () => $('mobileView') && getComputedStyle($('mobileView')).display !== 'none';
     function applyMobileInputMode() {
+      if (document.body.classList.contains('app-loading')) return;
       const m = isMobileNumpadMode();
       document.querySelectorAll(NUM_SEL).forEach(el => {
         if (m) { el.setAttribute('readonly', 'readonly'); el.setAttribute('inputmode', 'none'); }
@@ -883,14 +903,33 @@
       isSyncing = false;
     }
     async function fetchData() {
+      const isInit = document.body.classList.contains('app-loading');
       setStatusText('⏳ Đang tải...');
+      if (isInit) {
+        $('loaderMsg').textContent = 'Đang tải dữ liệu nông trại...';
+        $('loaderSpinner')?.classList.remove('hidden');
+        $('loaderIcon').textContent = '🌾';
+        $('loaderRetryBtn')?.classList.add('hidden');
+      }
       try {
         const res = await fetch(`${API_URL}?t=${Date.now()}`, { method: 'GET', cache: 'no-store', redirect: 'follow' });
         const json = await res.json();
         if (json.status !== 'success') throw new Error(json.message);
         appData = json.data; recalcLocalData(); renderFarmDashboard();
+        if (isInit) {
+          document.body.classList.remove('app-loading');
+          applyMobileInputMode();
+        }
         setStatusText(`✅ Đồng bộ ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`);
-      } catch (err) { setStatusText('❌ Lỗi: ' + err.message); }
+      } catch (err) {
+        setStatusText('❌ Lỗi: ' + err.message);
+        if (isInit) {
+          $('loaderSpinner')?.classList.add('hidden');
+          $('loaderIcon').textContent = '⚠️';
+          $('loaderMsg').textContent = 'Không thể tải dữ liệu: ' + err.message;
+          $('loaderRetryBtn')?.classList.remove('hidden');
+        }
+      }
     }
 
     /* ================= LỌC · SẮP XẾP · TAB MOBILE ================= */
@@ -915,7 +954,8 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
     function renderSortPills() {
-      const n = appData?.farms?.length || 10;
+      if (!appData?.farms?.length) return;
+      const n = appData.farms.length;
       const txt = (o, isPc) => o.val === 'id' ? (isPc ? `1 → ${n}` : `1→${n}`) : (isPc ? o.label : o.short);
       const pill = (o, cls, isPc) => `<button type="button" onclick="setSort('${o.val}')" class="${cls} font-extrabold rounded-full whitespace-nowrap transition ${uiState.sortBy === o.val ? 'bg-emerald-700 text-white shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600'}">${txt(o, isPc)}</button>`;
       if ($('pcSortPills')) $('pcSortPills').innerHTML = SORT_OPTIONS.map(o => pill(o, 'h-8 px-3.5 text-xs hover:bg-slate-100', true)).join('');
@@ -1475,7 +1515,7 @@
 
     /* ================= BẢNG TÍNH ACC CHÍNH ================= */
     const CALC_KEY = 'hayday_main_acc_calc_v1', BEM_NAMES = ['Bu lông', 'Gỗ 1', 'Băng dính'];
-    let calcState = (() => { try { return JSON.parse(localStorage.getItem(CALC_KEY)) || null; } catch (e) { return null; } })() || { limit: 89, boughtToday: 0, can: [0, 0, 0], hienCo: [0, 0, 0], mua: [0, 0, 0] };
+    let calcState = (() => { try { return JSON.parse(localStorage.getItem(CALC_KEY)) || null; } catch (e) { return null; } })() || { limit: 89, boughtToday: 0, can: [72, 72, 72], hienCo: [0, 0, 0], mua: [0, 0, 0] };
     function renderBothCalcs() {
       const inp = (id, v, src, cls) => `<input type="number" autocomplete="off" min="0" id="${id}" value="${v}" oninput="syncAndUpdateCalc('${src}')" class="tnum ${cls}" />`;
       $('pcCalcSection').innerHTML = `
@@ -1514,7 +1554,7 @@
             <div><label class="block text-[10px] font-extrabold text-amber-800 dark:text-amber-300 mb-0.5">Mua thêm</label>${inp('mCalcMua_' + i, calcState.mua[i], 'm', 'w-full h-9 text-center text-sm font-extrabold text-amber-950 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-400 rounded-xl')}</div>
           </div></div>`).join('')}</div>
       </div>`;
-      syncAndUpdateCalc('init'); applyMobileInputMode();
+      syncAndUpdateCalc('init');
     }
     function syncAndUpdateCalc(src) {
       if (src === 'pc' || src === 'm') {
@@ -1670,7 +1710,7 @@
       enqueueSync({ action: 'upgradeBarn', targetRow: r, newCapacity: nc, deductions: [{ row: r, buLong: c, go1: c, bangDinh: c }] }, snap);
     }
 
-    syncThemeIcons(); applyLandCols(); renderSortPills(); renderBothCalcs(); applyMobileInputMode(); fetchData();
+    syncThemeIcons(); applyLandCols(); renderBothCalcs(); fetchData();
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   </script>
 </body>
